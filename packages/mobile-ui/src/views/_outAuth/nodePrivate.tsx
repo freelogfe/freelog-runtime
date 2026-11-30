@@ -18,7 +18,7 @@ export default function NodePrivate({ onLogin }: { onLogin: () => void }) {
         <img src={nodePrivate} alt="" className="w-100x" />
       </div>
       <div
-        className="fs-18 fw-regular lh-36 mt-10 mb-80"
+        className="fs-18 fw-regular lh-36 mt-10 mb-80 mx-15"
         style={{
           color: "#666666",
         }}
