@@ -9,7 +9,6 @@ import microApp from "@micro-zoe/micro-app";
 import { FreelogLibrary, getNodeName } from "freelog-runtime-core";
 
 import { useEffect, useRef, useState } from "react";
-import LoginNotice from "./views/loginNotice";
 import NodeError from "./views/_statusComponents/nodeError";
 const { loginCallback, loginErrorCallback, setUserInfo } = freelogAuth;
 
@@ -78,16 +77,33 @@ function App() {
   const [isOut, setIsOut] = useState(false);
   const loginFromAuth = useRef(false);
   const authLoginCallbacks = useRef<Array<(result: number) => void>>([]);
-  const [loginStatus, setLoginStatus] = useState<LoginStatus | null>(null);
+  const loginStatus = useRef<LoginStatus | null>(null);
+  const currentPageLoginPending = useRef(false);
   const [loginWindow] = useState(() => createLoginWindow({
-    onStatus: setLoginStatus,
+    onStatus(status) {
+      loginStatus.current = status;
+      if (status === "blocked") loginInCurrentPage();
+    },
     checkCloseOnlyWhenVisible: true,
   }));
   const [outData, setOutData] = useState<any>(null);
   const [nodeInfoData, setNodeInfo] = useState<any>(null);
   const [themeAuthInfo, setThemeAuthInfo] = useState<any>(null);
 
-  useEffect(() => () => loginWindow.dispose(), [loginWindow]);
+  useEffect(() => {
+    function resetLoginNavigation(event: PageTransitionEvent) {
+      if (event.persisted && currentPageLoginPending.current) {
+        currentPageLoginPending.current = false;
+        callLoginCallback.splice(0);
+      }
+    }
+
+    window.addEventListener("pageshow", resetLoginNavigation);
+    return () => {
+      window.removeEventListener("pageshow", resetLoginNavigation);
+      loginWindow.dispose();
+    };
+  }, [loginWindow]);
   /** 与 microApp 下发 authProcessorShow 是否展示授权 UI 一致，仅 true 时 popstate 再同步为 false，避免重复 setData */
   const authProcessorShowByMainRef = useRef(false);
 
@@ -373,6 +389,7 @@ function App() {
                   resolve && resolve(null);
                 },
                 login: (callback?: (result: number) => void) => {
+                  if (currentPageLoginPending.current) return;
                   if (typeof callback === "function") authLoginCallbacks.current.push(callback);
                   setEventType(LOGIN);
                   loginFromAuth.current = true;
@@ -439,17 +456,21 @@ function App() {
     updateEvents();
   }
   function login() {
+    if (currentPageLoginPending.current) return;
     if (/MicroMessenger/i.test(navigator.userAgent)) {
       loginInCurrentPage();
       return;
     }
+    if (loginStatus.current === "error") void loginWindow.check();
     loginWindow.start(freelogAuth.nodeInfo, loginFinished);
   }
 
   function loginInCurrentPage() {
+    if (currentPageLoginPending.current) return;
     const url = buildLoginUrl(freelogAuth.nodeInfo, window.location.href);
+    currentPageLoginPending.current = true;
     loginWindow.dispose();
-    setLoginStatus(null);
+    loginStatus.current = null;
     loginFromAuth.current = false;
     authLoginCallbacks.current.length = 0;
     // A return navigation initializes a new page instead of completing this SDK call.
@@ -487,14 +508,6 @@ function App() {
           />
         )
       ) : null}
-      {(loginStatus === "blocked" || loginStatus === "error") && (
-        <LoginNotice
-          status={loginStatus}
-          onContinue={loginInCurrentPage}
-          onRetry={loginWindow.check}
-          onCancel={loginWindow.cancel}
-        />
-      )}
     </div>
   );
 }
