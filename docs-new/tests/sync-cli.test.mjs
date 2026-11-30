@@ -74,6 +74,17 @@ test('只处理渲染器识别的表格，正文、非表格行内代码及围�
   assert.ok(transformCli(source, 'page.md', new Map(), renderer).endsWith(source))
 })
 
+test('表格中的选择器占位符保留可见文字，不作为 HTML 标签', async () => {
+  const renderer = await createMarkdownRenderer(tmpdir())
+  const body = ['# 参考', '', '| 参数 | 格式 |', '| --- | --- |',
+    '| `source...` | id:<id> 或 name:<username/name>；`id:<id>` |', '',
+    '```sh', 'id:<id>', '```', ''].join('\n')
+  const rendered = transformCli(body, 'guide.md', new Map(), renderer)
+  assert.match(rendered, /`id:<id>` 或 `name:<username\/name>`；`id:<id>`/u)
+  assert.ok(rendered.includes('```sh\nid:<id>\n```'))
+  assert.doesNotMatch(renderer.render(rendered), /<id>/u)
+})
+
 test('从根docs同步未提交授权章节，登记来源与格式转换并保留原始字节', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'freelog-docs-table-'))
   try {
@@ -118,6 +129,46 @@ test('CLI 原 Markdown 的锚点按新站渲染规则适配，章节目标不丢
 test('锚点不凭相近文字猜测，含歧义的归一化必须失败', () => {
   assert.equal(normalizeCliAnchor('不存在', ['已存在']), '不存在')
   assert.throws(() => normalizeCliAnchor('ab', ['a-b', 'a、b']), /歧义/)
+})
+
+test('发布手册允许补记版本记录，拒绝未发布的手册改动', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'freelog-docs-release-'))
+  try {
+    const docs = path.join(root, 'docs')
+    const pkg = path.join(root, 'packages', 'cli')
+    const target = path.join(root, 'generated')
+    const lockFile = path.join(root, 'lock.json')
+    await mkdir(path.join(docs, 'agent'), { recursive: true })
+    await mkdir(pkg, { recursive: true })
+    await writeFile(path.join(pkg, 'package.json'), '{"name":"@freelog/cli","version":"0.10.4"}')
+    await writeFile(path.join(docs, 'README.md'), '# 手册\n')
+    await writeFile(path.join(docs, 'agent', 'guide.md'), '# Agent\n\n[Skill](../../skills/freelog-cli/SKILL.md)\n')
+    execFileSync('git', ['init', '-q', root])
+    const git = (...args) => execFileSync('git', ['-c', 'user.name=Docs Fixture', '-c', 'user.email=docs@example.invalid', '-c', 'commit.gpgsign=false', '-c', `core.hooksPath=${path.join(root, 'no-hooks')}`, ...args], { cwd: root, encoding: 'utf8' })
+    git('add', 'docs', 'packages')
+    git('commit', '-qm', 'release')
+    const tag = '@freelog/cli@0.10.4'
+    git('tag', tag)
+    const releaseCommit = git('rev-parse', 'HEAD').trim()
+    await writeFile(path.join(docs, '版本记录.md'), '# 发布记录\n')
+    git('add', 'docs')
+    git('commit', '-qm', 'record publication')
+    const options = { cliRoot: root, target, lockFile, releaseTag: tag }
+    const record = await syncCli(options)
+    assert.equal(record.channel, 'published')
+    assert.equal(record.releaseCommit, releaseCommit)
+    assert.match(await readFile(path.join(target, 'agent', 'guide.md'), 'utf8'), new RegExp(`/blob/${releaseCommit}/skills/freelog-cli/SKILL\\.md`))
+    const before = await readFile(lockFile, 'utf8')
+    await writeFile(path.join(docs, 'README.md'), '# 尚未发布的改动\n')
+    await assert.rejects(syncCli(options), /干净的来源/)
+    git('add', 'docs')
+    git('commit', '-qm', 'change unreleased manual')
+    await assert.rejects(syncCli(options), /与发布标签不同/)
+    assert.equal(await readFile(lockFile, 'utf8'), before)
+  } finally {
+    assert.ok(root.startsWith(path.join(tmpdir(), 'freelog-docs-release-')))
+    await rm(root, { recursive: true, force: true })
+  }
 })
 
 test('来源不存在时失败并完整保留上一次生成内容', async () => {

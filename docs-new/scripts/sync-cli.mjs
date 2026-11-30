@@ -23,7 +23,11 @@ function escapedAt(text, index) {
   return backslashes % 2 === 1
 }
 
-function escapeTableCodePipes(line) {
+function formatSelectorExamples(text) {
+  return text.replace(/\b(?:id|name):<[\w/-]+>/g, '`$&`')
+}
+
+function formatTableRow(line) {
   const runs = [...line.matchAll(/`+/g)]
   let result = '', cursor = 0
   for (let index = 0; index < runs.length; index += 1) {
@@ -37,21 +41,25 @@ function escapeTableCodePipes(line) {
     const start = opening.index + opening[0].length
     const end = runs[closing].index
     const code = line.slice(start, end)
-    result += line.slice(cursor, start) + code.replace(/\|/g, (pipe, offset) => escapedAt(code, offset) ? pipe : '\\|')
+    result += formatSelectorExamples(line.slice(cursor, opening.index)) + line.slice(opening.index, start) +
+      code.replace(/\|/g, (pipe, offset) => escapedAt(code, offset) ? pipe : '\\|')
     cursor = end
     index = closing
   }
-  return result + line.slice(cursor)
+  return result + formatSelectorExamples(line.slice(cursor))
 }
 
-export function transformCli(body, relative, linkAnchors = new Map(), renderer) {
+export function transformCli(body, relative, linkAnchors = new Map(), renderer, revision) {
   // Block token maps exclude fenced/indented examples and prose with table-like pipes.
   const tableRows = new Set(renderer?.parse(body, {}).filter((token) => token.type === 'tr_open' && token.map).map((token) => token.map[0]))
-  const formatted = body.split('\n').map((line, index) => tableRows.has(index) ? escapeTableCodePipes(line) : line).join('\n')
+  const formatted = body.split('\n').map((line, index) => tableRows.has(index) ? formatTableRow(line) : line).join('\n')
   let result = rewriteMarkdownLinks(formatted, (target) => {
     if (/^(?:[a-z]+:|#|\/)/i.test(target)) return target
     const [file, anchor] = target.split('#')
     const sourceTarget = path.posix.normalize(path.posix.join(path.posix.dirname(relative), file))
+    if (revision && sourceTarget === '../skills/freelog-cli/SKILL.md') {
+      return `https://github.com/freelogfe/freelog-runtime-cli/blob/${revision}/skills/freelog-cli/SKILL.md${anchor ? '#' + anchor : ''}`
+    }
     const destination = file.replace(/(^|\/)README\.md$/, '$1index.md')
     return destination + (anchor ? '#' + normalizeCliAnchor(anchor, linkAnchors.get(sourceTarget)) : '')
   })
@@ -60,18 +68,32 @@ export function transformCli(body, relative, linkAnchors = new Map(), renderer) 
   return heading ? result.replace(heading[0], heading[0] + '\n' + note) : note + result
 }
 
-export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFile = path.join(project, 'source-lock.json') }) {
+export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFile = path.join(project, 'source-lock.json'), releaseTag }) {
   const root = path.resolve(cliRoot)
   const source = path.join(root, 'docs')
   // Validate the complete input before changing any generated page.
   const inputs = (await filesIn(source)).filter((f) => f.endsWith('.md'))
   if (!inputs.some((f) => path.relative(source, f) === 'README.md')) throw new Error('CLI 手册缺少 README.md')
   const pkg = JSON.parse(await readFile(path.join(root, 'packages/cli/package.json'), 'utf8'))
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
   let revision, dirty
   try {
-    revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
-    dirty = execFileSync('git', ['status', '--porcelain', '--', 'docs', 'packages/cli/package.json'], { cwd: root, encoding: 'utf8' }).trim().length > 0
+    revision = git('rev-parse', 'HEAD').trim()
+    dirty = git('status', '--porcelain', '--', 'docs', 'packages/cli/package.json').trim().length > 0
   } catch { throw new Error('CLI 来源必须是可核对的 Git 工作树') }
+  let release = {}
+  if (releaseTag !== undefined) {
+    if (dirty || pkg.name !== '@freelog/cli' || releaseTag !== `${pkg.name}@${pkg.version}`) {
+      throw new Error('正式手册需要干净的来源及与包版本一致的发布标签')
+    }
+    const releaseCommit = git('rev-parse', '--verify', `refs/tags/${releaseTag}^{commit}`).trim()
+    git('merge-base', '--is-ancestor', releaseCommit, revision)
+    const changed = git('diff', '--name-only', '-z', releaseCommit, revision, '--', 'docs', 'packages/cli/package.json')
+      .split('\0').filter(Boolean)
+    // 发布后的 npm 事实和验收时间只更新版本记录，其它手册须与标签一致。
+    if (changed.some((file) => file !== 'docs/版本记录.md')) throw new Error('手册正文或包元数据与发布标签不同')
+    release = { releaseTag, releaseCommit }
+  }
   const renderer = await createMarkdownRenderer(source)
   const originals = await Promise.all(inputs.map(async (file) => ({
     relative: slash(path.relative(source, file)), raw: await readFile(file, 'utf8')
@@ -80,7 +102,7 @@ export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFi
     [...renderer.render(raw).matchAll(/\bid="([^"]+)"/g)].map((match) => match[1])
   ]))
   const pages = originals.map(({ relative, raw }) => {
-    const content = transformCli(raw.replaceAll('\r\n', '\n'), relative, linkAnchors, renderer)
+    const content = transformCli(raw.replaceAll('\r\n', '\n'), relative, linkAnchors, renderer, release.releaseCommit ?? revision)
     return { source: relative, target: cliPage(relative), raw, content }
   })
   await mkdir(target, { recursive: true })
@@ -102,8 +124,9 @@ export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFi
   const record = {
     schemaVersion: 1, cliPackageVersion: pkg.version, revision, dirty,
     sourceDirectory: slash(path.relative(root, source)),
-    channel: 'development',
-    transforms: ['README→index links and renderer-matched anchors', 'source and Node scope notice', 'escape unescaped pipes inside table inline code'],
+    channel: releaseTag === undefined ? 'development' : 'published',
+    ...release,
+    transforms: ['README→index links and renderer-matched anchors', 'source and Node scope notice', 'escape unescaped pipes inside table inline code', 'render selector placeholders in tables as inline code'],
     files: pages.map(({ source, target, raw, content }) => ({ source, target, sourceSha256: digest(raw), generatedSha256: digest(content) }))
   }
   await writeFile(lockFile, JSON.stringify(record, null, 2) + '\n')
@@ -112,6 +135,7 @@ export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFi
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = process.env.FREELOG_CLI_ROOT || path.resolve(project, '../../freelog-runtime-cli')
-  const record = await syncCli({ cliRoot: root })
-  console.log(`CLI 文档已同步：${record.files.length} 页，版本 ${record.cliPackageVersion}，开发分支${record.dirty ? '（含未提交内容）' : ''}`)
+  const record = await syncCli({ cliRoot: root, releaseTag: process.env.FREELOG_CLI_RELEASE_TAG })
+  const source = record.releaseTag ?? `开发分支${record.dirty ? '（含未提交内容）' : ''}`
+  console.log(`CLI 文档已同步：${record.files.length} 页，版本 ${record.cliPackageVersion}，${source}`)
 }

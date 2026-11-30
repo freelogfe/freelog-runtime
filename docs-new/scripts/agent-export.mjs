@@ -47,13 +47,16 @@ export async function exportAgent({ sourceRoot = site, publicRoot = path.join(si
   }
   const indexed = entries.filter((entry) => entry.indexable)
   const available = new Set(indexed.map((entry) => entry.relative))
-  const index = ['# Freelog 平台使用与开发文档', '', '> dev / 测试共用文档。CLI 版本和提交见 source-lock.json。', '', '## 按任务阅读', '',
+  const source = await readJson(lockFile)
+  const edition = source.channel === 'published'
+    ? `CLI 手册对应 npm 版本 ${source.cliPackageVersion}。来源见 source-lock.json。`
+    : 'dev / 测试共用文档。CLI 版本和提交见 source-lock.json。'
+  const index = ['# Freelog 平台使用与开发文档', '', `> ${edition}`, '', '## 按任务阅读', '',
     ...agentReading.filter(({ page }) => available.has(page)).map(({ text, page }) => `- [${text}](${link(textRoute(page))})`),
     '', '## 全部页面', '',
     ...indexed.map((e) => `- [${e.title}](${link(textRoute(e.relative))})`), '', `完整文本：${link('/llms-full.txt')}`, ''].join('\n')
   await writeFile(path.join(publicRoot, 'llms.txt'), index)
   await writeFile(path.join(publicRoot, 'llms-full.txt'), index + '\n\n' + indexed.map((e) => `---\n来源：${link(textRoute(e.relative))}\n\n${e.body}`).join('\n\n'))
-  const source = await readJson(lockFile)
   await copyFile(lockFile, path.join(publicRoot, 'source-lock.json'))
   await writeFile(path.join(publicRoot, 'markdown-manifest.json'), JSON.stringify({ schemaVersion: 1, channel: source.channel, pages: entries.map(({ relative, sha256 }) => ({ path: link(textRoute(relative)), sha256 })) }, null, 2) + '\n')
   console.log(`Agent 文本已导出：${entries.length} 页`)

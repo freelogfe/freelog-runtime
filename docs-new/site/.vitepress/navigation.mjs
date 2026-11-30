@@ -93,6 +93,7 @@ export const agentReading = [
   { text: '理解平台对象', page: 'platform/overview.md' },
   { text: '按平台业务选任务', page: 'platform/tasks.md' },
   { text: '发行资源或管理节点：CLI 使用手册', page: 'cli/index.md' },
+  { text: '用 CLI 代办平台任务', page: 'cli/agent/agent-quickstart.md' },
   { text: '按主题、插件任务开始运行时开发', page: 'runtime/index.md' },
   { text: '配置并核对运行时版本', page: 'runtime/compatibility.md' },
   { text: '从真实节点运行第一个主题', page: 'runtime/quickstart.md' },

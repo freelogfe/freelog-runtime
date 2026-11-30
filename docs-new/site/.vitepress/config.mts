@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { nav, sidebar } from './navigation.mjs'
 import { directoryFallbackScript } from './static-hosting.mjs'
+import { legacyCliRedirectScript, writeCliRedirects } from './cli-legacy.mjs'
 
 const base = process.env.DOCS_BASE || '/'
 if (!base.startsWith('/') || !base.endsWith('/')) throw new Error('DOCS_BASE 必须以 / 开头和结尾')
@@ -15,9 +16,12 @@ export default defineConfig({
   cleanUrls: process.env.DOCS_CLEAN_URLS === 'true',
   srcExclude: ['public/**'],
   ignoreDeadLinks: false,
+  buildEnd(siteConfig) { return writeCliRedirects(siteConfig.outDir, base) },
   lastUpdated: true,
   head: [['meta', { name: 'theme-color', content: '#075f52' }]],
   transformHead({ page, siteConfig }) {
+    if (page === 'cli/节点与展品/index.md')
+      return [['script', { id: 'cli-legacy-anchors' }, legacyCliRedirectScript(base, {})]]
     // Run before hydration when the host serves the home/404 HTML for a directory.
     if (page !== 'index.md' && page !== '404.md') return []
     const pages = siteConfig.pages.map((source) => siteConfig.rewrites.map[source] || source)

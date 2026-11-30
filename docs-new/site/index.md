@@ -30,4 +30,4 @@ hero:
 | 请 AI 帮我操作 | [人与 AI 协作](/start) |
 | 让 Agent 直接读取 Markdown 原文 | [Markdown 索引](/llms.txt) |
 
-CLI 的终端命令为 `freelog-cli`。节点新展品可通过 CLI 签入，依赖等新签约及新支付在浏览器办理。使用本站说明前，核对本机安装来源和手册对应的版本。[安装、来源与版本说明](/about)
+CLI 的终端命令为 `freelog-cli`。可以通过 CLI 将资源签入节点。依赖声明、尚未接入的签约和支付请在 Console 办理。使用本站说明前，先核对本机安装与手册版本。[安装、来源与版本说明](/about)

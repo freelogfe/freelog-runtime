@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { runInNewContext } from 'node:vm'
+import { legacyCliRedirectScript } from '../site/.vitepress/cli-legacy.mjs'
 import { directoryFallbackScript } from '../site/.vitepress/static-hosting.mjs'
 
 const pages = ['index.md', 'cli/index.md', 'cli/合集/index.md', 'cli/节点与展品/index.md', 'cli/01-快速上手.md']
@@ -40,4 +41,32 @@ test('目录回退支持子路径部署且不影响部署范围外的 URL', () =
   assert.deepEqual(redirects(script, cliDirectory), [cliDirectory + 'index.html'])
   assert.deepEqual(redirects(script, '/cli/'), [])
   assert.deepEqual(redirects(script, '/docs/'), [])
+})
+
+test('旧 CLI 目录、编号页面、锚点和无扩展名路径改用当前手册', () => {
+  const script = directoryFallbackScript(['index.md', 'cli/命令参考/index.md', 'cli/快速上手.md'])
+  const urls = [
+    ['/cli/01-快速上手.html?from=bookmark', '/cli/快速上手.html?from=bookmark'],
+    ['/cli/11-命令参考.html#退出码', '/cli/命令参考/index.html#退出码'],
+    ['/cli/08-资源管理.html#非公开上架', '/cli/命令参考/online.html#online'],
+    ['/cli/06-版本工作稿#_4-声明依赖', '/platform/authorization.html#依赖声明和签约'],
+    ['/cli/授权与支付/', '/platform/authorization.html'],
+    ['/cli/授权与支付', '/platform/authorization.html'],
+  ]
+  for (const [source, target] of urls) assert.deepEqual(redirects(script, source), [encodeURI(target)])
+  assert.deepEqual(redirects(script, '/cli/快速上手.html'), [])
+  const subpath = directoryFallbackScript([], '/preview/')
+  assert.deepEqual(redirects(subpath, '/preview/cli/授权与支付/'), ['/preview/platform/authorization.html'])
+  assert.deepEqual(redirects(subpath, '/cli/授权与支付/'), [])
+})
+
+test('保留的节点手册入口只迁移已登记的旧章节锚点', () => {
+  const script = legacyCliRedirectScript('/preview/', {})
+  const directory = '/preview/cli/节点与展品/'
+  const newTarget = encodeURI('/preview/cli/命令参考/node.html?ref=bookmark#node-create')
+  for (const page of [directory, directory + 'index.html']) {
+    assert.deepEqual(redirects(script, page + '?ref=bookmark#需要新节点时'), [newTarget])
+    assert.deepEqual(redirects(script, page + '#适用对象'), [])
+    assert.deepEqual(redirects(script, page), [])
+  }
 })
