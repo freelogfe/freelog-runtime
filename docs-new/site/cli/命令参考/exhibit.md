@@ -265,7 +265,7 @@ freelog-cli exhibit collection item remove <collectionId> --item <id>
 
 ### 用途与行为
 
-item可重复，按本合集itemId解除收录；不删展品、资源或合同。
+每次可移除 1 至 100 个互不重复的成员。对每个成员传一次 `--item`，使用本合集成员的 `itemId`。操作只解除收录关系。
 
 ### 参数
 
@@ -300,9 +300,7 @@ freelog-cli exhibit collection sort move <collectionId> --item <id> --position <
 
 ### 用途与行为
 
-item可重复，作为一块移动至position（1至成员总数），块内保留原目录顺序。
-
---item 可重复，作为一块移动；position为1至成员总数，块内保留原目录顺序。
+用 `--item` 选择 1 至 100 个互不重复的成员 `itemId`，一起移动至 `--position` 指定的位置。位置从 1 到当前成员总数，所选成员保留原目录中的相对顺序。
 
 ### 参数
 
@@ -350,7 +348,7 @@ by为added/title/released；descending倒序，省略时标题升序、时间降
 
 ### 输出与错误
 
-始终输出 {state,failedIds,changed,order}；state含collectionId/nodeId/exhibitIds，order表示实际排序。
+输出 `state`、`failedIds`、`changed` 和 `order`。用 `order` 核对成员 `itemId` 的实际顺序。`state.exhibitIds` 用于核对成员展品的归属，排序以 `order` 为准。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -374,7 +372,7 @@ freelog-cli exhibit collection sort direction <collectionId> (--ascending | --de
 
 ### 用途与行为
 
-只改变目录展示方向，保留成员的实际排序。必须明确选择一个方向。两项都传或都省略时返回 `EXHIBIT_COLLECTION_DIRECTION_REQUIRED`。
+只改变目录展示方向，保留成员的实际排序。必须明确选择一个方向。
 
 ### 参数
 
@@ -386,7 +384,7 @@ freelog-cli exhibit collection sort direction <collectionId> (--ascending | --de
 
 ### 输出与错误
 
-始终输出 {state,failedIds,changed}；state含collectionId/nodeId/direction。
+成功返回 `{state,failedIds,changed}`，其中 `state` 包含 `collectionId`、`nodeId` 和 `direction`。同时传两个方向时返回 `CLI_OPTION_CONFLICT`，退出 2。两个方向都省略时返回 `EXHIBIT_COLLECTION_DIRECTION_REQUIRED`，退出 1。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -598,7 +596,16 @@ freelog-cli exhibit properties show <exhibitId>
 
 ### 输出与错误
 
-本命令通过标准输出（stdout）返回 JSON。列表、详情和修改结果的字段各不相同，没有统一的 success 外层结构；请核对目标 ID、状态和每一项结果。--json 还会关闭本命令的交互问答。错误格式见公共约定。
+成功时向标准输出（stdout）返回一个 JSON 对象。用 `exhibitId`、`nodeId` 和 `subjectType` 确认正在查看的展品。
+
+| 字段 | 含义 |
+|---|---|
+| `source` | 来源资源 ID、资源类型编号和当前版本。节点自建展品合集的 `source.version` 为 `null`。 |
+| `info` | 当前展品的标题、简介、标签和封面。 |
+| `readOnly`、`readOnlyOverrides` | 来源的只读系统字段、自定义属性定义，以及展品已存在的只读覆盖。 |
+| `options` | 可写配置的定义和覆盖。`override` 为 `null` 时使用 `defaultValue`。用 `effectiveValue` 和 `valueSource` 核对实际生效值及其来源。 |
+| `custom` | 当前展品的自定义信息。 |
+| `intent` | 可保存成编辑文件的 `options` 和 `custom` 两组。把该字段的值保存为 JSON 后再编辑。 |
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -622,9 +629,7 @@ freelog-cli exhibit properties set <exhibitId> --file <path>
 
 ### 用途与行为
 
-file为完整options/custom JSON，两组均必填，空数组清空可写组；只读旧行受保护。不修改作者资源定义。
-
-file包含完整options/custom两组，空数组清空可写组。来源只读字段受保护；先用properties show取得编辑intent。
+从 [`exhibit properties show`](#exhibit-properties-show) 取出 `intent` 保存成 JSON，再编辑并提交。文件顶层仅接受 `options` 和 `custom`，整份查询结果会被判为格式无效。两组均必填，空数组表示清空该组。保留已存在的只读覆盖和作者资源定义。
 
 ### 参数
 
@@ -635,7 +640,7 @@ file包含完整options/custom两组，空数组清空可写组。来源只读�
 
 ### 输出与错误
 
-本命令通过标准输出（stdout）返回 JSON。列表、详情和修改结果的字段各不相同，没有统一的 success 外层结构；请核对目标 ID、状态和每一项结果。--json 还会关闭本命令的交互问答。错误格式见公共约定。
+成功时返回与 [`exhibit properties show`](#exhibit-properties-show) 相同的 JSON 字段，另加 `changed`。`changed: true` 表示核验后的配置与修改前不同，`changed: false` 表示未发生变更。用 `options[].effectiveValue` 和 `custom` 核对保存结果。若返回 `EXHIBIT_WRITE_UNKNOWN`，根据提示中的操作 ID 执行 [`exhibit recover`](#exhibit-recover)。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -659,7 +664,7 @@ freelog-cli exhibit version set <exhibitId> [--version <version>]
 
 ### 用途与行为
 
-切换同一单资源展品的精确已发行版本；交互终端（TTY）可省略version选择，非交互明确给出。不创建资源新版本，不等于切换节点主题。
+切换同一单资源展品的已发版本。交互终端可选择版本，JSON 或非交互调用要传精确的 `--version`。切换会保留自动更新开关。需要将展品固定在某个版本时，先按 [exhibit version auto](#exhibit-version-auto) 关闭自动更新，再切换并核对版本。
 
 ### 参数
 
@@ -738,13 +743,13 @@ freelog-cli exhibit list [--node <id>] [--page <n>] [--status <status>]
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `--node <id>` | 字符串；是否必填见本节说明 | 交互终端（TTY）选择本人节点；非交互须提供 | 。 仅传一次。 |
+| `--node <id>` | 节点 ID；JSON 或非交互调用必填 | 交互终端可选择本人节点 | 从 `node list` 获取 `data[].nodeId`。 |
 | `--page <n>` | 字符串；是否必填见本节说明 | 1 | 从 1 开始的整数，每页 50 条。页码格式错误或超出可查询范围时会报错。重复指定时采用最后一个值；建议只传一次。 |
 | `--status <status>` | 字符串；是否必填见本节说明 | all | all/online/offline。 仅传一次。 |
 
 ### 输出与错误
 
-始终输出分页JSON：page/pageSize/total/hasPrevious/hasNext/data；核对节点和展品ID。
+输出分页 JSON，包括 `page`、`pageSize`、`total`、`hasPrevious`、`hasNext`、`data`。展品 ID 为 `data[].presentableId`。交互终端翻页时，每页分别向标准输出写一份结果。脚本加 `--json` 后按 `hasNext` 决定是否查询下一页。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -778,7 +783,7 @@ freelog-cli exhibit show <exhibitId>
 
 ### 输出与错误
 
-始终输出 presentableId/nodeId/presentableName/presentableTitle/version/onlineStatus/resourceId/resourceTypeCode/subjectType/policies，autoUpdateStatus等字段可能缺省。详情ID字段叫presentableId；修改返回结果通常叫exhibitId。
+返回展品的 `presentableId`、`nodeId`、`presentableName`、`presentableTitle`、`version`、`onlineStatus`、`resourceId`、`resourceTypeCode`、`subjectType` 和 `policies`，`autoUpdateStatus` 等字段可能缺省。节点自建合集等没有来源资源的展品，`resourceId`、`resourceTypeCode` 可能为空。是否为节点当前生效主题，用 `node theme current` 核对。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -802,7 +807,7 @@ freelog-cli exhibit online <exhibitId>
 
 ### 用途与行为
 
-上架要求来源授权及至少一条启用的消费策略。普通交互终端可以引导添加或启用策略，该步骤可能在上架检查前已保存。上架失败时应分别核对策略和展品状态。JSON 和非交互调用应先准备启用的策略，再执行上架。节点自建展品合集也使用此入口。
+上架要求有效的来源授权及至少一条启用的消费策略。普通交互终端可以引导添加或启用策略，即使提供 `--yes` 也可能进入引导。引导中已保存的策略会保留，因此上架失败时分别核对策略与展品状态。JSON 和非交互调用没有引导，先准备好策略，再确认上架。节点自建展品合集也使用此入口。
 
 ### 参数
 
@@ -812,7 +817,7 @@ freelog-cli exhibit online <exhibitId>
 
 ### 输出与错误
 
-普通展品返回结果为 {exhibitId,onlineStatus,reused}；主题展品会转入[主题切换](./node.md#node-theme-use)，返回结果按该入口读取。
+普通展品返回 `exhibitId`、`onlineStatus` 和 `reused`。主题展品的结果按[主题切换](./node.md#node-theme-use)读取。交互中若添加了策略，还可能输出策略结果。调用方需要单个结果时，先准备消费策略，再用 `--yes --json` 上架。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -881,7 +886,17 @@ freelog-cli exhibit recover [operationId] [--apply]
 
 ### 输出与错误
 
-省略操作 ID 时列出待核验操作，指定 ID 时核对 `confirmed`、`closed` 和可能返回的 `exhibitId`。合集成员添加还要看 `businessResult.status` 和 `failedIds`。状态可为 `complete`、`partial`、`failed` 或 `unknown`。部分失败或全部失败退出 `1`。没有可信回执且无法完整读回时，可能返回 `unknown`、`failedIds:null` 并退出 `0`，仍需核验。快捷排序缺少可信回执时，即使成员集合相同也可能保持未确认。
+标准输出（stdout）返回 JSON。省略操作 ID 时返回 `{operations: [...]}`，用记录中的 `operationId`、`kind`、`state`、`targetId` 和 `sourceId` 找到原操作。指定操作 ID 后，查看 `confirmed`、`closed` 和可能返回的 `exhibitId`。
+
+| 记录或结果 | 如何判断 |
+|---|---|
+| `state: prepared` | 记录停在发送前。返回 `confirmed: true` 时可以收尾该记录，原业务操作未发送。 |
+| `state: rejected` | 平台已拒绝。返回 `confirmed: true` 表示已核对到拒绝应有的线上状态，可以收尾该记录。 |
+| `state: sending` | 操作已进入发送阶段，按操作种类核验实际效果。已确认的批量添加也可能含失败项，需继续看业务结果。 |
+| `confirmed: false` | 核验未通过，操作记录保留。先查当前展品或目录状态。 |
+| `closed: true` | 本次 `--apply --yes` 已清理核验通过的本地记录。业务结果仍按原操作记录及线上核验判断。 |
+
+合集成员添加还要看 `businessResult.status` 和 `failedIds`。状态可为 `complete`、`partial`、`failed` 或 `unknown`。部分失败或全部失败退出 `1`。没有可信回执且无法完整读回时，可能返回 `unknown`、`failedIds: null` 并退出 `0`，此时仍需核验。快捷排序缺少可信回执时，即使成员集合相同也可能保持未确认。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。 恢复只核验和收尾，不是重试提交。
 
@@ -946,13 +961,13 @@ policy-id必填，on/off二选一；校验上下架约束后启用/停用消费�
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
 | `exhibitId` | 字符串；必填 | 无 | 精确目标ID；类型见用途；一个值 |
-| `--policy-id <id>` | 字符串；必填 | 无；必须提供 | 。 仅传一次。 |
-| `--on` | 布尔开关；是否必填见本节说明 | false；须和off二选一 | 。 仅传一次。 |
-| `--off` | 布尔开关；是否必填见本节说明 | false；须和on二选一 | 。 仅传一次。 |
+| `--policy-id <id>` | 字符串；必填 | 无 | 从 `exhibit policy list` 取得的消费策略 ID。 |
+| `--on` | 与 `--off` 二选一 | 不默认选择 | 启用策略。 |
+| `--off` | 与 `--on` 二选一 | 不默认选择 | 停用策略。上架中的展品必须保留至少一条启用策略。 |
 
 ### 输出与错误
 
-始终输出 {exhibitId,policyId,status,reused}，核对精确策略和启停结果。
+返回 `exhibitId`、`policyId`、`status`、`reused`。状态 `1` 为启用，`0` 为停用。`reused:true` 表示原状态已符合要求。停用已上架展品的最后一条启用策略会报 `EXHIBIT_LAST_POLICY`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -986,7 +1001,7 @@ freelog-cli exhibit policy template list <exhibitId>
 
 ### 输出与错误
 
-JSON路径只读返回 {exhibitId,templates}；每项包含模板字段和compileType。普通交互终端（TTY）可能选择并创建，不能把它当作纯查询。
+`--json` 只读返回 `exhibitId` 与 `templates`。使用 `templates[].id` 和 `fingerprint` 提交。需要填写的参数取 `parameters[].slot`，下拉的选项值取 `parameters[].options[].value`。普通交互可继续创建，无 `--json` 的非交互调用只返回简要列表。机器调用需要完整参数时请传 `--json`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -1010,9 +1025,7 @@ freelog-cli exhibit policy template apply <exhibitId> <templateId> --name <name>
 
 ### 用途与行为
 
-明确exhibitId及templateId，必填name、fingerprint，param逐槽传完整值，脚本另加yes。这里是fingerprint，不是作者命令的template-fingerprint。收费先核节点结算资格；不代添加结算方式。
-
-指纹参数名是 --fingerprint，作者策略用 --template-fingerprint。必须填写每一项的修改数值，使用默认值的项目也必须填写；收费策略先检查节点结算资格，CLI不代开户。
+提供精确的展品和模板 ID、策略名、`--fingerprint` 和各项参数。沿用默认值时也要显式传入。模板变化后先重新查询和确认。收费策略会检查节点的结算资格，缺少结算方式时按提示到同一环境的 Console 设置。
 
 ### 参数
 
@@ -1020,7 +1033,7 @@ freelog-cli exhibit policy template apply <exhibitId> <templateId> --name <name>
 |---|---|---|---|
 | `exhibitId` | 字符串；必填 | 无 | 精确目标ID；类型见用途；一个值 |
 | `templateId` | 字符串；必填 | 无 | 精确目标ID；类型见用途；一个值 |
-| `--name <name>` | 字符串；必填 | 无；必须提供 | ；标识或策略/对象名称，不能用显示标题代替稳定ID；具体默认与约束见行为。 仅传一次。 |
+| `--name <name>` | 字符串；必填 | 无 | 2 至 20 个字符，无首尾空白，同一展品内名称不能重复。 |
 | `--fingerprint <fingerprint>` | 字符串；必填 | 无；必须提供 | 目录返回的模板参数指纹；展品模板返回的fingerprint；与作者命令的参数名不同。 仅传一次。 |
 | `--param <slot=value>` | 字符串；是否必填见本节说明 | [] | 格式为“参数编号=修改数值”；编号来自模板的 slot 字段。按模板要求填写数字（number）、选项值（select）或日期时间（datetime，格式 YYYY-MM-DD HH:mm）。可为不同编号重复传入此选项，每个编号只能出现一次；必须填写全部项目，采用默认值时也要填写。 |
 
@@ -1050,29 +1063,31 @@ freelog-cli exhibit add <source> [--node <id>] [--name <name>] [--title <title>]
 
 ### 用途与行为
 
-将来源资源或作者合集签入本人节点并创建展品。version默认单资源latest、作者合集1.0.0；title默认来源标题。JSON须明确node/name，yes模式须至少一条来源自身的启用策略映射。必要上抛或已有合同复用需转浏览器；创建成功不表示付款、授权可用或已上架。取消前未发请求则不创建；已发后未知先查询展品。
+将单资源或作者合集签入本人节点。单资源默认取最新已发行版本，作者合集使用 `1.0.0`。创建时可用 `--title` 设置展品标题，省略则沿用来源标题。使用 `--yes` 新建时，须指定来源自身的启用策略。
+
+同一节点已有同源展品时，可省略 `--sign-policy` 取得该展品的 ID。如果指定了策略，命令会提示到浏览器补签。遇到必要上抛或需要应用已有合同，也请到浏览器办理。创建结果未知时先查询节点展品。
 
 ### 参数
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
 | `source` | 字符串；必填 | 无 | 精确目标ID；类型见用途；一个值 |
-| `--node <id>` | 字符串；是否必填见本节说明 | 交互终端（TTY）选择本人节点；非交互须提供 | 。 仅传一次。 |
-| `--name <name>` | 字符串；是否必填见本节说明 | 交互终端（TTY）来源建议；JSON须提供非空值 | ；标识或策略/对象名称，不能用显示标题代替稳定ID；具体默认与约束见行为。 仅传一次。 |
-| `--title <title>` | 字符串；是否必填见本节说明 | 来源标题 | 。 仅传一次。 |
+| `--node <id>` | 字符串；非交互必填 | 交互时可选本人节点 | 使用节点 ID。 |
+| `--name <name>` | 字符串；JSON 模式或非交互新建必填 | 交互时按来源提供建议 | 新展品的授权标识。 |
+| `--title <title>` | 字符串；可选 | 来源标题 | 新展品的显示标题。 |
 | `--version <version>` | 字符串；是否必填见本节说明 | 单资源latest；合集1.0.0 | 来源精确版本；缺省使用最新已发行版本，作者合集固定1.0.0；完整版本号，例如1.0.0；具体是已发行版本号还是新版本号见行为。 仅传一次。 |
 | `--sign-policy <resourceId=policyId>` | 字符串；是否必填见本节说明 | [] | 来源自身策略，可重复；必要上抛暂请去浏览器办理；资源ID=策略ID，可重复。作者合集单品仅应用已有合同；新展品仅允许来源自身启用策略，具体见行为。 可重复累积。 |
 
 ### 输出与错误
 
---json 输出授权模块签入结果；核对返回的展品ID，再用exhibit show读回。创建不等于已支付或可访问。
+`--json` 返回 `exhibitId`、`nodeId` 和 `reused`。`reused: true` 表示同一节点已有匹配展品，可继续使用该 ID。新建回执为 `reused: false`。用 `exhibit show` 核对展品资料，查看上架与授权状态后再继续。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
 ### 示例与关联入口
 
 ```sh
-freelog-cli exhibit add <资源ID> --node <节点ID> --name my-exhibit --sign-policy <资源ID>=<策略ID> --yes --json
+freelog-cli exhibit add "<资源ID>" --node "<节点ID>" --name my-exhibit --sign-policy "<资源ID>=<策略ID>" --yes --json
 ```
 
 [节点与展品任务](../常见任务示例/节点与展品.md) · [故障恢复](../参考与排障/故障排查与恢复.md)

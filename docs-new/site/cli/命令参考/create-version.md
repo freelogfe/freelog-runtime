@@ -25,7 +25,7 @@ freelog-cli create-version [--prepare] [--reset] [--artifact <path>] [--storage-
 
 仅用于首版。`--prepare` 准备文件、校验字段定义并保存稿，无需等待只读属性解析。实际提交固定为 `1.0.0`，包括交互终端在内都须传 `--yes`。成功后只清除本次提交后仍未修改的稿件。结果未知时使用 `resource recover`。
 
-优先使用本次指定的 `--artifact` 或 `--storage-object`，两者互斥。都省略时使用本地资源记录中的来源。本地文件须存在，准备时可能上传。存储来源复用指定对象。首版说明固定为空。确认 `--reset` 后会重新准备文件，文件准备失败且尚未开始本地保存时，旧稿保留。保存途中失败时先核对[本地事务](../参考与排障/本地数据与备份恢复.md#锁和事务异常)。用 JSON 模式重置须给 `--yes`。
+优先使用本次指定的 `--artifact` 或 `--storage-object`，两者互斥。都省略时使用本地资源记录中的来源。本地文件须存在，准备时可能上传。存储来源复用指定对象。首版说明固定为空。换源准备成功后，新来源与工作稿一起保存，后续命令默认使用新来源。确认 `--reset` 后会重新准备文件，文件准备失败且尚未开始本地保存时，旧稿保留。保存途中失败时先核对[本地事务](../参考与排障/本地数据与备份恢复.md#锁和事务异常)。用 JSON 模式重置须给 `--yes`。
 
 ### 参数
 
@@ -38,7 +38,9 @@ freelog-cli create-version [--prepare] [--reset] [--artifact <path>] [--storage-
 
 ### 输出与错误
 
---json 返回 resourceId/outcome/version/draftRetained。outcome=prepared 表示只备稿，published 才表示已提交；cancelled 表示取消。稿保留时不要重复提交同一版本。
+文本输出中，`已备稿，未提交` 表示本地准备完成，`已取消` 表示终止本次操作。已发行时返回版本号，若提交后的工作稿有变更，文本同时提示已保留该稿。
+
+`--json` 返回 `resourceId`、`outcome`、`version` 和 `draftRetained`。`prepared` 和 `cancelled` 的 `version` 为 `null`，只有 `published` 表示本次有已发版本。稿保留时核对后续修改，勿重复提交已发版本。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 

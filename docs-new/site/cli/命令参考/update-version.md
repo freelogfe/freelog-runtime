@@ -25,7 +25,9 @@ freelog-cli update-version [--reuse-version <ver>] [--version <ver>] [--bump <le
 
 为已经发行过的资源发布新版本。用 `--version` 指定新版本号，或用 `--bump patch/minor/major` 选择递增方式，两者只能选一个。需要基于旧版本更新时使用 `--reuse-version`；需要丢弃现有工作稿并重新准备时使用 `--reset`。发行成功后，只清理提交后未被修改的工作稿；结果尚未确认时使用 `resource recover` 查询。
 
-提交须带 `--yes`，新版本号须大于已发的最新版本。本次的 `--artifact` 或 `--storage-object` 优先，省略时使用本地记录中的来源。本地文件仍须存在。保留已有更新稿时，稿件来源须与明确指定的 `--reuse-version` 一致，省略该选项时须匹配最新已发行版本。无稿或明确使用 `--reset` 时，从指定的已发行版本或最新版本建立新稿。用 `version show --local` 先核对旧稿，再决定是否重建。更新稿在文件准备完成后才会开始保存。保存途中失败时先核对[本地事务](../参考与排障/本地数据与备份恢复.md#锁和事务异常)。
+提交须带 `--yes`，新版本号须大于已发的最新版本。本次的 `--artifact` 或 `--storage-object` 优先，省略时使用本地记录中的来源。本地文件仍须存在。保留已有更新稿时，稿件来源须与明确指定的 `--reuse-version` 一致，省略该选项时须匹配最新已发行版本。无稿或明确使用 `--reset` 时，从指定的已发行版本或最新版本建立新稿。用 `version show --local` 先核对旧稿，再决定是否重建。
+
+换源准备成功后，新来源与工作稿一起保存。即使后续线上提交失败，下一次仍可能默认使用新来源。可用 [status](./status.md) 核对本地记录，保存途中失败时先核对[本地事务](../参考与排障/本地数据与备份恢复.md#锁和事务异常)。
 
 ### 参数
 
@@ -40,7 +42,9 @@ freelog-cli update-version [--reuse-version <ver>] [--version <ver>] [--bump <le
 
 ### 输出与错误
 
---json 返回 resourceId、outcome、version 和 draftRetained。只有 outcome 为 published 才表示版本已发行；还需核对返回的资源 ID 和版本号。
+文本输出中，`已取消` 表示已经停止本次操作。已发行时返回版本号，若提交后的工作稿有变更，文本同时提示已保留该稿。
+
+`--json` 返回 `resourceId`、`outcome`、`version` 和 `draftRetained`。取消后 `outcome` 为 `cancelled`，`version` 为 `null`。`outcome=published` 时，用返回的资源 ID 和版本号核对本次发行。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 

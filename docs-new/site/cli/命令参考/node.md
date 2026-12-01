@@ -32,9 +32,7 @@ freelog-cli node create [--title <title>] [--name <name>] [--domain <prefix>] [-
 
 ### 用途与行为
 
-每人最多3个，创建占用名额。交互终端（TTY）专门确认；非交互须全部字段及confirm-create精确匹配name，普通yes不能代替。
-
-每人最多3个节点，创建会占用名额。交互终端（TTY）单独确认；非交互明确title/name/domain及完全匹配name的confirm-create，普通yes不能代替。
+每人最多 3 个节点，创建会占用名额。在交互终端按提示单独确认。非交互须给出 `--title`、`--name`、`--domain` 以及与节点标识完全匹配的 `--confirm-create`。`--yes` 无法代替专用确认。
 
 ### 参数
 
@@ -82,7 +80,7 @@ freelog-cli node recover [operationId] [--apply]
 
 ### 输出与错误
 
-无操作ID列结果尚未确认的操作；指定ID返回 operationId/confirmed/closed 等诊断，部分分支另含 state/node/outcome。outcome不是所有分支必有；closed表示记录收尾，不代替业务核验。
+省略操作 ID 时列出当前账号和环境的待核验记录。指定 ID 后，`confirmed:true` 表示已有足够证据收尾，`closed:true` 表示记录已通过 `--apply --yes` 收尾。先按原操作查结果。`state=prepared` 表示原请求尚未发送。`state=rejected` 表示原写入已被拒绝，需要核验原状态才能收尾。部分分支会额外返回 `node` 或 `outcome`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。 恢复只核验和收尾，不是重试提交。
 
@@ -180,7 +178,7 @@ freelog-cli node access set <nodeId> --mode <mode> [--message <text>]
 
 ### 用途与行为
 
-mode必填public/private/paused；message只在明确给出时修改，空串清空。不删除节点。
+用 `--mode` 选择公开、仅本人访问或暂停。只在提供 `--message` 时修改暂停公告，空字符串可清空公告。删除节点另见下节。
 
 ### 参数
 
@@ -228,7 +226,9 @@ freelog-cli node delete <nodeId> [--dry-run] [--confirm-delete <nodeName>]
 
 ### 输出与错误
 
-始终输出JSON。dry-run结果含dryRun/nodeId/canDelete/reasons/alreadyDeleted/preview；先读reasons，不代表执行删除。实际删除含nodeId/deleted/alreadyDeleted/deleteSent，deleted或alreadyDeleted须结合查询理解，不推断名额返还。
+预检返回 `dryRun`、`nodeId`、`canDelete`、`reasons`、`alreadyDeleted` 和 `preview`。`canDelete:false` 时按 `reasons` 处理，包括先完成同一节点的待核验操作。预检通过仅表示当时满足条件；正式提交前会重新核对。
+
+实际删除返回 `nodeId`、`deleted`、`alreadyDeleted`、`deleteSent`。`alreadyDeleted:true` 且 `deleteSent:false` 表示查询时已确认该节点被删除，本次没有发送删除请求。结果不证明名额已经返还。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -252,7 +252,7 @@ freelog-cli node theme list [--node <id>] [--page <n>]
 
 ### 用途与行为
 
-查看本人节点主题展品，page每页50；未给node时交互终端（TTY）可选择，JSON/非交互须node。
+查询本人节点的主题展品，每页 50 条。交互终端可选择节点并翻页；JSON 或非交互调用须显式指定节点，每次返回指定页。
 
 ### 参数
 
@@ -297,7 +297,7 @@ freelog-cli node theme current [--node <id>]
 
 ### 输出与错误
 
-始终输出 {nodeId,nodeThemeId,theme}，核对当前激活主题。
+返回 `nodeId`、`nodeThemeId` 和 `theme`。`nodeThemeId:null` 表示已确认未设置主题。无法可靠读取当前主题时返回 `NODE_THEME_UNKNOWN`，请核对节点详情。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -321,9 +321,7 @@ freelog-cli node theme use <exhibitId>
 
 ### 用途与行为
 
-确认来源授权与消费策略后激活已有主题展品；也用于切换主题，不创建节点、不重新签约资源。
-
-目标必须是本人节点已有主题展品，并满足来源授权和消费策略条件。激活后读 node theme current；不是创建或签入另一资源。
+激活或切换到本人节点已有的主题展品。CLI 会核对来源授权与消费策略。激活后，用 `node theme current` 核对生效主题；旧主题展品的上下架状态可用 `exhibit show` 单独查询。
 
 ### 参数
 

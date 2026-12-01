@@ -6,8 +6,14 @@ import { cliSidebar } from '../site/.vitepress/cli-sidebar.mjs'
 import { agentReading, nav, sidebar } from '../site/.vitepress/navigation.mjs'
 import { site, filesIn, slash } from '../scripts/lib.mjs'
 
+function sidebarEntries(items) {
+  return items.flatMap((item) => item.items
+    ? [...(item.link ? [item] : []), ...sidebarEntries(item.items)]
+    : [item])
+}
+
 test('运行时开发、运行时 API 和 Agent 阅读各有入口', async () => {
-  const navItems = Object.values(sidebar).flatMap((groups) => groups.flatMap(({ items }) => items))
+  const navItems = Object.values(sidebar).flatMap(sidebarEntries)
   assert.ok(nav.some(({ link }) => link === '/runtime/'))
   assert.equal(nav.find(({ link }) => link === '/runtime/api/')?.text, '运行时 API')
   assert.equal(nav.find(({ link }) => link === '/agents')?.text, 'Agent 阅读')
@@ -19,6 +25,7 @@ test('运行时开发、运行时 API 和 Agent 阅读各有入口', async () =>
   assert.ok(sidebar['/runtime/api/'].some(({ items }) => items.some(({ link }) => link === '/runtime/api/base')))
   for (const { text, link } of [...nav, ...navItems]) {
     assert.doesNotMatch(text, /依赖\s*mock|依赖模拟/i)
+    assert.ok(link, `${text} 缺少页面链接`)
     const page = link.endsWith('/') ? link + 'index.md' : link + '.md'
     await access(path.join(site, page))
   }
@@ -34,7 +41,7 @@ test('Next.js 和 Nuxt 的旧入口不提供 SSR 接入步骤', async () => {
 })
 
 test('应用开发导航与公开指南使用 Freelog 应用接入入口', async () => {
-  const navItems = Object.values(sidebar).flatMap((groups) => groups.flatMap(({ items }) => items))
+  const navItems = Object.values(sidebar).flatMap(sidebarEntries)
   assert.ok(navItems.some(({ link }) => link === '/runtime/integration/'))
   assert.ok(agentReading.some(({ page }) => page === 'runtime/integration/index.md'))
   assert.doesNotMatch(JSON.stringify([nav, navItems, agentReading]), /micro-?app/i)
@@ -45,12 +52,27 @@ test('应用开发导航与公开指南使用 Freelog 应用接入入口', async
   }
 })
 
-test('CLI 专属目录覆盖每个同步页面，所有入口指向实际正文', async () => {
-  const links = cliSidebar.flatMap((group) => group.items.map((item) => item.link))
-  const cliLinks = links.filter((link) => link.startsWith('/cli/'))
-  assert.equal(new Set(cliLinks).size, cliLinks.length)
+test('CLI 侧栏按阅读目的与业务对象分层，所有同步页面各有一个入口', async () => {
+  assert.deepEqual(cliSidebar.map(({ text }) => text), [
+    '开始使用', '按任务操作', '命令参考', '对象与数据', '排障与恢复', 'Agent 代办'
+  ])
+  const taskGroups = cliSidebar[1].items.filter(({ items }) => items)
+  assert.deepEqual(taskGroups.map(({ text }) => text), ['单资源', '作者合集', '存储空间', '节点运营', '主题与插件'])
+  assert.ok(taskGroups[1].items.some(({ link }) => link === '/cli/合集/'))
+  assert.ok(taskGroups[3].items.some(({ link }) => link === '/cli/常见任务示例/节点展品合集'))
+
+  const commandGroups = cliSidebar.find(({ text }) => text === '命令参考').items
+  const groupWith = (name) => commandGroups.find(({ items }) =>
+    items?.some(({ link }) => link === '/cli/命令参考/' + name)
+  )?.text
+  assert.equal(groupWith('status'), '账号与工程')
+  assert.equal(groupWith('type'), '单资源与版本')
+
+  const links = sidebarEntries(cliSidebar).map(({ link }) => link)
+  assert.ok(links.every((link) => link?.startsWith('/cli/')))
+  assert.equal(new Set(links).size, links.length)
   const fileFor = (link) => path.join(site, link.endsWith('/') ? link + 'index.md' : link + '.md')
   for (const link of links) await access(fileFor(link))
   const actual = new Set((await filesIn(path.join(site, 'cli'))).filter((file) => file.endsWith('.md')).map((file) => slash(path.relative(site, file))))
-  assert.deepEqual(new Set(cliLinks.map((link) => slash(path.relative(site, fileFor(link))))), actual)
+  assert.deepEqual(new Set(links.map((link) => slash(path.relative(site, fileFor(link))))), actual)
 })

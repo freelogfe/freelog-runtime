@@ -60,7 +60,7 @@ freelog-cli collection create [--type <type>] [--title <title>] [--name <name>]
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `--type <type>` | 字符串；是否必填见本节说明 | 无固定值；交互终端（TTY）选择，脚本明确提供 | 填写合集类型编号，不填名称或上一级分类编号。交互终端可以在创建过程中选择；脚本需要提供已核实的合集类型编号。 仅传一次。 |
+| `--type <type>` | 字符串；非交互必填 | 交互终端（TTY）可选择 | 填可创建作者合集的类型编号。编号未知时参见[创建合集](../常见任务示例/合集发布.md#_1-创建合集)。 |
 | `--title <title>` | 字符串；是否必填见本节说明 | 无；交互终端（TTY）按提示填写，非交互必须提供 | 合集标题。 仅传一次。 |
 | `--name <name>` | 字符串；是否必填见本节说明 | 无；交互终端（TTY）按提示填写，非交互必须提供 | 合集授权标识短段；标识或策略/对象名称，不能用显示标题代替稳定ID；具体默认与约束见行为。 仅传一次。 |
 
@@ -107,7 +107,7 @@ freelog-cli collection bind <target>
 ### 示例与关联入口
 
 ```sh
-freelog-cli collection bind "<合集ID>" --yes
+freelog-cli collection bind "<合集ID>"
 ```
 
 [合集发布任务](../常见任务示例/合集发布.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
@@ -134,7 +134,9 @@ freelog-cli collection item list [--search <text>]
 
 ### 输出与错误
 
---json 输出该命令的结果对象或列表，其他模式为文本。核对目标与业务状态；不假定所有成功结果都有同一字段。
+`--json` 返回匹配的单品数组，没有结果时返回 `[]`。数组按目录顺序排列。每项包含 `itemId`（目录单品 ID）、`itemTitle`（单品标题）、`sortId`（排序值）和 `resourceId`（来源资源 ID）。平台提供来源名称时，还会返回 `resourceName` 或 `resourceTitle`。
+
+文本模式每行依次显示单品 ID、来源资源 ID、单品标题和来源资源授权标识，以制表符分隔。空目录没有条目可显示。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -171,7 +173,7 @@ freelog-cli collection item add [source...] [--sign-policy <mapping>]
 
 ### 输出与错误
 
-已核验的 JSON 批次返回 `schemaVersion`、`outcome`、`added`、`unchanged`、`failed`，以及可能的 `retainedContractIds`。`outcome` 为 `completed`、`partial` 或 `failed`。`failed` 每项含 `resourceId` 和 `reason`。明确部分或全部失败时退出 `5`，批次另附 `error`。整批结果未确认时退出 `6`，返回普通错误并提示使用操作 ID 核验。不得根据退出码 `6` 推断哪些单品已添加。
+已核验的 JSON 批次返回 `schemaVersion`、`outcome`、`added`、`unchanged`、`failed`。`outcome` 可为 `completed`、`partial` 或 `failed`。`added` 和 `unchanged` 是资源 ID 数组，`failed` 每项含 `resourceId` 和 `reason`。可能返回的 `retainedContractIds` 表示既有合同被保留，是否已授权需另查。明确部分或全部失败时退出 `5`，同时返回 `code`、`message` 和 `error`。整批结果待核验时退出 `6`，按错误提示用原操作 ID 查询，才能判断哪些单品已添加。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -276,7 +278,7 @@ freelog-cli collection item move <item-id> [--before <item-id>] [--after <item-i
 
 ### 输出与错误
 
-成功时显示文字，或不单独输出结果；即使传入 --json，也不会自动变成 JSON。错误格式见公共约定。需要确认修改是否生效时，使用对应的查询命令。
+成功后按新顺序输出完整目录草稿。每行依次显示单品 ID、来源资源 ID、单品标题和来源资源授权标识，以制表符分隔。传 `--json` 仍输出文本。需要结构化核对时，另用 [`collection item list --json`](#collection-item-list) 查看顺序。若返回 `COLLECTION_ITEM_RESULT_UNKNOWN`，先读回目录再决定后续操作。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -312,7 +314,7 @@ freelog-cli collection item sort --by <field> [--asc] [--desc]
 
 ### 输出与错误
 
-成功时显示文字，或不单独输出结果；即使传入 --json，也不会自动变成 JSON。错误格式见公共约定。需要确认修改是否生效时，使用对应的查询命令。
+成功后按排序结果输出完整目录草稿，列顺序见 [`collection item move`](#collection-item-move)。传 `--json` 仍输出文本。需要结构化核对时，另用 [`collection item list --json`](#collection-item-list) 查看顺序。若返回 `COLLECTION_ITEM_RESULT_UNKNOWN`，先读回目录再决定后续操作。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -346,7 +348,7 @@ freelog-cli collection item auth status <item-id...>
 
 ### 输出与错误
 
-成功时显示文字，或不单独输出结果；即使传入 --json，也不会自动变成 JSON。错误格式见公共约定。需要确认修改是否生效时，使用对应的查询命令。
+每个单品一行，依次输出 `itemId`、`resourceId` 和 `已授权` 或 `未授权`，以制表符分隔。传 `--json` 仍输出文本。读到 `未授权` 表示查询成功且该单品未获得授权。单品不在目录草稿中时返回 `COLLECTION_ITEM_NOT_FOUND`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -381,7 +383,9 @@ freelog-cli collection item auth resolve <item-id> [--sign-policy <mapping>]
 
 ### 输出与错误
 
-输出所选单品的合同应用JSON结果，不新签、不付款；未知时按原操作ID核验。
+返回 `collectionId`、`itemId` 和 `results`。`results` 中每项包含 `itemId`、`contractId`、`changed`，可能另有 `currentlyAuthorized`。`changed:false` 表示该项没有写入。应用合同后还要核对授权状态。
+
+多个上游合同分别应用，后项失败时前项可能已完成。失败后可用 `collection item auth status` 查看当前状态。平台明确拒绝且回执已保存时返回 `COLLECTION_ITEM_AUTH_REJECTED`。写入结果未确认、读回失败或拒绝记录未能保存时，返回 `COLLECTION_ITEM_AUTH_UNKNOWN`，需要核验原操作。两类提示都带原操作 ID 及恢复命令。也可用 [合集恢复查询](#collection-publish-resume) 找到单品操作 ID。核验前勿重复应用。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -414,7 +418,7 @@ freelog-cli collection update [--title <text>] [--intro <text>] [--cover <path>]
 | `--title <text>` | 字符串；可省略 | 保留原值 | 合集标题，最多 100 字符。 |
 | `--intro <text>` | 字符串；可省略 | 保留原值 | 合集简介，最多 200 字符，空串清空。 |
 | `--cover <path>` | 路径；可省略 | 保留原值 | 本地 JPEG、PNG 或静态 GIF，最大 5 MiB，直接上传。 |
-| `--tag <text>` | 字符串；是否必填见本节说明 | [] | 添加或设置一个标签，可重复；不传时保持原标签；一个标签；重复传入组成完整新列表，与clear-tags/edit-tags互斥。 可重复累积。 |
+| `--tag <text>` | 字符串；可重复 | 省略时保留原标签 | 每次传一个标签，重复传入组成完整替换列表，不按逗号拆分。去除首尾空白及 `#` 前缀后若有重复会拒绝。与 `--clear-tags`、`--edit-tags` 互斥。 |
 | `--clear-tags` | 布尔开关；是否必填见本节说明 | false；不清空 | 清空全部标签；不能与 --tag、--edit-tags 同用。 仅传一次。 |
 | `--edit-tags` | 布尔开关；是否必填见本节说明 | false；不进入标签编辑 | 在交互终端编辑推荐、活动与自定义标签；不能与 --tag、--clear-tags、--json 同用。 仅传一次。 |
 
@@ -452,7 +456,14 @@ freelog-cli collection collect-rules get
 
 ### 输出与错误
 
-返回标准化的 `{serializeStatus,status,conditionType,filterConditions}`，条件项含 `key`、`limitOperatorType` 和 `value`。未配置时显示关闭和空数组。提交规则使用[单独的输入文件格式](../参考与排障/合集表单与收录规则.md)。
+| 字段 | 含义 |
+|---|---|
+| `serializeStatus` | `0` 连载中，`1` 已完结 |
+| `status` | `0` 关闭自动收录，`1` 开启自动收录 |
+| `conditionType` | `1` 匹配全部条件，`2` 匹配任一条件。仅在开启时用于收录 |
+| `filterConditions` | 条件数组，每项有 `key`、`limitOperatorType` 和 `value`。关闭时可能仍有已保存规则，未配置时为空 |
+
+提交规则使用[单独的输入文件格式](../参考与排障/合集表单与收录规则.md)。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -522,7 +533,7 @@ freelog-cli collection form schema
 
 ### 输出与错误
 
-始终输出当前合集类型的字段定义和校验规则 JSON。编辑前先据此核对字段，再用 form pull 导出的表单作为输入。
+返回 JSON。`systemInputs` 提供当前类型系统字段的定义，`supportsOptionalConfig` 表示是否支持可选配置。先核对这些信息，再用 `form pull` 导出的表单作为编辑输入。通用格式见[表单字段参考](../参考与排障/合集表单与收录规则.md#表单定义)。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -674,7 +685,7 @@ freelog-cli collection publish --include-items yes --resource "id:<合集ID>" --
 
 ## collection publish resume
 
-只读核验未知发布 intent；绝不自动重发。
+核验结果待确认的原发布或单品操作，按需显式收尾。
 
 ### 语法
 
@@ -684,20 +695,20 @@ freelog-cli collection publish resume [operation-id] [--apply]
 
 ### 用途与行为
 
-默认只读核未知发布；给operation-id核相应单品操作。apply须同时yes，仅精确确认后收尾；后续编辑稿保留，不能确认时不重发。
+省略操作 ID 时，命令默认只读核验合集发布记录，并在 `itemOperations` 中列出单品未决操作。只有单品记录时，也能用这一命令找到操作 ID。指定操作 ID 后，只核验该项。
 
-省略 ID 时必须有可读取的合集发布记录，此时结果也包含单品未收尾摘要 `itemOperations`。只有单品操作时，从原错误中取操作 ID 再核验。省略 ID 时加 `--apply --yes` 只收尾发布记录。指定单品操作 ID 时只处理该项。后来编辑的稿件会保留。
+同时传 `--apply --yes` 才会尝试收尾。省略操作 ID 时只收尾合集发布记录。收尾单品操作必须指定 ID。命令会保留后来编辑的稿件。仍无法核实时保留待处理记录，勿重发原请求。
 
 ### 参数
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `operation-id` | 字符串；可选 | 当前合集发行intent | 原错误返回结果中的操作ID，不是资源ID；一个值 |
+| `operation-id` | 字符串；可选 | 核验合集发布记录并列出单品未决摘要 | 使用原错误或 `itemOperations` 中的操作 ID。收尾单品操作时必填。 |
 | `--apply` | 布尔开关；是否必填见本节说明 | false；只读核验 | 精确核验成功或明确拒绝后收尾；必须与 --yes 合用，后来变稿保留。 仅传一次。 |
 
 ### 输出与错误
 
-不带 ID 的发布核验看 `verification`（`confirmed`、`rejected`、`unconfirmed`、`legacy-unverifiable`）、`applied` 和 `localDraft`。带 ID 时只核验该单品操作，看其返回状态和是否已收尾。仍未确认时保留记录。
+不带 ID 时，`verification` 为 `confirmed`、`rejected`、`unconfirmed`、`legacy-unverifiable` 或 `no-publish-intent`。最后一个值表示只有单品未决记录，`applied` 为 `false`。若此时直接传 `--apply --yes`，会返回 `COLLECTION_ITEM_RECOVERY_ID_REQUIRED`。带 ID 时，查看 `confirmed` 和 `closed` 判断该操作是否已核验和已收尾。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。 恢复只核验和收尾，不是重试提交。
 
@@ -705,6 +716,7 @@ freelog-cli collection publish resume [operation-id] [--apply]
 
 ```sh
 freelog-cli collection publish resume --resource "id:<合集ID>"
+freelog-cli collection publish resume "<操作ID>" --resource "id:<合集ID>"
 ```
 
 [合集发布任务](../常见任务示例/合集发布.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
@@ -721,7 +733,7 @@ freelog-cli collection display set [--sort <mode>] [--title <mode>] [--number <t
 
 ### 用途与行为
 
-只修改明确给出的本地目录展示设置，至少提供一项，省略字段保持原值。直接保存本地表单；publish 后才线上生效。
+需要已有本地表单稿。至少提供一项修改，省略字段保持原值。保存本地表单后用 `form show` 核对，待 `collection publish` 提交后才在线上生效。
 
 ### 参数
 
@@ -792,7 +804,7 @@ freelog-cli collection policy template info <templateId>
 
 ### 用途与行为
 
-只读模板全文、编号、指纹与参数要求。
+只读一条模板的全文、编号、指纹与参数要求。文本输出还会展示非交互命令骨架。
 
 ### 参数
 
@@ -802,7 +814,7 @@ freelog-cli collection policy template info <templateId>
 
 ### 输出与错误
 
---json 返回 schemaVersion/subject/templates；模板含 ID、全文、fingerprint，以及修改数值所需的参数编号（`slot`）、类型、默认值和限制。空列表不表示查询失败。
+`--json` 返回 `schemaVersion`、`subject` 和 `templates`。成功时 `templates[0]` 是唯一一项，含 ID、全文、指纹和参数定义。找不到当前合集适用的模板时返回 `POLICY_TEMPLATE_INVALID`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -828,14 +840,14 @@ freelog-cli collection policy template apply <templateId> [--name <name>] [--tem
 
 创建模板策略；非交互必须name、template-fingerprint、全部param及yes。收费模板先核结算资格，缺少时引导浏览器，不代开户。
 
-参数与作者单资源模板相同，但筛选 collection 模板。非交互须提供 name、template-fingerprint、每一项的修改数值和 yes，使用默认值的项目也必须填写。结果未知时退出6，先查询策略列表；没有 dry-run。
+选用合集适用的模板。交互编辑和直接提交的触发条件、策略名称和参数填写方法见 [policy template apply](./policy.md#policy-template-apply)。交互编辑时在菜单里填写名称，需要人工核对并确认时省略 `--yes`。直接提交会按提供的参数创建策略。结果未知时退出 `6`，先查询合集策略列表。
 
 ### 参数
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
 | `templateId` | 字符串；必填 | 无 | 模板编号；一个值 |
-| `--name <name>` | 字符串；是否必填见本节说明 | 无；交互终端（TTY）按提示填写，非交互必须提供 | 策略名；标识或策略/对象名称，不能用显示标题代替稳定ID；具体默认与约束见行为。 仅传一次。 |
+| `--name <name>` | 字符串；直接提交时必填 | 交互终端（TTY）按提示填写 | 策略名，去掉首尾空白后长度为 2 至 20 个字符，且在当前合集内唯一。 |
 | `--template-fingerprint <fingerprint>` | 字符串；是否必填见本节说明 | 交互终端（TTY）读取当前模板；非交互必须提供 | template list --json 返回的模板指纹；template list/info JSON返回的当前模板fingerprint；变化后重新确认，不自行编造。 仅传一次。 |
 | `--param <slot=value>` | 字符串；是否必填见本节说明 | [] | 格式为“参数编号=修改数值”；编号来自模板的 slot 字段。按模板要求填写数字（number）、选项值（select）或日期时间（datetime，格式 YYYY-MM-DD HH:mm）。可为不同编号重复传入此选项，每个编号只能出现一次；脚本必须填写全部项目，采用默认值时也要填写。 |
 
@@ -873,7 +885,7 @@ freelog-cli collection policy list
 
 ### 输出与错误
 
-成功时显示文字，或不单独输出结果；即使传入 --json，也不会自动变成 JSON。错误格式见公共约定。需要确认修改是否生效时，使用对应的查询命令。
+每条策略一行，依次显示策略 ID、策略名称和 `on`（启用）或 `off`（停用），以制表符分隔。列表为空时显示「还没有授权策略」。传 `--json` 仍输出文本。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -909,7 +921,7 @@ id必填，on/off二选一；已上架不能停用到零条启用策略。
 
 ### 输出与错误
 
-成功时显示文字，或不单独输出结果；即使传入 --json，也不会自动变成 JSON。错误格式见公共约定。需要确认修改是否生效时，使用对应的查询命令。
+操作完成后显示「已启用授权策略」或「已停用授权策略」，传 `--json` 仍输出文本。确认时拒绝操作会直接返回，退出码为 `0`，标准输出没有完成提示。需要核对最终状态时按 ID 在 [`collection policy list`](#collection-policy-list) 找到该策略。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -943,14 +955,16 @@ freelog-cli collection online [--visibility <scope>]
 
 ### 输出与错误
 
---json 输出该命令的结果对象或列表，其他模式为文本。核对目标与业务状态；不假定所有成功结果都有同一字段。
+`--json` 返回 `{resourceId, status, changed}`。`status: 1` 表示公开上架，`status: 8` 表示非公开上架。`changed: false` 表示已处于目标状态，未提交写入。文本模式分别提示已上架或已处于目标状态。
+
+JSON 调用在需要写入时须传 `--yes`，缺少确认会返回 `FORM_NEED_YES`。若返回 `COLLECTION_SHELF_VERIFY_FAILED`，先核对线上状态。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
 ### 示例与关联入口
 
 ```sh
-freelog-cli collection online --resource "id:<合集ID>" --json
+freelog-cli collection online --resource "id:<合集ID>" --yes --json
 ```
 
 [合集发布任务](../常见任务示例/合集发布.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
@@ -975,14 +989,16 @@ freelog-cli collection offline
 
 ### 输出与错误
 
---json 输出该命令的结果对象或列表，其他模式为文本。核对目标与业务状态；不假定所有成功结果都有同一字段。
+`--json` 返回 `{resourceId, status, changed}`，其中 `status: 4` 表示下架。`changed: false` 表示已经下架，未提交写入。文本模式分别提示已下架或已处于下架状态。
+
+JSON 调用在需要写入时须传 `--yes`，缺少确认会返回 `FORM_NEED_YES`。若返回 `COLLECTION_SHELF_VERIFY_FAILED`，先核对线上状态。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
 ### 示例与关联入口
 
 ```sh
-freelog-cli collection offline --resource "id:<合集ID>" --json
+freelog-cli collection offline --resource "id:<合集ID>" --yes --json
 ```
 
 [合集发布任务](../常见任务示例/合集发布.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
@@ -999,7 +1015,7 @@ freelog-cli collection log list [--limit <n>] [--order <order>] [--all]
 
 ### 用途与行为
 
-只读更新日志；limit 默认100，范围1至100；order默认desc。all最多100页/10000条，JSON或非交互环境（非 TTY）同时须yes。
+只读查询更新日志。默认每页 100 条、按时间倒序。`--all` 最多读取 100 页和 10,000 条，使用 JSON 或非交互环境时需要同时传 `--yes`。
 
 ### 参数
 
@@ -1011,7 +1027,16 @@ freelog-cli collection log list [--limit <n>] [--order <order>] [--all]
 
 ### 输出与错误
 
---json 输出该命令的结果对象或列表，其他模式为文本。核对目标与业务状态；不假定所有成功结果都有同一字段。
+`--json` 成功时输出一个数组。默认返回第一页，使用 `--all --yes` 返回读完的所有记录，没有记录时返回 `[]`。文本模式会把操作类型显示为中文。
+
+| 字段 | 含义 |
+|---|---|
+| `resourceId` | 这条日志所属的作者合集 ID。 |
+| `createDate` | 日志记录时间，保留平台原值。 |
+| `resourceVersionId` | 平台提供时显示关联的资源版本记录 ID。 |
+| `logId` | 平台提供时显示日志 ID。 |
+| `operations[].operationType` | `CREATE` 为首次发布，`ADD` 为增加单品，`DELETE` 为移除单品。其他类型保留原值。 |
+| `operations[].operationItems` | 受该操作影响的单品记录数组。对象字段由平台提供，例如 `itemId`、`itemTitle` 和来源 `resourceId`。 |
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -1019,6 +1044,24 @@ freelog-cli collection log list [--limit <n>] [--order <order>] [--all]
 
 ```sh
 freelog-cli collection log list --resource "id:<合集ID>" --json
+```
+
+例如，一条增加单品的日志可能是：
+
+```json
+[
+  {
+    "resourceId": "<合集ID>",
+    "createDate": "2026-12-01T02:00:00.000Z",
+    "resourceVersionId": "<版本记录ID>",
+    "operations": [
+      {
+        "operationType": "ADD",
+        "operationItems": [{ "itemId": "<单品ID>", "itemTitle": "封面", "resourceId": "<来源资源ID>" }]
+      }
+    ]
+  }
+]
 ```
 
 [合集发布任务](../常见任务示例/合集发布.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
@@ -1035,7 +1078,7 @@ freelog-cli collection contract list [--status <status>] [--search <text>] [--li
 
 ### 用途与行为
 
-只读本合集作为授权方的合同，非节点来源合同。status可选active/terminated/abnormal；search筛选；limit默认100，order默认desc，all最多100页/10000条，JSON或非交互环境（非 TTY）同时须yes。
+查询由本合集作为授权方的合同。可用 `--status`、`--search` 筛选，`--limit` 默认 100，`--order` 默认 `desc`。JSON 或非交互调用默认只读取第一页。明确传 `--all` 时最多查询 100 页、10,000 条，JSON 或非交互调用此时才需要 `--yes`。
 
 ### 参数
 
@@ -1049,7 +1092,18 @@ freelog-cli collection contract list [--status <status>] [--search <text>] [--li
 
 ### 输出与错误
 
---json 输出该命令的结果对象或列表，其他模式为文本。核对目标与业务状态；不假定所有成功结果都有同一字段。
+`--json` 返回合同记录数组。默认返回第一页，使用 `--all --yes` 返回读完的所有记录。没有匹配时返回 `[]`，文本模式显示「暂无记录」。
+
+| 字段 | 含义 |
+|---|---|
+| `contractId`、`policyId` | 合同 ID、对应的授权策略 ID。查看单份合同时传 `contractId`。 |
+| `licensorId`、`subjectId` | 授权方 ID、合同标的 ID，本命令中均对应所查的合集。 |
+| `licenseeId`、`licenseeName` | 被授权方 ID 和平台提供的名称。 |
+| `status` | 合同状态。`0` 生效中，`1` 已终止，`2` 异常。 |
+| `authStatus` | 授权状态。`1` 正式授权，`2` 测试授权，`3` 正式授权且含测试授权，`128` 未获得授权。合同生效也可能尚未获得授权。 |
+| `createDate`、`updateDate` | 创建时间和平台提供的更新时间，保留平台原值。 |
+
+平台未识别的状态保留原值，文本模式标记为「未识别」。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -1083,7 +1137,7 @@ freelog-cli collection contract show <contract-id>
 
 ### 输出与错误
 
---json 输出该命令的结果对象或列表，其他模式为文本。核对目标与业务状态；不假定所有成功结果都有同一字段。
+`--json` 返回一份合同对象。字段含义见 [`collection contract list`](#collection-contract-list)。文本模式显示合同 ID、被授权方、标的、策略、合同状态及授权状态。合同不属于当前合集的授权合约时返回 `COLLECTION_CONTRACT_NOT_FOUND`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 

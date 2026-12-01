@@ -26,13 +26,13 @@ freelog-cli resource show [resourceIdOrName]
 
 ### 用途与行为
 
-查看本人线上资源资料；位置目标与resource互斥，省略位置目标按本地资源记录选择。未发行、下架或冻结也可查；不bind、不改缓存。
+查看本人线上资源资料，资源未发行、已下架或被冻结时也可查。提供线上位置目标时可直接查询，无需先绑定。省略该目标时按本地已绑定记录选择。位置目标和 `--resource` 任选其一。查询不会修改本地记录。
 
 ### 参数
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `resourceIdOrName` | 字符串；可选 | 按本地资源记录选择 | 本人资源的精确ID或完整授权标识；省略时选择本地资源记录；一个值 |
+| `resourceIdOrName` | 字符串；可选 | 按本地已绑定记录选择 | 原始 24 位十六进制资源 ID，或完整授权标识 `username/name`。位置 ID 不带 `id:`。 |
 
 ### 输出与错误
 
@@ -68,9 +68,7 @@ freelog-cli resource list
 
 ### 输出与错误
 
-成功时显示文字，或不单独输出结果；即使传入 --json，也不会自动变成 JSON。错误格式见公共约定。需要确认修改是否生效时，使用对应的查询命令。
-
-退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
+标准输出为文本诊断，列出可读的资源记录、工作稿和未决操作。没有 `.freelog` 时输出 `没有 .freelog 本地状态`。发现损坏或冲突时，报告以「本地状态存在问题」开头，并列出文件名和错误码。这时也可能退出 `0`。加 `--json` 时仍返回文本，检查报告后按[排障与恢复](../参考与排障/故障排查与恢复.md)处理。
 
 ### 示例与关联入口
 
@@ -100,7 +98,7 @@ freelog-cli resource sync
 
 ### 输出与错误
 
-`--json` 返回 `schemaVersion`、`env`、`summary` 和 `results`。`summary` 包含 `total`、`succeeded` 和 `failed`。按 `stateFile` 或 `resourceId` 定位每项，成功项含 `title`，失败项含两字段 `error: {code,message}`。有失败项时，输出还包含汇总失败的顶层 `error: {code,message,category,outcome}`，退出码取该汇总分类。已同步的标题保留。
+`--json` 返回 `schemaVersion`、`env`、`summary` 和 `results`。`summary` 包含 `total`、`succeeded` 和 `failed`。按 `stateFile` 或 `resourceId` 定位每项。`status=synced` 时可核对 `title`，`status=failed` 时看逐项 `error: {code,message}`。有失败项时，另含汇总错误 `error: {code,message,category,outcome}`，退出码取其分类。已同步的标题保留。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -119,18 +117,19 @@ freelog-cli resource sync --resource "id:<资源ID>" --json
 ### 语法
 
 ```text
-freelog-cli resource recover [--apply]
+freelog-cli resource recover [--cwd <dir>] [--apply --yes]
 ```
 
 ### 用途与行为
 
-默认只读核验版本提交，保留本地操作记录与工作稿。显示“已确认”后可按本次记录判断发行结果。显示“未确认”或“冲突”时，保留现场继续核对。仅准备、尚未发送的记录也可以收尾，但不能据此认定已发行。完整核验条件见[单资源版本提交恢复](../参考与排障/故障排查与恢复.md#单资源版本提交)。
+默认只读核验版本提交，保留本地操作记录与工作稿。使用原提交的工作目录，CLI 从其中的未决记录确定资源和版本，传 `--resource` 不会改变恢复目标。收尾前先核对输出中的资源 ID 和版本。显示“未确认”或“冲突”时，保留现场继续核对。仅准备、尚未发送的记录也可以收尾。完整核验条件见[单资源版本提交恢复](../参考与排障/故障排查与恢复.md#单资源版本提交)。
 
 ### 参数
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `--apply` | 布尔开关；是否必填见本节说明 | false；只读核验 | prepared 只清记录留稿；sending 远端确认后清本次记录，仅摘要未变才删稿，旧记录或变稿保留。 仅传一次。 |
+| `--cwd <dir>` | 路径；可省略 | 当前终端所在目录 | 使用本次要核验的版本提交所在目录。 |
+| `--apply` | 布尔开关；收尾时必填 | false，仅读取 | 与 `--yes` 同用。未发送时只清记录，保留稿件。远端确认后清记录，只有能证明稿件未变化才一并清理。 |
 
 ### 输出与错误
 
@@ -141,7 +140,7 @@ freelog-cli resource recover [--apply]
 ### 示例与关联入口
 
 ```sh
-freelog-cli resource recover
+freelog-cli resource recover --cwd "<原工作目录>"
 ```
 
 [首次发行任务](../常见任务示例/首次发行.md) · [故障恢复](../参考与排障/故障排查与恢复.md)

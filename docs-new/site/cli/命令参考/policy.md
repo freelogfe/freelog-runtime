@@ -59,7 +59,7 @@ freelog-cli policy template list
 
 ### 用途与行为
 
-交互终端（TTY）每页 20 条，可翻页、选模板和编辑参数。确认前并列展示已填写的模板说明及平台编译译文，默认选择否。两处含义不一致时选择否并重新核对。非交互环境（非 TTY）显示首页。JSON 只读输出全部 `normal` 模板、参数及指纹。
+交互终端每页 20 条，可翻页、选模板和编辑参数。确认前并列展示已填写的模板说明及平台编译译文，默认选择否。两处含义不一致时选择否并重新核对。非交互文本显示首页。JSON 只读返回适用于单资源的全部模板。
 
 ### 参数
 
@@ -67,7 +67,7 @@ freelog-cli policy template list
 
 ### 输出与错误
 
---json 返回 schemaVersion/subject/templates；模板含 ID、全文、fingerprint，以及修改数值所需的参数编号（`slot`）、类型、默认值和限制。空列表不表示查询失败。
+`--json` 返回 `schemaVersion`、`subject`、`templates`。每项包含模板 `id`、说明文本 `report`、`fingerprint` 和 `parameters`。用 `parameters[].slot` 获取参数编号，有有效默认值时才返回 `defaultValue`。`templates:[]` 表示没有适用模板。模板响应不可信时返回 `POLICY_TEMPLATE_RESPONSE_INVALID`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -91,7 +91,7 @@ freelog-cli policy template info <templateId>
 
 ### 用途与行为
 
-只读一条模板的全文、参数编号、默认值、选项、指纹及非交互命令骨架。
+只读一条模板的全文、参数编号、默认值、选项和指纹。文本输出还会展示非交互命令骨架。
 
 ### 参数
 
@@ -101,7 +101,7 @@ freelog-cli policy template info <templateId>
 
 ### 输出与错误
 
---json 返回 schemaVersion/subject/templates；模板含 ID、全文、fingerprint，以及修改数值所需的参数编号（`slot`）、类型、默认值和限制。空列表不表示查询失败。
+`--json` 返回 `schemaVersion`、`subject` 和 `templates`。成功时 `templates[0]` 是唯一一项，含 ID、全文、指纹和参数定义。找不到当前目标适用的模板时返回 `POLICY_TEMPLATE_INVALID`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -125,22 +125,23 @@ freelog-cli policy template apply <templateId> [--name <name>] [--template-finge
 
 ### 用途与行为
 
-在交互终端省略指纹和参数，可通过问答编辑。使用 `--json`、在非交互环境运行，或显式提供模板指纹或参数时，走直接提交路径。直接提交须提供策略名称、模板指纹、所需参数和 `--yes`。收费模板请先在网页配置结算方式。
+- **交互编辑**时，在交互终端（TTY）省略 `--json`、`--template-fingerprint` 和 `--param`。在菜单中选择「修改策略名称」设置名称，此路径会忽略 `--name`。需要人工核对译文并做最后确认时，省略 `--yes`。
+- 使用 `--json`、在非交互环境运行，或显式提供模板指纹或参数时，进入**直接提交**。必须提供 `--name`、`--template-fingerprint`、`--yes` 和每项所需的 `--param`。使用默认值的项目也要明确填写，无参数模板省略 `--param`。命令会直接编译、翻译并创建策略。
 
-非交互须提供 name、template-fingerprint、每一项的修改数值及 yes；无参数模板不传 param。每个项目只填写一次，使用默认值也必须明确填写。该路径直接编译、翻译并创建，没有 dry-run；需要人工核对译文时用交互终端（TTY）流程。收费策略先完成结算设置。
+收费策略创建前会检查当前作者的结算资格。收到 `POLICY_SETTLEMENT_REQUIRED` 时，按提示在同一环境的 Console 完成结算设置，再返回 CLI。确认收费条件请看模板内容和编译译文。
 
 ### 参数
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
 | `templateId` | 字符串；必填 | 无 | 模板编号；一个值 |
-| `--name <name>` | 字符串；是否必填见本节说明 | 无；交互终端（TTY）按提示填写，非交互必须提供 | 策略名；标识或策略/对象名称，不能用显示标题代替稳定ID；具体默认与约束见行为。 仅传一次。 |
+| `--name <name>` | 字符串；直接提交时必填 | 交互终端（TTY）按提示填写 | 策略名，去掉首尾空白后长度为 2 至 20 个字符，且在当前资源内唯一。 |
 | `--template-fingerprint <fingerprint>` | 字符串；是否必填见本节说明 | 交互终端（TTY）读取当前模板；非交互必须提供 | template list --json 返回的模板指纹；template list/info JSON返回的当前模板fingerprint；变化后重新确认，不自行编造。 仅传一次。 |
 | `--param <slot=value>` | 字符串；是否必填见本节说明 | [] | 格式为“参数编号=修改数值”；编号来自模板的 slot 字段。按模板要求填写数字（number）、选项值（select）或日期时间（datetime，格式 YYYY-MM-DD HH:mm）。可为不同编号重复传入此选项，每个编号只能出现一次；脚本必须填写全部项目，采用默认值时也要填写。 |
 
 ### 输出与错误
 
---json 返回 {schemaVersion:1,templateId,policyName,status:"enabled"}，不包含策略ID，创建后用policy list核对。结果未知退出6。
+直接提交带 `--json` 时返回 `{schemaVersion:1, templateId, policyName, status:"enabled"}`，其中 `policyName` 是实际创建的名称。可用 [policy list](#policy-list) 核对策略 ID 和启用状态。文本模式创建成功时显示「已添加并启用授权策略」。交互菜单中选「取消」时结束编辑，退出码为 `0`，无创建成功提示。结果未知时退出 `6`，先查策略列表再决定后续操作。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -176,9 +177,7 @@ id必填；on/off二选一。只切换策略启用状态，已上架资源不能
 
 ### 输出与错误
 
-成功时显示文字，或不单独输出结果；即使传入 --json，也不会自动变成 JSON。错误格式见公共约定。需要确认修改是否生效时，使用对应的查询命令。
-
-退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
+未带 `--yes` 时会要求确认，交互确认默认选择「是」。加 `--json` 仍可能提问。确认执行后标准输出为 `已启用授权策略` 或 `已停用授权策略`，已经符合目标状态时也是同样的文本。选择「否」会结束，退出码为 `0`，无成功回执。脚本取得明确确认后带 `--yes`，再用 [policy list](#policy-list) 核对策略状态。
 
 ### 示例与关联入口
 

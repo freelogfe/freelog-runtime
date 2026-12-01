@@ -64,7 +64,7 @@ freelog-cli storage bucket list
 
 ### 用途与行为
 
-只读本人存储空间列表。
+只读本人创建的存储空间列表。该列表不分页。用 `storage list` 分页查看某个空间中的文件。
 
 ### 参数
 
@@ -210,7 +210,9 @@ bucket必填；按page/search查询文件，每页50条。交互终端（TTY）�
 
 ### 输出与错误
 
-始终输出分页JSON：page/pageSize/total/hasPrevious/hasNext/data；data是本页对象，空页不代表整个空间为空。
+每页返回一个 JSON 对象，包含 `page`、`pageSize`、`total`、`hasPrevious`、`hasNext` 和 `data`。`data` 是本页存储文件的数组。空页时结合 `total` 判断空间内是否有匹配文件。
+
+普通终端可翻页，每次翻页会向标准输出写一份新的 JSON。脚本应使用 `--json --page <页码>`，一次读取一页，再根据 `hasNext` 决定是否查询下一页。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -268,7 +270,7 @@ freelog-cli storage upload <path> --bucket <name> [--name <name>] [--replace]
 
 ### 用途与行为
 
-上传一个本地文件，可使用工作目录外路径。name默认文件基本名，规范化后含扩展名1至60字符；最多200MiB。replace默认false，同名替换须明确确认，保留objectId和元数据但改变内容。
+上传一个本地文件，可指定工作目录外的路径。默认使用本地文件名，规范化后包括扩展名为 1 至 60 字符。文件上限 200 MiB。同名替换须显式传 `--replace` 并确认。替换后保留 `objectId`、自定义属性、手录系统属性、依赖和资源类型；解析属性与当前文件的内容有关。
 
 ### 参数
 
@@ -350,7 +352,16 @@ freelog-cli storage recover [operationId] [--apply]
 
 ### 输出与错误
 
-不带 ID 返回 `operations`，含准备、发送及明确拒绝等待收尾的记录。指定 ID 时看 `confirmed`、`closed` 与 `outcome`。`closed` 表示记录已收尾。`outcome` 也可能表示请求未发出或只确认了物理文件，需结合 `confirmed` 核对对象是否真实写入。
+不带 ID 返回 `operations`，含准备、发送及明确拒绝等待收尾的记录。指定 ID 时先检查 `confirmed`。为 `false` 时保留原记录，即使 `outcome` 看起来像成功。为 `true` 时再结合 `stage` 和 `outcome` 判断核对的是哪一阶段，`closed:true` 表示已应用收尾。
+
+| 返回结果 | 对用户任务的含义 |
+|---|---|
+| `stage=prepared`、`outcome=not-sent` | 写请求尚未发出。 |
+| `stage=rejected`、`confirmed=true` | 已核对平台拒绝后的原状态。例如删除空间被拒后，原空间仍存在，即使 `outcome` 显示 `space-removal-confirmed`。 |
+| `outcome=physical-file-exists-object-not-created` | 仅确认了物理文件存在。按原空间和对象名查询，核对 `sha1` 是否与本次文件一致。若是覆盖，还须核对 `objectId` 是否为原对象 ID。同名对象可能仍是旧对象，也可能已重新创建。 |
+| `confirmed=false` | 证据不足，保留操作记录，继续按原目标查询。 |
+
+要确认空间或对象确实已创建、替换或删除，用 [storage bucket show](#storage-bucket-show)、[storage show](#storage-show) 或 [storage list](#storage-list) 读回目标。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。 恢复只核验和收尾，不是重试提交。
 

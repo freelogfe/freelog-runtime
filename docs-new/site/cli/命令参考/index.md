@@ -31,7 +31,7 @@ freelog-cli version attr add --help
 | 选项 | 类型、默认值 | 作用和适用范围 |
 |---|---|---|
 | `--cwd <dir>` | 路径；默认当前工作目录 | 指定本次操作使用的本地文件夹；CLI 在这里查找资源记录，并从这里向上查找登录账号。它不选择线上资源、节点或展品 |
-| `--resource <selector>` | 字符串；默认由本地资源记录数量及交互模式决定 | 仅用于通过本地资源记录选择作者资源的命令；支持形式见资源选择器 |
+| `--resource <selector>` | 字符串；省略行为按命令及交互模式 | 选择要操作的作者资源或合集。多数单资源命令使用本地记录；支持线上选择的合集命令可用精确 ID 或完整授权标识 |
 | `--yes` | 布尔；默认 false | 跳过允许跳过的确认；不绕过业务校验、登录或防止重复提交的检查。节点创建/删除仍有专用确认 |
 | `--json` | 布尔；默认 false | 使用该命令支持的结构化输出；**不保证成功一定是 JSON，也不等于确认写入** |
 | `-h, --help` | 布尔；默认 false | 输出帮助、退出0，不执行业务 |
@@ -46,7 +46,7 @@ freelog-cli version attr add --help
 | 项目 | 实际优先顺序 | 例外和限制 |
 |---|---|---|
 | 工作目录 | `--cwd` → 当前进程目录 | 文件的相对路径以这个目录为起点；init 的文件路径以它创建的项目目录为起点 |
-| 作者目标 | 明确位置目标（适用命令）或 `--resource` → 一份记录时自动选择；多份记录时在终端选择 | resource show位置目标与resource互斥；标题不能定位 |
+| 作者目标 | 明确位置目标（适用命令）或 `--resource` → 命令按本地记录数量和交互模式选择 | `resource show` 的位置目标与 `--resource` 互斥。合集的线上选择见下节。显示标题不能定位 |
 | 登录 | cwd向上最近的工作区选择器 → 没有选择器时机器默认账号 | 已找到的选择器损坏、缺凭据或环境不符时停止，不跳过换账号 |
 | 发行文件来源 | 本次artifact/storage-object → 所选本地资源记录中的文件来源 | 两个本次来源互斥；无来源报错，不默认取当前目录；见[首版](./create-version.md)及[新版](./update-version.md) |
 | 命令专用参数 | 显式选项 → 该命令的本地状态或交互选择 → 该命令内置默认值 | 具体值逐条列在参数表；不存在可覆盖所有选项的通用配置文件 |
@@ -68,7 +68,9 @@ freelog-cli version attr add --help
 
 本地发行文件必须位于工作目录或其子文件夹内。路径可以是绝对路径，也可以相对于工作目录；CLI 保存的是相对路径。例如，`--cwd ./my-resource --artifact cover.png` 会读取 `my-resource/cover.png`。不同资源不能共用同一个文件，或使用彼此包含的文件夹；不能把工作目录本身、`.freelog/` 或指向工作目录外的符号链接作为发行文件。`storage upload` 允许上传工作目录外的文件，见该命令说明。
 
-`resource show` 的位置参数直接填写资源 ID 或完整授权标识。`id:` 用在 `--resource` 的值中。节点、展品、市场、存储及作者合集的 `create`、`bind` 拒绝作者选择器。账号和类型命令不依据 `--resource` 选择目标，按各自参数使用。已有本地合集可用 `id:`、`name:` 或 `file:` 选择。
+`resource show` 的位置参数直接填写资源 ID 或完整授权标识。`id:` 可用在 `--resource` 的值中。节点、展品、市场、存储及作者合集的 `create`、`bind` 拒绝作者选择器。账号和类型命令按各自参数选择目标。
+
+合集管理命令可用 `id:` 或 `name:` 选择本人的线上合集，通过 `file:` 选择时需要已有本地记录。支持在终端选择合集的命令，省略选择器且本地无唯一合集时可列出本人线上合集。非交互时应给出精确目标。起草和发行对本地表单的要求见各命令页。
 
 ## 交互方式与确认
 
@@ -116,9 +118,11 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 
 ## 命令目录
 
-下表只导航，参数和影响在目标页维护。列出所有可执行路径；分组父命令可用帮助浏览。
+按操作对象查找完整命令。参数与回执以目标章节为准。分组父命令可用 `--help` 浏览。
 
-| 命令 | 用途 | 唯一命令定义 |
+### 账号与工程
+
+| 命令 | 用途 | 命令参考 |
 |---|---|---|
 | `login` | 登录 | [login](./login.md#login) |
 | `logout` | 登出 | [logout](./logout.md#logout) |
@@ -126,6 +130,12 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `init theme` | 主题项目 | [init](./init.md#init-theme) |
 | `init widget` | 插件项目 | [init](./init.md#init-widget) |
 | `template list` | 列出可用模板 | [template](./template.md#template-list) |
+| `status` | 只打印线上和本地现状 | [status](./status.md#status) |
+
+### 单资源与版本
+
+| 命令 | 用途 | 命令参考 |
+|---|---|---|
 | `type list` | 列出资源类型的完整层级路径 | [type](./type.md#type-list) |
 | `type search` | 搜索资源类型 | [type](./type.md#type-search) |
 | `type pick` | 挑选资源类型 | [type](./type.md#type-pick) |
@@ -135,92 +145,10 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `resource sync` | 从平台同步本地资源标题 | [resource](./resource.md#resource-sync) |
 | `resource recover` | 处理结果尚未确认的版本提交，绝不重发 | [resource](./resource.md#resource-recover) |
 | `bind` | 把已有线上资源的信息保存到本地 | [bind](./bind.md#bind) |
-| `status` | 只打印线上和本地现状 | [status](./status.md#status) |
 | `create` | 创建资源条目，暂不上传文件或发行版本 | [create](./create.md#create) |
-| `collection create` | 创建合集条目，不添加单品、不发布、不上架 | [collection](./collection.md#collection-create) |
-| `collection bind` | 将线上本人合集接入本地资源记录，不关联文件 | [collection](./collection.md#collection-bind) |
-| `collection item list` | 列出目录草稿单品 | [collection](./collection.md#collection-item-list) |
-| `collection item add` | 将线上本人已上架单资源加入目录草稿 | [collection](./collection.md#collection-item-add) |
-| `collection item rename` | 修改目录草稿中的单品标题 | [collection](./collection.md#collection-item-rename) |
-| `collection item remove` | 从目录草稿移除单品，不删除来源资源 | [collection](./collection.md#collection-item-remove) |
-| `collection item move` | 移动目录草稿中单品的位置 | [collection](./collection.md#collection-item-move) |
-| `collection item sort` | 按字段重新排序目录草稿 | [collection](./collection.md#collection-item-sort) |
-| `collection item auth status` | 查询指定目录单品的授权状态，只读 | [collection](./collection.md#collection-item-auth-status) |
-| `collection item auth resolve` | 核验及应用已有单品上游合同；新签约/支付去浏览器，不发布目录 | [collection](./collection.md#collection-item-auth-resolve) |
-| `collection update` | 修改合集标题、封面、简介、标签；不发布、不上架 | [collection](./collection.md#collection-update) |
-| `collection collect-rules get` | 读取当前收录规则，只读 | [collection](./collection.md#collection-collect-rules-get) |
-| `collection collect-rules set` | 仅修改显式字段；开启自动收录时必须给出规则 JSON 文件 | [collection](./collection.md#collection-collect-rules-set) |
-| `collection form schema` | 只读当前合集类型的系统字段和填写规则，无需本地表单稿 | [collection](./collection.md#collection-form-schema) |
-| `collection form pull` | 初始化或拉取合集表单稿并导出 JSON | [collection](./collection.md#collection-form-pull) |
-| `collection form edit` | 校验表单 JSON 并保存本地稿 | [collection](./collection.md#collection-form-edit) |
-| `collection form show` | 查看当前合集的本地表单稿 | [collection](./collection.md#collection-form-show) |
-| `collection publish` | 发布本地合集表单，并按需原子合并服务端目录草稿；不会上架 | [collection](./collection.md#collection-publish) |
-| `collection publish resume` | 只读核验未知发布 intent；绝不自动重发 | [collection](./collection.md#collection-publish-resume) |
-| `collection display set` | 修改本地表单中的合集展示设置 | [collection](./collection.md#collection-display-set) |
-| `collection policy template list` | 浏览并选择授权策略模板；交互终端（TTY）每页 20 条 | [collection](./collection.md#collection-policy-template-list) |
-| `collection policy template info` | 查看一个授权策略模板的完整参数说明 | [collection](./collection.md#collection-policy-template-info) |
-| `collection policy template apply` | 按精确模板 ID 添加授权策略；脚本/AI 请显式传入全部参数 | [collection](./collection.md#collection-policy-template-apply) |
-| `collection policy list` | 查看当前合集的全部自身授权策略 | [collection](./collection.md#collection-policy-list) |
-| `collection policy set` | 启用或停用合集自身策略 | [collection](./collection.md#collection-policy-set) |
-| `collection online` | 上架已发布且已有启用合集策略的合集 | [collection](./collection.md#collection-online) |
-| `collection offline` | 下架合集；不删除目录、策略、表单或合同 | [collection](./collection.md#collection-offline) |
-| `collection log list` | 查询作者合集的更新日志 | [collection](./collection.md#collection-log-list) |
-| `collection contract list` | 查询以当前合集作为授权方的合同 | [collection](./collection.md#collection-contract-list) |
-| `collection contract show` | 查看当前合集的指定合同 | [collection](./collection.md#collection-contract-show) |
-| `market search` | 搜索公开上架的单资源或作者合集 | [market](./market.md#market-search) |
-| `market show` | 按准确标识查询市场资源及版本 | [market](./market.md#market-show) |
-| `node create` | 创建节点（每人最多3个，必须专门确认，--yes不能替代） | [node](./node.md#node-create) |
-| `node recover` | 只读核验节点创建、资料、访问或删除；--apply --yes仅收尾，不重发 | [node](./node.md#node-recover) |
-| `node show` | 查询本人节点资料及真实当前主题ID | [node](./node.md#node-show) |
-| `node update` | 仅修改明确提供的节点资料；图片不裁剪 | [node](./node.md#node-update) |
-| `node access set` | 暂停或恢复节点访问 | [node](./node.md#node-access-set) |
-| `node delete` | 不可恢复地删除已暂停且资金安全检查通过的本人节点；--yes不能代替专用确认 | [node](./node.md#node-delete) |
-| `node theme list` | 查询节点已有的主题展品 | [node](./node.md#node-theme-list) |
-| `node theme current` | 查询节点当前生效的主题 | [node](./node.md#node-theme-current) |
-| `node theme use` | 确认节点授权和消费策略后激活已有主题展品 | [node](./node.md#node-theme-use) |
-| `node list` | 分页查询本人节点 | [node](./node.md#node-list) |
-| `exhibit collection type list` | 查询节点展品合集可用的类型、编号和所属分类 | [exhibit](./exhibit.md#exhibit-collection-type-list) |
-| `exhibit collection create` | 在本人节点创建展品合集，可同时填写封面、简介和标签 | [exhibit](./exhibit.md#exhibit-collection-create) |
-| `exhibit collection list` | 查询本人节点自建的展品合集，每页50条 | [exhibit](./exhibit.md#exhibit-collection-list) |
-| `exhibit collection show` | 查询自建展品合集；作者合集展品不可使用此入口 | [exhibit](./exhibit.md#exhibit-collection-show) |
-| `exhibit collection item list` | 分页查询成员及节点侧授权观察，不显示合同或策略详情 | [exhibit](./exhibit.md#exhibit-collection-item-list) |
-| `exhibit collection item add` | 收录1至100个本节点普通展品；市场资源先由auth-cli签入节点 | [exhibit](./exhibit.md#exhibit-collection-item-add) |
-| `exhibit collection item remove` | 仅按itemId移除成员关系，不删除展品、资源或合同 | [exhibit](./exhibit.md#exhibit-collection-item-remove) |
-| `exhibit collection sort move` | 将所选成员作为一块移动到指定位置，块内保留原目录顺序 | [exhibit](./exhibit.md#exhibit-collection-sort-move) |
-| `exhibit collection sort quick` | 由平台按添加时间、标题或资源首发时间快捷排序 | [exhibit](./exhibit.md#exhibit-collection-sort-quick) |
-| `exhibit collection sort direction` | 只改变目录正/倒序展示，不改成员的实际排序 | [exhibit](./exhibit.md#exhibit-collection-sort-direction) |
-| `exhibit collection auto show` | 查询当前自动收录规则，未配置时明确返回 | [exhibit](./exhibit.md#exhibit-collection-auto-show) |
-| `exhibit collection auto set` | 从JSON文件保存并开启完整规则 | [exhibit](./exhibit.md#exhibit-collection-auto-set) |
-| `exhibit collection auto on` | 开启已配置规则，保留条件和已有成员 | [exhibit](./exhibit.md#exhibit-collection-auto-on) |
-| `exhibit collection auto off` | 关闭已配置规则，保留条件和已有成员 | [exhibit](./exhibit.md#exhibit-collection-auto-off) |
-| `exhibit update` | 修改非主题展品的显式资料；不修改来源，不裁剪封面 | [exhibit](./exhibit.md#exhibit-update) |
-| `exhibit properties show` | 查询来源、覆盖和有效值；intent可保存成完整的编辑JSON | [exhibit](./exhibit.md#exhibit-properties-show) |
-| `exhibit properties set` | 按完整JSON保存来源可写覆盖与自定义信息；不修改来源定义 | [exhibit](./exhibit.md#exhibit-properties-set) |
-| `exhibit version set` | 切换单资源展品的展示版本 | [exhibit](./exhibit.md#exhibit-version-set) |
-| `exhibit version auto` | 开启或关闭单资源展品的自动更新 | [exhibit](./exhibit.md#exhibit-version-auto) |
-| `exhibit list` | 分页查询指定节点的展品 | [exhibit](./exhibit.md#exhibit-list) |
-| `exhibit show` | 按展品 ID 查看展品详情 | [exhibit](./exhibit.md#exhibit-show) |
-| `exhibit online` | 上架普通展品或激活主题 | [exhibit](./exhibit.md#exhibit-online) |
-| `exhibit offline` | 下架普通展品或展品合集 | [exhibit](./exhibit.md#exhibit-offline) |
-| `exhibit recover` | 核验并按需收尾展品操作 | [exhibit](./exhibit.md#exhibit-recover) |
-| `exhibit policy list` | 查看展品面向访客的消费策略 | [exhibit](./exhibit.md#exhibit-policy-list) |
-| `exhibit policy set` | 启用或停用展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-set) |
-| `exhibit policy template list` | 浏览可用于展品的策略模板 | [exhibit](./exhibit.md#exhibit-policy-template-list) |
-| `exhibit policy template apply` | 从指定模板创建展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-template-apply) |
-| `exhibit add` | 签约资源或作者合集到本人节点，创建展品（由授权模块提供） | [exhibit](./exhibit.md#exhibit-add) |
-| `storage usage` | 查询当前账号的存储用量 | [storage](./storage.md#storage-usage) |
-| `storage bucket list` | 查询账号下的存储空间 | [storage](./storage.md#storage-bucket-list) |
-| `storage bucket show` | 查看指定存储空间的详情 | [storage](./storage.md#storage-bucket-show) |
-| `storage bucket create` | 创建存储空间 | [storage](./storage.md#storage-bucket-create) |
-| `storage bucket remove` | 删除指定空存储空间 | [storage](./storage.md#storage-bucket-remove) |
-| `storage list` | 分页查询空间内的存储对象 | [storage](./storage.md#storage-list) |
-| `storage show` | 按对象 ID 查看文件详情 | [storage](./storage.md#storage-show) |
-| `storage upload` | 上传对象或显式替换同名文件 | [storage](./storage.md#storage-upload) |
-| `storage remove` | 删除指定存储对象 | [storage](./storage.md#storage-remove) |
-| `storage recover` | 核验并按需收尾存储操作 | [storage](./storage.md#storage-recover) |
 | `version show` | 只读查看 | [version](./version.md#version-show) |
-| `version set` | 只改记录的本地路径 | [version](./version.md#version-set) |
-| `version draft pull` | 拉已发行版本号写入工作稿 | [version](./version.md#version-draft-pull) |
+| `version set` | 修改本地记录里的默认文件或存储来源 | [version](./version.md#version-set) |
+| `version draft pull` | 从指定或最新已发版本建立本地工作稿 | [version](./version.md#version-draft-pull) |
 | `version draft discard` | 丢掉工作稿 | [version](./version.md#version-draft-discard) |
 | `version draft import-storage` | 导入选定的存储附加属性或可选配置，不改变文件来源 | [version](./version.md#version-draft-import-storage) |
 | `version draft description` | 只改工作稿描述 | [version](./version.md#version-draft-description) |
@@ -246,3 +174,104 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `validate` | 只预检 | [validate](./validate.md#validate) |
 | `online` | 上架 | [online](./online.md#online) |
 | `offline` | 下架 | [offline](./offline.md#offline) |
+
+### 作者合集
+
+| 命令 | 用途 | 命令参考 |
+|---|---|---|
+| `collection create` | 创建合集条目，不添加单品、不发布、不上架 | [collection](./collection.md#collection-create) |
+| `collection bind` | 将线上本人合集接入本地资源记录，不关联文件 | [collection](./collection.md#collection-bind) |
+| `collection item list` | 列出目录草稿单品 | [collection](./collection.md#collection-item-list) |
+| `collection item add` | 将线上本人已上架单资源加入目录草稿 | [collection](./collection.md#collection-item-add) |
+| `collection item rename` | 修改目录草稿中的单品标题 | [collection](./collection.md#collection-item-rename) |
+| `collection item remove` | 从目录草稿移除单品，不删除来源资源 | [collection](./collection.md#collection-item-remove) |
+| `collection item move` | 移动目录草稿中单品的位置 | [collection](./collection.md#collection-item-move) |
+| `collection item sort` | 按字段重新排序目录草稿 | [collection](./collection.md#collection-item-sort) |
+| `collection item auth status` | 查询指定目录单品的授权状态，只读 | [collection](./collection.md#collection-item-auth-status) |
+| `collection item auth resolve` | 核验及应用已有单品上游合同；新签约/支付去浏览器，不发布目录 | [collection](./collection.md#collection-item-auth-resolve) |
+| `collection update` | 修改合集标题、封面、简介、标签；不发布、不上架 | [collection](./collection.md#collection-update) |
+| `collection collect-rules get` | 读取当前收录规则，只读 | [collection](./collection.md#collection-collect-rules-get) |
+| `collection collect-rules set` | 仅修改显式字段；开启自动收录时必须给出规则 JSON 文件 | [collection](./collection.md#collection-collect-rules-set) |
+| `collection form schema` | 只读当前合集类型的系统字段和填写规则，无需本地表单稿 | [collection](./collection.md#collection-form-schema) |
+| `collection form pull` | 初始化或拉取合集表单稿并导出 JSON | [collection](./collection.md#collection-form-pull) |
+| `collection form edit` | 校验表单 JSON 并保存本地稿 | [collection](./collection.md#collection-form-edit) |
+| `collection form show` | 查看当前合集的本地表单稿 | [collection](./collection.md#collection-form-show) |
+| `collection publish` | 发布本地合集表单，并按需原子合并服务端目录草稿；不会上架 | [collection](./collection.md#collection-publish) |
+| `collection publish resume` | 核验待确认的原发布，按需显式收尾 | [collection](./collection.md#collection-publish-resume) |
+| `collection display set` | 修改本地表单中的合集展示设置 | [collection](./collection.md#collection-display-set) |
+| `collection policy template list` | 浏览并选择授权策略模板；交互终端（TTY）每页 20 条 | [collection](./collection.md#collection-policy-template-list) |
+| `collection policy template info` | 查看一个授权策略模板的完整参数说明 | [collection](./collection.md#collection-policy-template-info) |
+| `collection policy template apply` | 按精确模板 ID 添加授权策略；脚本/AI 请显式传入全部参数 | [collection](./collection.md#collection-policy-template-apply) |
+| `collection policy list` | 查看当前合集的全部自身授权策略 | [collection](./collection.md#collection-policy-list) |
+| `collection policy set` | 启用或停用合集自身策略 | [collection](./collection.md#collection-policy-set) |
+| `collection online` | 上架已发布且已有启用合集策略的合集 | [collection](./collection.md#collection-online) |
+| `collection offline` | 下架合集；不删除目录、策略、表单或合同 | [collection](./collection.md#collection-offline) |
+| `collection log list` | 查询作者合集的更新日志 | [collection](./collection.md#collection-log-list) |
+| `collection contract list` | 查询以当前合集作为授权方的合同 | [collection](./collection.md#collection-contract-list) |
+| `collection contract show` | 查看当前合集的指定合同 | [collection](./collection.md#collection-contract-show) |
+
+### 存储空间
+
+| 命令 | 用途 | 命令参考 |
+|---|---|---|
+| `storage usage` | 查询当前账号的存储用量 | [storage](./storage.md#storage-usage) |
+| `storage bucket list` | 查询账号下自己创建的存储空间 | [storage](./storage.md#storage-bucket-list) |
+| `storage bucket show` | 查看指定存储空间的详情 | [storage](./storage.md#storage-bucket-show) |
+| `storage bucket create` | 创建存储空间 | [storage](./storage.md#storage-bucket-create) |
+| `storage bucket remove` | 删除指定空存储空间 | [storage](./storage.md#storage-bucket-remove) |
+| `storage list` | 分页查询空间内的存储对象 | [storage](./storage.md#storage-list) |
+| `storage show` | 按对象 ID 查看文件详情 | [storage](./storage.md#storage-show) |
+| `storage upload` | 上传对象或显式替换同名文件 | [storage](./storage.md#storage-upload) |
+| `storage remove` | 删除指定存储对象 | [storage](./storage.md#storage-remove) |
+| `storage recover` | 核验并按需收尾存储操作 | [storage](./storage.md#storage-recover) |
+
+### 资源市场、节点与展品
+
+| 命令 | 用途 | 命令参考 |
+|---|---|---|
+| `market search` | 搜索公开上架的单资源或作者合集 | [market](./market.md#market-search) |
+| `market show` | 按准确标识查询市场资源及版本 | [market](./market.md#market-show) |
+| `node create` | 创建节点（每人最多3个，必须专门确认，--yes不能替代） | [node](./node.md#node-create) |
+| `node recover` | 只读核验节点创建、资料、访问或删除；--apply --yes仅收尾，不重发 | [node](./node.md#node-recover) |
+| `node show` | 查询本人节点资料及真实当前主题ID | [node](./node.md#node-show) |
+| `node update` | 仅修改明确提供的节点资料；图片不裁剪 | [node](./node.md#node-update) |
+| `node access set` | 暂停或恢复节点访问 | [node](./node.md#node-access-set) |
+| `node delete` | 不可恢复地删除已暂停且资金安全检查通过的本人节点；--yes不能代替专用确认 | [node](./node.md#node-delete) |
+| `node theme list` | 查询节点已有的主题展品 | [node](./node.md#node-theme-list) |
+| `node theme current` | 查询节点当前生效的主题 | [node](./node.md#node-theme-current) |
+| `node theme use` | 确认节点授权和消费策略后激活已有主题展品 | [node](./node.md#node-theme-use) |
+| `node list` | 分页查询本人节点 | [node](./node.md#node-list) |
+| `exhibit update` | 修改非主题展品的显式资料；不修改来源，不裁剪封面 | [exhibit](./exhibit.md#exhibit-update) |
+| `exhibit properties show` | 查询来源、覆盖和有效值；intent可保存成完整的编辑JSON | [exhibit](./exhibit.md#exhibit-properties-show) |
+| `exhibit properties set` | 按完整JSON保存来源可写覆盖与自定义信息；不修改来源定义 | [exhibit](./exhibit.md#exhibit-properties-set) |
+| `exhibit version set` | 切换单资源展品的展示版本 | [exhibit](./exhibit.md#exhibit-version-set) |
+| `exhibit version auto` | 开启或关闭单资源展品的自动更新 | [exhibit](./exhibit.md#exhibit-version-auto) |
+| `exhibit list` | 分页查询指定节点的展品 | [exhibit](./exhibit.md#exhibit-list) |
+| `exhibit show` | 按展品 ID 查看展品详情 | [exhibit](./exhibit.md#exhibit-show) |
+| `exhibit online` | 上架普通展品或激活主题 | [exhibit](./exhibit.md#exhibit-online) |
+| `exhibit offline` | 下架普通展品或展品合集 | [exhibit](./exhibit.md#exhibit-offline) |
+| `exhibit recover` | 核验并按需收尾展品操作 | [exhibit](./exhibit.md#exhibit-recover) |
+| `exhibit policy list` | 查看展品面向访客的消费策略 | [exhibit](./exhibit.md#exhibit-policy-list) |
+| `exhibit policy set` | 启用或停用展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-set) |
+| `exhibit policy template list` | 浏览可用于展品的策略模板 | [exhibit](./exhibit.md#exhibit-policy-template-list) |
+| `exhibit policy template apply` | 从指定模板创建展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-template-apply) |
+| `exhibit add` | 签约资源或作者合集到本人节点，创建或复用展品 | [exhibit](./exhibit.md#exhibit-add) |
+
+### 节点展品合集
+
+| 命令 | 用途 | 命令参考 |
+|---|---|---|
+| `exhibit collection type list` | 查询节点展品合集可用的类型、编号和所属分类 | [exhibit](./exhibit.md#exhibit-collection-type-list) |
+| `exhibit collection create` | 在本人节点创建展品合集，可同时填写封面、简介和标签 | [exhibit](./exhibit.md#exhibit-collection-create) |
+| `exhibit collection list` | 查询本人节点自建的展品合集，每页50条 | [exhibit](./exhibit.md#exhibit-collection-list) |
+| `exhibit collection show` | 查询自建展品合集；作者合集展品不可使用此入口 | [exhibit](./exhibit.md#exhibit-collection-show) |
+| `exhibit collection item list` | 分页查询成员及节点侧授权观察，不显示合同或策略详情 | [exhibit](./exhibit.md#exhibit-collection-item-list) |
+| `exhibit collection item add` | 收录 1 至 100 个本节点普通展品，市场资源须先签入节点 | [exhibit](./exhibit.md#exhibit-collection-item-add) |
+| `exhibit collection item remove` | 仅按itemId移除成员关系，不删除展品、资源或合同 | [exhibit](./exhibit.md#exhibit-collection-item-remove) |
+| `exhibit collection sort move` | 将所选成员作为一块移动到指定位置，块内保留原目录顺序 | [exhibit](./exhibit.md#exhibit-collection-sort-move) |
+| `exhibit collection sort quick` | 由平台按添加时间、标题或资源首发时间快捷排序 | [exhibit](./exhibit.md#exhibit-collection-sort-quick) |
+| `exhibit collection sort direction` | 只改变目录正/倒序展示，不改成员的实际排序 | [exhibit](./exhibit.md#exhibit-collection-sort-direction) |
+| `exhibit collection auto show` | 查询当前自动收录规则，未配置时明确返回 | [exhibit](./exhibit.md#exhibit-collection-auto-show) |
+| `exhibit collection auto set` | 从JSON文件保存并开启完整规则 | [exhibit](./exhibit.md#exhibit-collection-auto-set) |
+| `exhibit collection auto on` | 开启已配置规则，保留条件和已有成员 | [exhibit](./exhibit.md#exhibit-collection-auto-on) |
+| `exhibit collection auto off` | 关闭已配置规则，保留条件和已有成员 | [exhibit](./exhibit.md#exhibit-collection-auto-off) |

@@ -36,7 +36,7 @@ freelog-cli market search [keywords] [--subject <subject>] [--page <n>]
 
 ### 输出与错误
 
-分页结果包含 `page`、`pageSize`、`total`、`hasPrevious`、`hasNext` 和 `data`。`--json` 或非交互调用各输出一个分页对象。交互终端中翻页或选择条目后可能输出多条结果。
+分页结果包含 `page`、`pageSize`、`total`、`hasPrevious`、`hasNext` 和 `data`。从 `data[].resourceId` 取得资源的精确 ID，再用 `market show` 查详细信息。`--json` 或非交互调用只输出一个分页对象。交互终端中翻页或选择条目后可能输出多条结果。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -66,13 +66,11 @@ freelog-cli market show <source>
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `source` | 字符串；必填 | 无 | 精确目标ID；类型见用途；一个值 |
+| `source` | 字符串；必填 | 无 | 精确资源 ID 或完整 `username/name`，可带 `id:` 或 `name:` 前缀 |
 
 ### 输出与错误
 
-本命令通过标准输出（stdout）返回 JSON。列表、详情和修改结果的字段各不相同，没有统一的 success 外层结构；请核对目标 ID、状态和每一项结果。--json 还会关闭本命令的交互问答。错误格式见公共约定。
-
-退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
+标准输出始终返回一个 JSON 对象。`resourceId` 和 `resourceName` 用于确认来源，`versions` 是版本号字符串数组，`policies` 只包含启用的来源策略。此查询无交互问答。错误格式及退出码见[公共约定](./index.md#退出码)。
 
 ### 示例与关联入口
 
