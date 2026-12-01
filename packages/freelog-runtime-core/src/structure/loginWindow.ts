@@ -6,6 +6,7 @@ const USER_NOT_LOGGED_IN = 30;
 const CLOSE_CHECK_INTERVAL = 500;
 
 export type LoginStatus = "blocked" | "waiting" | "checking" | "error";
+export type AuthEntry = "login" | "register";
 
 type LoginNode = {
   nodeTitle?: string;
@@ -15,6 +16,7 @@ type LoginNode = {
 };
 
 interface LoginRequest {
+  entry: AuthEntry;
   url: string;
   status: LoginStatus;
   popup: Window | null;
@@ -23,13 +25,13 @@ interface LoginRequest {
 }
 
 interface LoginWindowOptions {
-  onStatus: (status: LoginStatus | null) => void;
+  onStatus: (status: LoginStatus | null, entry: AuthEntry) => void;
   features?: string;
   checkCloseOnlyWhenVisible?: boolean;
 }
 
-export function buildLoginUrl(node: LoginNode | undefined, goTo?: string) {
-  const url = new URL(urls.userSignIn);
+export function buildAuthUrl(entry: AuthEntry, node: LoginNode | undefined, goTo?: string) {
+  const url = new URL(entry === "register" ? urls.userLogin : urls.userSignIn);
   if (goTo) url.searchParams.set("goTo", goTo);
   else url.searchParams.set("autoClose", "1");
   const title = node?.nodeTitle || node?.nodeName;
@@ -39,12 +41,16 @@ export function buildLoginUrl(node: LoginNode | undefined, goTo?: string) {
   return url.href;
 }
 
+export function buildLoginUrl(node: LoginNode | undefined, goTo?: string) {
+  return buildAuthUrl("login", node, goTo);
+}
+
 export function createLoginWindow({ onStatus, features, checkCloseOnlyWhenVisible }: LoginWindowOptions) {
   let request: LoginRequest | null = null;
 
   function setStatus(current: LoginRequest, status: LoginStatus) {
     current.status = status;
-    onStatus(status);
+    onStatus(status, current.entry);
   }
 
   function release(current: LoginRequest) {
@@ -56,7 +62,7 @@ export function createLoginWindow({ onStatus, features, checkCloseOnlyWhenVisibl
     const current = request;
     if (!current) return;
     request = null;
-    onStatus(null);
+    onStatus(null, current.entry);
     try {
       current.onFinished(result, user);
     } finally {
@@ -128,8 +134,14 @@ export function createLoginWindow({ onStatus, features, checkCloseOnlyWhenVisibl
     setStatus(current, "waiting");
   }
 
-  function start(node: LoginNode | undefined, onFinished: LoginRequest["onFinished"]) {
-    if (!request) request = { url: buildLoginUrl(node), status: "blocked", popup: null, onFinished };
+  function start(
+    node: LoginNode | undefined,
+    onFinished: LoginRequest["onFinished"],
+    entry: AuthEntry = "login",
+  ) {
+    if (!request || (!request.popup && request.entry !== entry)) {
+      request = { entry, url: buildAuthUrl(entry, node), status: "blocked", popup: null, onFinished };
+    }
     open();
   }
 

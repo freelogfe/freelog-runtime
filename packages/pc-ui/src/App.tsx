@@ -25,6 +25,8 @@ import {
   init,
   getInfoByNameOrDomain,
   urls,
+  buildAuthUrl,
+  type AuthEntry,
 } from "freelog-runtime-core";
 
 const {
@@ -61,11 +63,25 @@ function App() {
   const [outData, setOutData] = useState<any>(null);
   const loginFromAuth = useRef(false);
   const authLoginCallbacks = useRef<Array<(result: number) => void>>([]);
-  const loginWindow = useLoginWindow();
+  const currentPageRegistrationPending = useRef(false);
+  const loginWindow = useLoginWindow(registerInCurrentPage);
   const [nodeInfoData, setNodeInfo] = useState<any>(null);
   const [themeAuthInfo, setThemeAuthInfo] = useState<any>(null);
   /** 与 microApp 下发 authProcessorShow 是否展示授权 UI 一致，仅 true 时 popstate 再同步为 false，避免重复 setData */
   const authProcessorShowByMainRef = useRef(false);
+
+  useEffect(() => {
+    function resetRegistrationNavigation(event: PageTransitionEvent) {
+      if (event.persisted && currentPageRegistrationPending.current) {
+        currentPageRegistrationPending.current = false;
+        callLoginCallback.splice(0);
+      }
+    }
+
+    window.addEventListener("pageshow", resetRegistrationNavigation);
+    return () => window.removeEventListener("pageshow", resetRegistrationNavigation);
+  }, []);
+
   function loadingClose() {
     setTimeout(() => {
       const loadingContainer = document.getElementById("runtime-loading");
@@ -336,6 +352,7 @@ function App() {
                   resolve && resolve(null);
                 },
                 login: (callback?: (result: number) => void) => {
+                  if (currentPageRegistrationPending.current) return;
                   if (typeof callback === "function") authLoginCallbacks.current.push(callback);
                   setEventType(LOGIN);
                   loginFromAuth.current = true;
@@ -381,7 +398,7 @@ function App() {
         outOfContent(data);
         break;
       case LOGIN:
-        login();
+        login(data === "register" ? "register" : "login");
         break;
       case CONTRACT:
         updateEvents();
@@ -401,8 +418,24 @@ function App() {
   function updateUI() {
     updateEvents();
   }
-  function login() {
-    loginWindow.start(freelogAuth.nodeInfo, loginFinished);
+  function login(entry: AuthEntry = "login") {
+    if (currentPageRegistrationPending.current) return;
+    if (entry === "register" && /MicroMessenger/i.test(navigator.userAgent)) {
+      registerInCurrentPage();
+      return;
+    }
+    loginWindow.start(freelogAuth.nodeInfo, loginFinished, entry);
+  }
+
+  function registerInCurrentPage() {
+    if (currentPageRegistrationPending.current) return;
+    const url = buildAuthUrl("register", freelogAuth.nodeInfo, window.location.href);
+    currentPageRegistrationPending.current = true;
+    loginWindow.dispose();
+    loginFromAuth.current = false;
+    authLoginCallbacks.current.length = 0;
+    callLoginCallback.splice(0);
+    window.location.assign(url);
   }
 
   function loginForPrivateNode() {

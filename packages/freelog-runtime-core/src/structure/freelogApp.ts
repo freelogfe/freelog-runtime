@@ -24,6 +24,7 @@ import {
   getCurrentUser,
   deleteUserData,
   callLogin,
+  callRegister,
   callLoginOut,
 } from "./user";
 import {
@@ -56,6 +57,7 @@ export const freelogApp: any = {
   onLogin,
   onUserChange,
   callLogin,
+  callRegister,
   callLoginOut,
   getCurrentUser,
   setViewport,

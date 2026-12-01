@@ -2,11 +2,10 @@
 
 ## callLogin
 
-**用途**：调用时会打开登录界面，并调用传入的函数。
-**说明**：
+从主题或插件打开节点所在环境的统一登录页。建议在用户点击时直接调用，避免浏览器拦截开窗。
 
-- 如果没有提供回调函数，登录成功后页面会自动刷新。
-- 如果已经监听了 `onLogin`，登录成功后会优先执行 `onLogin` 的回调。
+- 桌面端和普通移动浏览器优先打开独立登录页。回到原节点后，运行时确认已登录会话，再交付回调。调用没有回调且页面也没有注册 `onLogin` 成功监听时，运行时刷新页面。
+- 移动端在微信内或开窗失败时使用当前页登录，私密节点的登录按钮也走当前页。返回节点后页面重新加载，主题或插件应在初始化时通过 `getCurrentUser()` 读取用户，旧页面的回调随页面销毁。
 
 ### **参数**
 
@@ -26,6 +25,36 @@ freelogApp.callLogin((status) => {
 });
 ```
 
+## callRegister
+
+游客可调用 `freelogApp.callRegister(callback?: (status: number) => void): void`。在用户点击处理函数中直接调用，运行时会同步打开节点所在环境的用户站点 `/logon`。注册成功后，用户站点尝试自动登录。
+
+- 微信以外的桌面和移动浏览器优先打开独立注册页。已有登录或注册窗口时，运行时复用原窗口和待完成的请求，保留原先打开的入口。
+- 原节点保留时，返回节点或关闭注册页会触发会话检查。运行时确认已登录后，先更新 `getCurrentUser()` 可读取的用户信息，再执行 `onLogin` 成功监听及本次回调。本次回调只执行一次。未传回调且没有 `onLogin` 成功监听时，运行时刷新页面。
+- 微信内或注册页开窗受阻时，运行时在当前页打开 `/logon`。自动登录成功后返回原节点，节点重新加载。主题或插件应在初始化时通过 `getCurrentUser()` 读取用户，旧页面的回调随页面销毁。
+
+### 参数
+
+- `callback` 为可选回调，接收会话状态。
+  - `freelogApp.resultType.SUCCESS` 表示服务端已确认登录会话。
+  - `freelogApp.resultType.USER_CANCEL` 表示用户通过桌面端错误提示取消请求，或认证窗口关闭后服务端确认未登录。
+
+同一项后续操作应由 `callRegister` 回调或 `onLogin` 成功监听中的一处处理，避免重复执行。
+
+### 示例代码
+
+```ts
+function handleRegisterClick() {
+  freelogApp.callRegister((status) => {
+    if (status === freelogApp.resultType.SUCCESS) {
+      console.log(freelogApp.getCurrentUser());
+    } else if (status === freelogApp.resultType.USER_CANCEL) {
+      console.log("用户取消了认证");
+    }
+  });
+}
+```
+
 ## callLoginOut
 
 **用途**：退出当前账号登录状态。
@@ -39,12 +68,12 @@ freelogApp.callLoginOut();
 
 ## onLogin
 
-**用途**：监听用户登录事件，登录成功时会调用参数中的第一个函数，失败时会调用参数中的第二个函数。
+原节点页面保留时，监听本页登录或注册后的会话结果。运行时确认会话并更新用户信息后，先执行成功监听，再交付发起调用的回调。
 
 ### **参数**
 
-- `resolve`：登录成功后的回调函数
-- `reject`：用户关闭登录窗口后的回调函数
+- `resolve` 在运行时确认登录会话后执行。
+- `reject` 在认证请求取消时执行。
 
 ### **示例代码**
 
@@ -54,7 +83,7 @@ freelogApp.onLogin(
     console.log("登录成功");
   },
   () => {
-    console.log("用户关闭了登录窗口");
+    console.log("用户取消了认证");
   },
 );
 ```
@@ -62,6 +91,8 @@ freelogApp.onLogin(
 ## onUserChange
 
 **用途**：监听用户在其他页面切换账号的事件，并在当前页面触发回调。
+
+本页发起登录或注册时，通过调用回调或 `onLogin` 处理这次会话结果。当前页回跳后，在初始化时调用 `getCurrentUser()`。
 
 ### **参数**
 

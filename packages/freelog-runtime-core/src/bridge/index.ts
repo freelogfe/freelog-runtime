@@ -2,6 +2,7 @@ import { SUCCESS, FAILED, USER_CANCEL, DATA_ERROR, OFFLINE } from "./eventType";
 import { LOGIN, CONTRACT, LOGIN_OUT } from "./eventType";
 import { onLogin } from "./eventOn";
 import { freelogApp } from "../structure/freelogApp";
+import type { AuthEntry } from "../structure/loginWindow";
 import { widgetsConfig } from "../structure/widget";
 import { isMobile } from "../utils";
 export const callLoginCallback: any = [];
@@ -160,7 +161,7 @@ export function endEvent(eventId: string, type: number, data: any) {
   // }
 }
 
-export function goLogin(name: string, callBack: any) {
+export function goLogin(name: string, callBack: any, entry: AuthEntry = "login") {
   // if (uiInited) {
   //   console.error("ui has been launched, can not callLogin");
   //   return "ui has been launched, can not callLogin";
@@ -172,7 +173,7 @@ export function goLogin(name: string, callBack: any) {
     callLoginCallback.push(callBack);
   }
 
-  UI && UI(LOGIN, callBack);
+  UI && UI(LOGIN, entry);
 }
 export function goLoginOut(name: string, callBack: any) {
   if (typeof callBack !== "function") {

@@ -80,6 +80,13 @@ export function callLogin(name: string, resolve: Function) {
     goLogin(name, resolve);
   }
 }
+
+export function callRegister(name: string, callback?: (status: number) => void) {
+  if (!userInfo) {
+    goLogin(name, callback, "register");
+  }
+}
+
 export function callLoginOut(name: string, resolve: Function) {
   if (userInfo) {
     goLoginOut(name, resolve);

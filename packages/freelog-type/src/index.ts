@@ -589,6 +589,8 @@ export interface FreelogApp {
   onUserChange: (callback: Function) => void;
   isUserChange: () => boolean;
   callLogin: (callback?: Function) => void;
+  /** 打开统一注册页。新页完成登录并确认会话后通知结果。 */
+  callRegister: (callback?: (status: number) => void) => void;
   callLoginOut: () => void;
   setViewport: (options: {
     width?: string;

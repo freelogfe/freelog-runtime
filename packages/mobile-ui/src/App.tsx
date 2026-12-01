@@ -20,8 +20,9 @@ import {
   init,
   getInfoByNameOrDomain,
   urls,
-  buildLoginUrl,
+  buildAuthUrl,
   createLoginWindow,
+  type AuthEntry,
   type LoginStatus,
 } from "freelog-runtime-core";
 import FI18n from "@/I18nNext";
@@ -80,9 +81,9 @@ function App() {
   const loginStatus = useRef<LoginStatus | null>(null);
   const currentPageLoginPending = useRef(false);
   const [loginWindow] = useState(() => createLoginWindow({
-    onStatus(status) {
+    onStatus(status, entry) {
       loginStatus.current = status;
-      if (status === "blocked") loginInCurrentPage();
+      if (status === "blocked") loginInCurrentPage(entry);
     },
     checkCloseOnlyWhenVisible: true,
   }));
@@ -435,7 +436,7 @@ function App() {
         outOfContent(data);
         break;
       case LOGIN:
-        login();
+        login(data === "register" ? "register" : "login");
         break;
       case CONTRACT:
         updateEvents();
@@ -455,19 +456,19 @@ function App() {
   function updateUI() {
     updateEvents();
   }
-  function login() {
+  function login(entry: AuthEntry = "login") {
     if (currentPageLoginPending.current) return;
     if (/MicroMessenger/i.test(navigator.userAgent)) {
-      loginInCurrentPage();
+      loginInCurrentPage(entry);
       return;
     }
     if (loginStatus.current === "error") void loginWindow.check();
-    loginWindow.start(freelogAuth.nodeInfo, loginFinished);
+    loginWindow.start(freelogAuth.nodeInfo, loginFinished, entry);
   }
 
-  function loginInCurrentPage() {
+  function loginInCurrentPage(entry: AuthEntry) {
     if (currentPageLoginPending.current) return;
-    const url = buildLoginUrl(freelogAuth.nodeInfo, window.location.href);
+    const url = buildAuthUrl(entry, freelogAuth.nodeInfo, window.location.href);
     currentPageLoginPending.current = true;
     loginWindow.dispose();
     loginStatus.current = null;
@@ -492,7 +493,7 @@ function App() {
   return (
     <div id="freelog-mobile-auth" className="w-100x h-100x over-h">
       {isOut ? (
-        <OutOf eventType={eventType} outData={outData} onPrivateLogin={loginInCurrentPage} />
+        <OutOf eventType={eventType} outData={outData} onPrivateLogin={() => loginInCurrentPage("login")} />
       ) : nodeInfoData &&
         themeAuthInfo &&
         !nodeInfoData.themeAuthInfo.isAuth ? (
