@@ -114,7 +114,7 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | 7 | processing／处理中或待收尾 | outcome=pending；继续原操作的查询或收尾 |
 | 8 | cancelled／用户取消 | outcome=cancelled；停止流程，前序成功不会自动回滚 |
 
-只读查询在网络恢复后可重试；写命令必须先确定是否已提交、是否部分成功。不要从HTTP状态、空结果或中文消息自行推断可以重发；具体错误与恢复对应见[排障](../参考与排障/故障排查与恢复.md)。授权模块的业务返回结果及部分成功结果仍按所属命令页读取。
+只读查询在网络恢复后可重试。写命令先核对是否已提交或部分成功，再决定下一步。具体回执见对应命令页，结果未知时按[排障与恢复](../参考与排障/故障排查与恢复.md)处理。
 
 ## 命令目录
 
@@ -255,7 +255,7 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `exhibit policy set` | 启用或停用展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-set) |
 | `exhibit policy template list` | 浏览可用于展品的策略模板 | [exhibit](./exhibit.md#exhibit-policy-template-list) |
 | `exhibit policy template apply` | 从指定模板创建展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-template-apply) |
-| `exhibit add` | 签约资源或作者合集到本人节点，创建或复用展品 | [exhibit](./exhibit.md#exhibit-add) |
+| `exhibit add` | 将资源或作者合集签入本人节点，或沿用该节点的已有展品 | [exhibit](./exhibit.md#exhibit-add) |
 
 ### 节点展品合集
 

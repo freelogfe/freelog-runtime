@@ -15,7 +15,7 @@
 请使用我的 Freelog 开发环境账号，把 /work/freelog-image/cover.png 首次发行。
 工作目录为 /work/freelog-image，目标账号为 <我的账号>。
 尚未创建资源，短名称 cover-demo，标题“封面示例”，版本 1.0.0，
-首版说明保持默认空值。自定义元数据：名称“作者”，键 author，值“林”。
+首版说明保持默认空值。自定义元数据：名称“编校备注”，键 editorNote，值“已校对”。
 我允许为此目标创建资源、上传这张图片、保存工作稿并发行。
 不包含上架、收费、签约或覆盖已有稿件。类型及后台必填信息不明确时先问我。
 先核对版本、账号和目标环境；已有同一目标时不要重复创建。
@@ -27,7 +27,7 @@
 
 ## 1. 理解任务并收集必要信息
 
-Agent 将请求整理为：创建普通图片资源、版本 `1.0.0`、自定义属性 `author=林`，用户已授权创建／上传／保存／发行。上架及商业条件不在本次范围内。
+Agent 将请求整理为：创建普通图片资源、版本 `1.0.0`、自定义属性 `editorNote=已校对`，用户已授权创建／上传／保存／发行。上架及商业条件不在本次范围内。
 
 先运行：
 
@@ -111,10 +111,10 @@ freelog-cli version attr set "键=<后台字段键> 值=<用户提供的有效�
 
 ## 4. 写入自定义元数据并核对工作稿
 
-确认 `author` 没有与现有系统／自定义属性冲突后，写入用户要求的属性：
+根据上一步 `version attr list` 核对已有自定义属性和可填写的系统附加属性，再写入用户要求的编校备注。只读系统属性和可选配置也可能占用名称或键。如果返回冲突，先告诉用户并确认要改用的字段。
 
 ```sh
-freelog-cli version attr add "名称=作者 键=author 值=林" --resource "id:<资源ID>" --yes --json --cwd "/work/freelog-image"
+freelog-cli version attr add "名称=编校备注 键=editorNote 值=已校对" --resource "id:<资源ID>" --yes --json --cwd "/work/freelog-image"
 freelog-cli version show --local --resource "id:<资源ID>" --json --cwd "/work/freelog-image"
 ```
 
@@ -145,11 +145,11 @@ freelog-cli version show --version 1.0.0 --resource "id:<资源ID>" --json --cwd
 freelog-cli resource show "<资源ID>" --json --cwd "/work/freelog-image"
 ```
 
-核对精确版本的 `version`、`fileSha1` 及资源 ID 和完整授权标识。自定义作者属性在 `customPropertyDescriptors` 中按 `key=author` 找到 `name` 和 `defaultValue`，并可与 `customProperty.author` 交叉核对。系统手录值在本地稿中为 `inputAttrs`，线上核对 `systemPropertyDescriptors` 中 `insertMode=2` 的相应 `valueDisplay`。缺少所需字段时记录尚未核验。
+核对精确版本的 `version`、`fileSha1` 及资源 ID 和完整授权标识。在 `customPropertyDescriptors` 中按 `key=editorNote` 找到 `name` 和 `defaultValue`，并与 `customProperty.editorNote` 交叉核对。系统手录值在本地稿中为 `inputAttrs`，线上核对 `systemPropertyDescriptors` 中 `insertMode=2` 的相应 `valueDisplay`。缺少所需字段时记录尚未核验。
 
 若发布返回结果明确成功但读回暂时不可用，报告“CLI 返回已发行，读回核验尚未完成”，保留信息继续只读查询，不再次发布。示例报告：
 
-> 资源：`<资源ID>`；完整授权标识：`alice/cover-demo`；版本：`1.0.0`。CLI 返回 published，精确版本查询确认存在；文件摘要与本次产物一致，作者属性 author=林 已读回。已完成本次发行；上架、收费与签约不在本次任务内。
+> 资源为 `<资源ID>`，完整授权标识为 `alice/cover-demo`，版本为 `1.0.0`。CLI 返回 `published`，已查回该版本。文件摘要与本次产物一致，编校备注 `editorNote=已校对` 已读回。
 
 ## 异常分支
 

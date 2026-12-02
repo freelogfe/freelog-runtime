@@ -193,7 +193,7 @@ freelog-cli version draft import-storage <objectId> --groups <groups>
 
 从存储对象向已有工作稿导入字段。选择 `attributes` 时，工作稿须已准备好文件并有 `fileSha1`。导入会替换该稿的手录系统属性、自定义属性和待复核值，当前文件的只读解析值优先。选择 `options` 会替换可选配置。导入后仍有可选配置时，资源类型须支持该功能。用显式空配置清除旧配置时，可以留下空配置组。
 
-所选组按当前类型规则适配后替换。来源中缺少所需字段会拒绝，显式空数组可清除对应的可替换值。未选组与已有依赖保留。先核对导入预览，JSON 或非交互调用须传 `--yes`。发行及更换文件来源另行操作。
+所选组按当前类型规则适配后替换。先用 [storage show](./storage.md#storage-show) 查看来源对象，并按[存储文件发行教程](../常见任务示例/存储文件发行.md#_3-按需准备并导入元数据)识别属性和配置。所需字段缺失会拒绝导入，明确为空时将清除所选组的可替换值。未选组与已有依赖保留。交互时先核对一次完整差异，再决定是否确认，默认取消。JSON 或非交互调用须传 `--yes`。发行及更换文件来源另行操作。
 
 ### 参数
 
@@ -297,7 +297,9 @@ freelog-cli version attr add [line]
 
 ### 用途与行为
 
-新增自定义属性。一行式例如“名称=作者 键=author 值=张三”；完整输入加yes可跳确认。
+先用 [version attr list](#version-attr-list) 查看已有自定义属性和可填写的系统附加属性。如果 `definitionsAvailable=false`，先准备带文件的工作稿再查。已有的可写系统附加属性用 [version attr set](#version-attr-set) 修改。
+
+用 [version option list](#version-option-list) 查看已有可选配置。CLI 新增自定义属性时也会检查只读系统属性。收到 `ATTR_DUPLICATE`、`ATTR_NAME_DUPLICATE` 或 `ATTR_SYSTEM_CONFLICT` 时，给自定义属性换用未被占用的名称或键。完整输入时可加 `--yes` 跳过确认。
 
 ### 参数
 
@@ -314,7 +316,8 @@ freelog-cli version attr add [line]
 ### 示例与关联入口
 
 ```sh
-freelog-cli version attr add "名称=作者 键=author 值=张三" --resource "id:<资源ID>" --yes --json
+freelog-cli version attr list --resource "id:<资源ID>" --json
+freelog-cli version attr add "名称=编校备注 键=editorNote 值=已校对" --resource "id:<资源ID>" --yes --json
 ```
 
 [更新资源任务](../常见任务示例/更新资源.md) · [故障恢复](../参考与排障/故障排查与恢复.md) · [工作稿字段](../参考与排障/版本工作稿.md)
@@ -331,7 +334,7 @@ freelog-cli version attr set [line]
 
 ### 用途与行为
 
-修改已有属性；系统附加字段按当前类型规则填写，不允许伪造系统键。
+修改已有属性。可写系统附加字段按当前类型规则填值。例如文章的 `author` 在 `attr list` 中显示为可编辑的系统附加属性时，用下面的写法修改。
 
 ### 参数
 
