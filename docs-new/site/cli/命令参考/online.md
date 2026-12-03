@@ -35,6 +35,8 @@ freelog-cli online [--visibility <scope>]
 
 `--json` 返回 `resourceId`、`status` 和 `changed`。公开状态为 `1`，非公开状态为 `8`。`changed:false` 表示已是目标状态。文本输出明确提示本次已上架或原本已是目标状态。
 
+上架结果待核验时，CLI 保留本机记录。可用 `resource recover --shelf <资源ID>` 核对该资源。再次执行 `online` 时，CLI 先读线上状态，已有待办不会阻止上架。
+
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
 ### 示例与关联入口
@@ -43,4 +45,4 @@ freelog-cli online [--visibility <scope>]
 freelog-cli online --visibility public --resource "id:<资源ID>" --yes --json
 ```
 
-[首次发行任务](../常见任务示例/首次发行.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
+[首次发行任务](../常见任务示例/首次发行.md) · [上下架操作恢复](../参考与排障/操作恢复.md#单资源上下架)

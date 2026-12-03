@@ -719,7 +719,7 @@ freelog-cli collection publish resume --resource "id:<合集ID>"
 freelog-cli collection publish resume "<操作ID>" --resource "id:<合集ID>"
 ```
 
-[合集发布任务](../常见任务示例/合集发布.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
+[合集发布任务](../常见任务示例/合集发布.md) · [操作恢复](../参考与排障/操作恢复.md#作者合集发布与单品操作)
 
 ## collection display set
 

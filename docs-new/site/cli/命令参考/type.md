@@ -106,7 +106,7 @@ freelog-cli type pick [--type <code>]
 
 ### 输出与错误
 
-`--json` 返回类型详情，含 `code`、`name`、`nameChain`、`isTerminate`、`status` 和 `supportsOptionalConfig`。JSON 调用须显式给 `--type`。
+`--json` 返回类型详情，含 `code`、`name`、`nameChain`、`isTerminate`、`status` 和 `supportsOptionalConfig`。非交互模式或 JSON 调用省略 `--type` 时，返回 `TYPE_CODE_REQUIRED`，退出码为 `2`。JSON 错误的 `category` 为 `input`。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 
@@ -140,11 +140,13 @@ freelog-cli type info [type]
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `type` | 字符串；执行查询时必填 | 省略时报 `TYPE_CODE_REQUIRED` | 末级资源类型编号。 |
+| `type` | 字符串；执行查询时必填 | 省略时报 `TYPE_CODE_REQUIRED`，退出码为 `2` | 末级资源类型编号。 |
 
 ### 输出与错误
 
 `--json` 返回资源类型详情，包括 `code`（编号）、`name`（名称）、`nameChain`（所属分类路径）、`isTerminate`（是否为具体末级类型）、`status`（状态）和 `supportsOptionalConfig`（是否支持可选配置）。
+
+省略类型编号时，JSON 输出的 `code` 为 `TYPE_CODE_REQUIRED`，`category` 为 `input`，`outcome` 为 `error`。请提供编号后重新查询。
 
 退出码说明见[公共约定](./index.md#退出码)。退出码为 0 时，仍需查看返回结果是否完成了你的目标；参数错误应先修正。提交结果尚未确认或操作仍在处理中时，先查询进度，不要重复提交。
 

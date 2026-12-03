@@ -7,6 +7,8 @@
 
 这里是命令、参数和输出的查询入口；完整任务顺序见[任务示例](../常见任务示例/index.md)。每条命令的定义在下方索引对应页面维护，教程不重复参数表。能力起点、安装包与开发稿差异统一见[版本记录](../版本记录.md)。
 
+命令中断或没收到写入结果时，先按原操作查[恢复指南](../参考与排障/操作恢复.md)。
+
 ## 帮助与语法
 
 ```sh
@@ -110,7 +112,7 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | 3 | auth／登录、权限或授权问题 | 处理账号、权限或授权后再决定；写入已发出仍先核对 |
 | 4 | not_found／目标不存在 | 核对精确ID、账号与环境，不直接创建替代对象 |
 | 5 | rejected／明确拒绝 | 先消除拒绝原因；批次只处理未成功项 |
-| 6 | result_unknown／结果未知 | outcome=unknown；先查询或恢复，禁止直接重发 |
+| 6 | result_unknown／结果未知 | `outcome=unknown`。按命令说明查询原目标。支持本机未决记录的操作可走恢复入口。确认前勿重发。 |
 | 7 | processing／处理中或待收尾 | outcome=pending；继续原操作的查询或收尾 |
 | 8 | cancelled／用户取消 | outcome=cancelled；停止流程，前序成功不会自动回滚 |
 
@@ -143,7 +145,7 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `resource show` | 只读查询本人线上单资源资料，不要求上架或已有发行版本 | [resource](./resource.md#resource-show) |
 | `resource list` | 只读诊断本地资源状态（损坏时也可运行） | [resource](./resource.md#resource-list) |
 | `resource sync` | 从平台同步本地资源标题 | [resource](./resource.md#resource-sync) |
-| `resource recover` | 处理结果尚未确认的版本提交，绝不重发 | [resource](./resource.md#resource-recover) |
+| `resource recover` | 核对未完成的版本提交，或用 `--shelf` 查本机上下架待办 | [resource](./resource.md#resource-recover) |
 | `bind` | 把已有线上资源的信息保存到本地 | [bind](./bind.md#bind) |
 | `create` | 创建资源条目，暂不上传文件或发行版本 | [create](./create.md#create) |
 | `version show` | 只读查看 | [version](./version.md#version-show) |
@@ -250,7 +252,7 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `exhibit show` | 按展品 ID 查看展品详情 | [exhibit](./exhibit.md#exhibit-show) |
 | `exhibit online` | 上架普通展品或激活主题 | [exhibit](./exhibit.md#exhibit-online) |
 | `exhibit offline` | 下架普通展品或展品合集 | [exhibit](./exhibit.md#exhibit-offline) |
-| `exhibit recover` | 核验并按需收尾展品操作 | [exhibit](./exhibit.md#exhibit-recover) |
+| `exhibit recover` | 核验已有展品管理和节点自建展品合集的本机待办 | [exhibit](./exhibit.md#exhibit-recover) |
 | `exhibit policy list` | 查看展品面向访客的消费策略 | [exhibit](./exhibit.md#exhibit-policy-list) |
 | `exhibit policy set` | 启用或停用展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-set) |
 | `exhibit policy template list` | 浏览可用于展品的策略模板 | [exhibit](./exhibit.md#exhibit-policy-template-list) |

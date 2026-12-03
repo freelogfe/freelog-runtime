@@ -1,12 +1,10 @@
 {
   "schemaVersion": 1,
   "cliPackageVersion": "0.11.0",
-  "revision": "488424badb1b1ce5ff005cf8cdf0e9bb1a9133b9",
+  "revision": "e8dcca9844249bb5480bc7652492968eedbe14af",
   "dirty": false,
   "sourceDirectory": "docs",
-  "channel": "published",
-  "releaseTag": "@freelog/cli@0.11.0",
-  "releaseCommit": "95124fb9f17a3d80b0bb2160221aaa7552896dcf",
+  "channel": "development",
   "transforms": [
     "README→index links and renderer-matched anchors",
     "source and Node scope notice",
@@ -17,8 +15,8 @@
     {
       "source": "agent/agent-quickstart.md",
       "target": "agent/agent-quickstart.md",
-      "sourceSha256": "7712f4b7adfb4a9ac18b48227556baed875824eea3ad4f7fec47a4654d67f2da",
-      "generatedSha256": "9edf24d7bea63ad87652aac5fd16a36551ce1c09b5731db603c8f22e375fcf56"
+      "sourceSha256": "e399543b678b5fa754e99227a526d605068910a24ef123285cb60e811d89bd8c",
+      "generatedSha256": "b8faa5892db045434c24a0e251693cce4c678ad98c1ed30862e918451e7e88f0"
     },
     {
       "source": "agent/publish-agent-example.md",
@@ -29,14 +27,14 @@
     {
       "source": "agent/README.md",
       "target": "agent/index.md",
-      "sourceSha256": "60cbe4e9b20487740b4b776248d926634cd1c8f23a836df97dca8dab9056a71b",
-      "generatedSha256": "6186d2de1677c6a0b8fb3a190475882dbe25ca73e1caf4e1bde52d3a7546ac93"
+      "sourceSha256": "bd757b70f08da37f10bad28be8835517564a8f94b734113b09dc1469232299f9",
+      "generatedSha256": "0d8b8eacbfe3e34b4e78d88b0ad23f935301348da5be7fe4a7fe542794bd739d"
     },
     {
       "source": "README.md",
       "target": "index.md",
-      "sourceSha256": "a90b10214aecebb475c9ca7a8e49034ac8007056d06315d215918b667bfc01cf",
-      "generatedSha256": "49028384b8eb743d0066192fb95ed256e537f70e231c8531a9d9eecab4bc81d8"
+      "sourceSha256": "78950a2c6603289f91d9ad8c150114bed4157bc6ecb952a4aabb8f631d2960a3",
+      "generatedSha256": "590ca474d7afe9bad9dd439778852fa8ba5249ad6520a4fafdc7a007f598281a"
     },
     {
       "source": "参考与排障/合集表单与收录规则.md",
@@ -51,22 +49,28 @@
       "generatedSha256": "39d89312f7494a921c45cef13071759a144c3d551eec683f58caded5a60d044f"
     },
     {
+      "source": "参考与排障/操作恢复.md",
+      "target": "参考与排障/操作恢复.md",
+      "sourceSha256": "ca44dce20816b097f35a84d52eee7bc3e84d5cf9dc9ee36720a923b8c3417d7c",
+      "generatedSha256": "0e97799ec1e305a03d9a3103d498eefab3d500b92db57052cbcbc39d6a13e74b"
+    },
+    {
       "source": "参考与排障/故障排查与恢复.md",
       "target": "参考与排障/故障排查与恢复.md",
-      "sourceSha256": "42a6cdd48ff89d7a1daf67ac030110648740140869875a0a74b24ea8aafd053c",
-      "generatedSha256": "08985e59d0fb5996adde291004311c0c21c4a345e1c60d97af2d83247d0fba03"
+      "sourceSha256": "677b5a94678354c7cec98a5c137f6eab40f60127721562a7ca020f1a99ee6b47",
+      "generatedSha256": "ccffee155d4b171e7a3ebf231da5dfca40df895b742fdc032f5c39182ab4f840"
     },
     {
       "source": "参考与排障/本地数据与备份恢复.md",
       "target": "参考与排障/本地数据与备份恢复.md",
-      "sourceSha256": "e8cb675d674ff5ac32f8654e4fcadcd171d3d42713264f68ec6aec3cf0a1ed53",
-      "generatedSha256": "69febba2491a527e40ec81455914d33dbb2abf7ef5b6fdc555a6ddd578e94039"
+      "sourceSha256": "a63c0ecacfe5cad6fbc2c665d33f94c6d007a9af5a39dccb9e25b7c84be7d85b",
+      "generatedSha256": "765a0d359a81243c7fbae9df195c8f22b223f2bd2dc9afc1fa110b988fcb4565"
     },
     {
       "source": "参考与排障/版本工作稿.md",
       "target": "参考与排障/版本工作稿.md",
-      "sourceSha256": "a19df17ebd4d794fa221e895e1dbd27e9bebcd32be72573e7254b5770e30f7ca",
-      "generatedSha256": "c7ec72845cc273b929c1e2beabadd73ebb39561d432cb04c0ab08c645f0a0db0"
+      "sourceSha256": "dc5672feb7c05b341c2a08aa98194b5625967e860b8becb687089c49cf19fe57",
+      "generatedSha256": "704fcc5bd68c18047c806c9cef1ef10d052775cc7a8fc61f6deb5042876cf9da"
     },
     {
       "source": "参考与排障/账号与凭据.md",
@@ -89,8 +93,8 @@
     {
       "source": "命令参考/collection.md",
       "target": "命令参考/collection.md",
-      "sourceSha256": "98eda8674c4e0b9d52c6be0c3d0da427ac443ea410383181a1c4274ff204b59d",
-      "generatedSha256": "7d7091d8b83ae3542c561dcc026d4821d643e894866a928004f797645aeb51c2"
+      "sourceSha256": "7ce198ddca42f35c7bbdaff6903e00e8d0905acdaa8eee40f5685cfde6318940",
+      "generatedSha256": "d5200a025e06672e1b3026558192afbc03e5cbfc4ba34ed7775b0b4bc7d5d1c9"
     },
     {
       "source": "命令参考/create-version.md",
@@ -107,8 +111,8 @@
     {
       "source": "命令参考/exhibit.md",
       "target": "命令参考/exhibit.md",
-      "sourceSha256": "65837c21912a0cfc060be005ce6b308ecf83e0d015e18545f00db221e2393b65",
-      "generatedSha256": "cd94b61c2784acaab71d8a75253514955dbb1dd78613073d5a089567921681df"
+      "sourceSha256": "0a53ba95c76c2476cd9f86e16bb9e0188016a29a64986677847dfc14411678fb",
+      "generatedSha256": "13315068e550b036098e984cf36ff4245b4c62134963bffa697941cf4affe648"
     },
     {
       "source": "命令参考/init.md",
@@ -137,20 +141,20 @@
     {
       "source": "命令参考/node.md",
       "target": "命令参考/node.md",
-      "sourceSha256": "9b1bfb1d9511e57f775a21deaf7a6665e3e4f1282a459138620ad6d8a69f9aad",
-      "generatedSha256": "d98766aaf186c43f56498203b76f61430b389e5c5b6a9bc034ebd87f62ad1037"
+      "sourceSha256": "33b32b8700375ae8229495e78cfeffd212eee9081841a082cc0a25a351b8708a",
+      "generatedSha256": "b448b3bcc7ae481a34fa79d121201b209ca5ed121c3ce731e0e0c685e71262dc"
     },
     {
       "source": "命令参考/offline.md",
       "target": "命令参考/offline.md",
-      "sourceSha256": "35bfdc18498520fad612878be0f19691bbe0726ccc4d38fe99cc7f9de998865e",
-      "generatedSha256": "bc0fc08e01292d45dfcebd3d81011a1f75f44077d5a1b4f7470a5caf763cae1a"
+      "sourceSha256": "413d2855e46c69a67c0a87c80ab3e754be43f59b84555a7d40de9e4dcfad94d8",
+      "generatedSha256": "a4d7855ba676fc54d129d5bfb6f45a9e9e69a5a6329aa645197c7614843cebc6"
     },
     {
       "source": "命令参考/online.md",
       "target": "命令参考/online.md",
-      "sourceSha256": "95e9c955591eb4f2184ddfa1a3998354ca18e57f934a6c4a98610b2820eb83b4",
-      "generatedSha256": "02d945dc00491bc377294ace007b30a617c90dbf3af564f948a8806a0936d519"
+      "sourceSha256": "192c8617ff4580ec86ad70d5bef0fc515906af20f0e378cff34d7a69a3a4d3f6",
+      "generatedSha256": "7d842f160cd5ab7d2e4bd2394525563d683319d3163958a88dd851d0261f1cff"
     },
     {
       "source": "命令参考/policy.md",
@@ -161,14 +165,14 @@
     {
       "source": "命令参考/README.md",
       "target": "命令参考/index.md",
-      "sourceSha256": "84cc8c360d6d9c8f95078e369568e8fa9c041a8bb20564122a67be55516dce7b",
-      "generatedSha256": "fe00a59f22d0e5865b74a83d4a63a37bb860051ad27e9cb876c9cab475de04e8"
+      "sourceSha256": "641da7d371293f58b9e2e5bee48f4bb732a5d85fdc2b4ab951ffdde90938e7be",
+      "generatedSha256": "bd94dfc267d069f6be63766eead5c1c435ee623a37c7ce933b69fdd578906173"
     },
     {
       "source": "命令参考/resource.md",
       "target": "命令参考/resource.md",
-      "sourceSha256": "65d86f1227239f3e9b78a7655c4913fbe919b417c24d67d42d9e29e704114b03",
-      "generatedSha256": "95c0678cf0e048024f51964cb0a44274a229ae268cef603b72fa98c55c4fc712"
+      "sourceSha256": "c3dcf2dab0ba53df661dd8d42430441949439b33859ba3878706fccc23470a99",
+      "generatedSha256": "09c198d0237d3f52c7a8e036d161351f7ae156e693f7392f0b79a7d7029537a0"
     },
     {
       "source": "命令参考/status.md",
@@ -179,8 +183,8 @@
     {
       "source": "命令参考/storage.md",
       "target": "命令参考/storage.md",
-      "sourceSha256": "00319e639e33de42cb6ec6b3b6d4d693c667365e17af182fe2fcef7873089aef",
-      "generatedSha256": "91d1aef098e405f6473a51d24072a6c9dc6f7675dc7b1ac1092db09aacd8bc61"
+      "sourceSha256": "250429517558c005ef46fe3c7fbdb96693db007cc6e8695ee15e6fe3287c065a",
+      "generatedSha256": "b2db9c5e7ded8e3a02a404e9ac24eda93cfcf30c3f5469dfdc7597d6b2efe845"
     },
     {
       "source": "命令参考/template.md",
@@ -191,8 +195,8 @@
     {
       "source": "命令参考/type.md",
       "target": "命令参考/type.md",
-      "sourceSha256": "ef07c740ee2a635c4c9e656fb2f9a05d2acba84eea01a6b958c835ed2d93020a",
-      "generatedSha256": "214664c0e17d0bc9427a30bc873a15dc95200120a0283d8a240d4a66defa01bb"
+      "sourceSha256": "8b3b8b44bde3ea27fdc0cdc6d94ada7a7ee03cba8cd34b4035a952da9b53a8c9",
+      "generatedSha256": "20262c714202680c5c96241031da69be4133e4adab69d03e1bc04bfe57a4c716"
     },
     {
       "source": "命令参考/update-version.md",
@@ -227,8 +231,8 @@
     {
       "source": "常见任务示例/README.md",
       "target": "常见任务示例/index.md",
-      "sourceSha256": "3293ac4ba6fbda22192da82c4b44fa16b8f6542c1859b31d02b1ce67e7b587ec",
-      "generatedSha256": "d147217f7ef411d418a1db3461218a4765c2f5a2d9586067fb97142f193df755"
+      "sourceSha256": "37241c2cf8116c8b1228e79082c2a44f9d42ad4ae0b77536b9976d948a86db83",
+      "generatedSha256": "98cfb3e9d880dfabc7edaeab9f889365295fe62ec2f8870b1ee4680abd28e935"
     },
     {
       "source": "常见任务示例/主题与插件.md",
@@ -281,8 +285,8 @@
     {
       "source": "常见任务示例/节点与展品.md",
       "target": "常见任务示例/节点与展品.md",
-      "sourceSha256": "aa8217a833c466adf9aea876ee68678e03227202e9838fb7ff606db45327aa99",
-      "generatedSha256": "7a64a294b8ef71e1da138e0d98d8a55840f56769cda9245420682bada94fe462"
+      "sourceSha256": "31a0247759d91d202bc16326c7938736a38b1b29f0552e191e9b05d28c151082",
+      "generatedSha256": "66d2eb9de2df73d991dad7ecad82d3b5722acdde48e9b5bac4e6944e623a11f0"
     },
     {
       "source": "常见任务示例/节点展品合集.md",
@@ -293,32 +297,32 @@
     {
       "source": "常见任务示例/首次发行.md",
       "target": "常见任务示例/首次发行.md",
-      "sourceSha256": "2f920b5cd4900f957b3504a9c6f6e85f831cfe9501879f7089bd460deb05c739",
-      "generatedSha256": "023de028f2df73bbf88b88a92769a2fd3aba5e39b7ef9dca2cc55fe4cd6c1f3a"
+      "sourceSha256": "574cbb95c98950a2a2e6b2e0679fccc290a60b68570cd1ce84da118ec05541b7",
+      "generatedSha256": "6e510422342d9b68c6488c85e1c4687e17da47854e67e28d3dd0a2f3dfb6471d"
     },
     {
       "source": "快速上手.md",
       "target": "快速上手.md",
-      "sourceSha256": "813684570655df51b2b8df97ef97dc8dd462554b1c0f7b8f1dcb240b3763076d",
-      "generatedSha256": "c47c14bcaa37d90a3f92f4f6741eaea466f5861a31079db484806ba66aaabaa7"
+      "sourceSha256": "52fafc1f04296d8df6b7a8a89e8f8c0ea19073a5710ffcb0f8abe770cd845759",
+      "generatedSha256": "17af069e344aa3ea8e21d25a7ac194c0263dc3bba904db13749d2c5ea708c0dc"
     },
     {
       "source": "术语说明.md",
       "target": "术语说明.md",
-      "sourceSha256": "7aeec857aa7529da1df2b2bcbc4e98f79a7b6a9783285244e349bf58f97a4be2",
-      "generatedSha256": "4b744120809480f46cb0d495a034e16a8dcf6f2b55ea1f190a64e7efae5557d8"
+      "sourceSha256": "92d9781afef7f741f61a74454252fb72d262ce8407e272d816007a1459597685",
+      "generatedSha256": "f670e1312004686da94bcc6f8069ce4bccdecba172526faf78f2a57d3f846d74"
     },
     {
       "source": "版本记录.md",
       "target": "版本记录.md",
-      "sourceSha256": "7df6a67ba038ff72ce647298b9575403073eef39e8a574df0c89cadfb58d4f19",
-      "generatedSha256": "b769256a313240f779ae976ee339c3c6a1acb1e72d76b7a431cdfd55763f9608"
+      "sourceSha256": "603a1de41a04c6bdc2942d14a867bc84767edee03d576080153dbe0344ed8e3a",
+      "generatedSha256": "06fe238e22ce3809190a09f5eaf18eab2b118afede699555cd27cc3138a852c1"
     },
     {
       "source": "节点与展品/README.md",
       "target": "节点与展品/index.md",
-      "sourceSha256": "5b34a43664d8a17f99eb9c478a87c8e4f12ef6589a9664a9f398992440739e72",
-      "generatedSha256": "b2674d6c871da781716c655f6c5ca9eedd14f2765aa7b53a0335c13bada319fa"
+      "sourceSha256": "a2530a844788c0ad2fed0521b36b7d6f76f70bb4ae54da4b81bc6cf24c7bfb8b",
+      "generatedSha256": "0ed182630cd138beb8fe4ab2848161175876c095057a0e4cc9c55862b8fbabae"
     }
   ]
 }

@@ -865,7 +865,7 @@ freelog-cli exhibit offline "<展品ID>"
 
 ## exhibit recover
 
-核验并按需收尾展品操作。
+核验并按需收尾已有展品管理和节点自建展品合集的本机待办。
 
 ### 语法
 
@@ -875,7 +875,7 @@ freelog-cli exhibit recover [operationId] [--apply]
 
 ### 用途与行为
 
-不带操作 ID 时列出展品管理的待核验记录，包括节点自建展品合集的创建记录。带操作 ID 时默认只读。确认可收尾后，显式传入 `--apply --yes`。首次签入结果未知时，按[展品签入排障](../参考与排障/故障排查与恢复.md#展品签入)查询。
+不带操作 ID 时列出展品管理的待核验记录，包括节点自建展品合集的创建记录。带操作 ID 时默认只读。确认可收尾后，显式传入 `--apply --yes`。CLI 目前不保存首次签入（`exhibit add`）的本机未决记录，结果未知时请按[展品签入排障](../参考与排障/故障排查与恢复.md#展品签入)查询。
 
 ### 参数
 
@@ -906,7 +906,7 @@ freelog-cli exhibit recover [operationId] [--apply]
 freelog-cli exhibit recover "<操作ID>"
 ```
 
-[节点与展品任务](../常见任务示例/节点与展品.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
+[节点与展品任务](../常见任务示例/节点与展品.md) · [操作恢复](../参考与排障/操作恢复.md#节点与展品)
 
 ## exhibit policy list
 
@@ -1084,7 +1084,7 @@ freelog-cli exhibit add <source> [--node <id>] [--name <name>] [--title <title>]
 
 成功回执包含 `exhibitId`、`nodeId` 和 `reused`。新建返回 `reused: false`，另含 `resourceId`、`version` 和 `paymentPerformed: false`。沿用已有展品时返回 `reused: true`，另含原展品的 `onlineStatus`。用 `exhibit show` 核对展品资料和上架状态，来源授权在 Console 查看。
 
-缺少 JSON 模式必填参数时，先按错误补齐参数。首次签入暂不支持 `exhibit recover`。收到 `EXHIBIT_CREATE_UNKNOWN`（退出 6）时，先按[展品签入排障](../参考与排障/故障排查与恢复.md#展品签入)查询原节点的展品和合同。
+缺少 JSON 模式必填参数时，先按错误补齐参数。`exhibit add` 在交互和 JSON 模式下都不生成本机未决记录或恢复用的操作 ID。收到 `EXHIBIT_CREATE_UNKNOWN`（退出 6）时，保留原节点、来源、展品标识及版本，按[展品签入排障](../参考与排障/故障排查与恢复.md#展品签入)查询结果。
 
 ### 示例与关联入口
 

@@ -70,8 +70,9 @@ export const cliSidebar = [
     { text: '展品配置与收录规则', link: '/cli/参考与排障/展品配置与收录规则' }
   ] },
   { text: '排障与恢复', items: [
-    { text: '故障排查与恢复', link: '/cli/参考与排障/故障排查与恢复' },
-    { text: '本地数据与备份恢复', link: '/cli/参考与排障/本地数据与备份恢复' }
+    { text: '故障排查', link: '/cli/参考与排障/故障排查与恢复' },
+    { text: '操作恢复', link: '/cli/参考与排障/操作恢复' },
+    { text: '本地数据与备份', link: '/cli/参考与排障/本地数据与备份恢复' }
   ] },
   { text: 'Agent 代办', items: [
     { text: 'Agent 文档', link: '/cli/agent/' },

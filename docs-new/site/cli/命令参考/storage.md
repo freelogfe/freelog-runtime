@@ -371,4 +371,4 @@ freelog-cli storage recover [operationId] [--apply]
 freelog-cli storage recover "<操作ID>"
 ```
 
-[存储文件发行任务](../常见任务示例/存储文件发行.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
+[存储文件发行任务](../常见任务示例/存储文件发行.md) · [操作恢复](../参考与排障/操作恢复.md#存储空间)

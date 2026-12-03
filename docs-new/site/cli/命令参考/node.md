@@ -90,7 +90,7 @@ freelog-cli node recover [operationId] [--apply]
 freelog-cli node recover "<操作ID>"
 ```
 
-[节点与展品任务](../常见任务示例/节点与展品.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
+[节点与展品任务](../常见任务示例/节点与展品.md) · [操作恢复](../参考与排障/操作恢复.md#节点与展品)
 
 ## node show
 
