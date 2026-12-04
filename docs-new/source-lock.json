@@ -1,10 +1,12 @@
 {
   "schemaVersion": 1,
-  "cliPackageVersion": "0.11.0",
-  "revision": "e8dcca9844249bb5480bc7652492968eedbe14af",
+  "cliPackageVersion": "0.12.0",
+  "revision": "6d8063ad557daec11625f6fea5d21e4d99bf97f9",
   "dirty": false,
   "sourceDirectory": "docs",
-  "channel": "development",
+  "channel": "published",
+  "releaseTag": "@freelog/cli@0.12.0",
+  "releaseCommit": "a3d300fb7219c7bf33e79ff6f91c5df04c51de9d",
   "transforms": [
     "README→index links and renderer-matched anchors",
     "source and Node scope notice",
@@ -16,7 +18,7 @@
       "source": "agent/agent-quickstart.md",
       "target": "agent/agent-quickstart.md",
       "sourceSha256": "e399543b678b5fa754e99227a526d605068910a24ef123285cb60e811d89bd8c",
-      "generatedSha256": "b8faa5892db045434c24a0e251693cce4c678ad98c1ed30862e918451e7e88f0"
+      "generatedSha256": "2d2cb1512b0a4d3d282079b8fb8830600bdf61af3241a1a76cdcb7cb0f400c98"
     },
     {
       "source": "agent/publish-agent-example.md",
@@ -51,7 +53,7 @@
     {
       "source": "参考与排障/操作恢复.md",
       "target": "参考与排障/操作恢复.md",
-      "sourceSha256": "ca44dce20816b097f35a84d52eee7bc3e84d5cf9dc9ee36720a923b8c3417d7c",
+      "sourceSha256": "33da91ffc52f2b40d7c022140c8ed8c5f4b4c626afffc58307a1bb9c171f866d",
       "generatedSha256": "0e97799ec1e305a03d9a3103d498eefab3d500b92db57052cbcbc39d6a13e74b"
     },
     {
@@ -315,8 +317,8 @@
     {
       "source": "版本记录.md",
       "target": "版本记录.md",
-      "sourceSha256": "603a1de41a04c6bdc2942d14a867bc84767edee03d576080153dbe0344ed8e3a",
-      "generatedSha256": "06fe238e22ce3809190a09f5eaf18eab2b118afede699555cd27cc3138a852c1"
+      "sourceSha256": "d2ac2bb6e0a4aa155b322244bf940c804fd457327871c243e6a85ab3d12fd56d",
+      "generatedSha256": "cf983d1f8f2a94756adfe22ce341c02dd01375b4da408e343b970a80d119fee8"
     },
     {
       "source": "节点与展品/README.md",
