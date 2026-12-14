@@ -1,9 +1,11 @@
-# collection — 作者合集
+# collection — 资源合集
 
 ::: info CLI 同步文档
 本页自动同步自 CLI 仓库使用手册。先核对已安装版本与本页适用范围；Node.js 22.14+ 是 CLI 自身要求，不是运行时对子应用的要求。来源、发布状态及已知限制见[版本说明](/about)。
 :::
 
+
+<a id="collection-—-作者合集" name="collection-—-作者合集"></a>
 
 [返回命令索引](./index.md) · [版本与能力限制](../版本记录.md)
 
@@ -52,7 +54,7 @@ freelog-cli collection create [--type <type>] [--title <title>] [--name <name>]
 
 ### 用途与行为
 
-创建作者合集条目及本地资源记录；type为可用的合集类型。不发目录、不发布、不上架。
+创建资源合集条目及本地资源记录；type为可用的合集类型。不发目录、不发布、不上架。
 
 --yes 时 type/title/name 全部必填，交互 name 可接受按标题生成的建议。create/bind 拒绝 --resource；建壳不发布或上架。
 
@@ -60,7 +62,7 @@ freelog-cli collection create [--type <type>] [--title <title>] [--name <name>]
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `--type <type>` | 字符串；非交互必填 | 交互终端（TTY）可选择 | 填可创建作者合集的类型编号。编号未知时参见[创建合集](../常见任务示例/合集发布.md#_1-创建合集)。 |
+| `--type <type>` | 字符串；非交互必填 | 交互终端（TTY）可选择 | 填可创建资源合集的类型编号。编号未知时参见[创建合集](../常见任务示例/合集发布.md#_1-创建合集)。 |
 | `--title <title>` | 字符串；是否必填见本节说明 | 无；交互终端（TTY）按提示填写，非交互必须提供 | 合集标题。 仅传一次。 |
 | `--name <name>` | 字符串；是否必填见本节说明 | 无；交互终端（TTY）按提示填写，非交互必须提供 | 合集授权标识短段；标识或策略/对象名称，不能用显示标题代替稳定ID；具体默认与约束见行为。 仅传一次。 |
 
@@ -90,7 +92,7 @@ freelog-cli collection bind <target>
 
 ### 用途与行为
 
-接入本人的线上作者合集；不拉取表单或自动发布。target明确ID或完整标识。
+接入本人的线上资源合集；不拉取表单或自动发布。target明确ID或完整标识。
 
 ### 参数
 
@@ -150,7 +152,7 @@ freelog-cli collection item list --resource "id:<合集ID>" --json
 
 ## collection item add
 
-将线上本人已上架单资源加入目录草稿。
+将线上本人已上架普通资源加入目录草稿。
 
 ### 语法
 
@@ -160,15 +162,15 @@ freelog-cli collection item add [source...] [--sign-policy <mapping>]
 
 ### 用途与行为
 
-加入本人线上已有发行版本且已上架的单资源。`source` 可多项，只有未启用 JSON 的普通交互终端可以省略并从线上选择。JSON 或非交互调用须提供来源。`--sign-policy` 可重复，用于按“资源ID=策略ID”匹配必要上游的已有合同。部分失败须核对结果分区。
+加入本人线上已有发行版本且已上架的普通资源。`source` 可多项，只有未启用 JSON 的普通交互终端可以省略并从线上选择。JSON 或非交互调用须提供来源。`--sign-policy` 可重复，用于按“资源ID=策略ID”匹配必要上游的已有合同。部分失败须核对结果分区。
 
-每批最多 100 个不同资源。可以传裸 ID、完整授权标识，或加 `id:`、`name:` 前缀。普通交互中省略来源时，从本人已上架的单资源中选择。
+每批最多 100 个不同资源。可以传裸 ID、完整授权标识，或加 `id:`、`name:` 前缀。普通交互中省略来源时，从本人已上架的普通资源中选择。
 
 ### 参数
 
 | 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
 |---|---|---|---|
-| `source...` | 字符串列表；可选 | 交互终端（TTY）询问；非交互按行为提供 | 单资源 `id:<id>` 或 `name:<username/name>`；省略时交互终端（TTY）从线上资源库选择；可传多项 |
+| `source...` | 字符串列表；可选 | 交互终端（TTY）询问；非交互按行为提供 | 普通资源 `id:<id>` 或 `name:<username/name>`；省略时交互终端（TTY）从线上资源库选择；可传多项 |
 | `--sign-policy <mapping>` | 字符串；可省略 | [] | 格式为 `资源ID=策略ID`，可重复。只匹配必要上游的已有合同。 |
 
 ### 输出与错误
@@ -719,7 +721,7 @@ freelog-cli collection publish resume --resource "id:<合集ID>"
 freelog-cli collection publish resume "<操作ID>" --resource "id:<合集ID>"
 ```
 
-[合集发布任务](../常见任务示例/合集发布.md) · [操作恢复](../参考与排障/操作恢复.md#作者合集发布与单品操作)
+[合集发布任务](../常见任务示例/合集发布.md) · [操作恢复](../参考与排障/操作恢复.md#资源合集发布与单品操作)
 
 ## collection display set
 
@@ -1005,7 +1007,7 @@ freelog-cli collection offline --resource "id:<合集ID>" --yes --json
 
 ## collection log list
 
-查询作者合集的更新日志。
+查询资源合集的更新日志。
 
 ### 语法
 
@@ -1031,7 +1033,7 @@ freelog-cli collection log list [--limit <n>] [--order <order>] [--all]
 
 | 字段 | 含义 |
 |---|---|
-| `resourceId` | 这条日志所属的作者合集 ID。 |
+| `resourceId` | 这条日志所属的资源合集 ID。 |
 | `createDate` | 日志记录时间，保留平台原值。 |
 | `resourceVersionId` | 平台提供时显示关联的资源版本记录 ID。 |
 | `logId` | 平台提供时显示日志 ID。 |

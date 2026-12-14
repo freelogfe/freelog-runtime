@@ -7,11 +7,11 @@
 
 适用于让 Agent 使用 `@freelog/cli` 办理发行、更新和其它平台任务的用户。实际参数以配套手册的[命令参考](../命令参考/index.md)为准。
 
-> 当前 CLI 默认连接开发环境。目标明确是开发环境时，可按本篇操作。生产环境尚未开放，生产任务请使用 Freelog Console。支持范围见[版本记录](../版本记录.md)。
+> CLI 1.0.0 只连接生产环境。执行写入前请用户确认生产账号、目标和动作，再按对应任务手册操作。支持范围见[版本记录](../版本记录.md)。
 
 ## 安装并核对版本
 
-先检查已有安装；满足任务需要时直接复用，不覆盖已有开发链接或擅自升级。
+先检查当前安装及其版本。已安装的正式版满足任务要求时，可直接使用。
 
 ```sh
 node --version
@@ -27,14 +27,13 @@ freelog-cli --cli-version
 freelog-cli --help
 ```
 
-需要固定版本时，先确认 npm 确实存在该版本；候选包必须有维护者提供的确切产物和配套说明，不能从版本号猜测能力。安装、升级、卸载和帮助入口集中在[快速上手](../快速上手.md#安装与确认)。
+需要固定版本时，先确认 npm 上的正式版本号，再按[快速上手](../快速上手.md#安装与确认)安装或切换。
 
 从帮助给出的站点读取根目录的 `source-lock.json`。响应须成功，媒体类型须为 `application/json`，正文须能解析，`cliPackageVersion` 须匹配安装版本。
 
-- **npm 正式包**要求 `channel=published`、`dirty=false`，`releaseTag` 为 `@freelog/cli@<安装版本>`，`releaseCommit` 有值。有已知发布提交时，还要核对 `releaseCommit`。页面的 `revision` 记录实际手册来源。
-- **固定候选或开发构建**按维护者提供的确切构建来源核对 `revision`。来源有未提交改动时，使用维护者提供的配套手册产物，或核对其提供的准确手册摘要。同一个提交下的多份修改稿可能不同。
+来源记录应为 `channel=published`、`dirty=false`，`releaseTag` 应为 `@freelog/cli@<安装版本>`，`releaseCommit` 应有值。有已知发布提交时，核对 `releaseCommit` 与其一致。
 
-若帮助指向的站点尚未同步，可用同样条件核对[开发文档站来源](https://widget-docs.devfreelog.com/source-lock.json)，再从[开发站手册](https://widget-docs.devfreelog.com/cli/index.html)或站点的 `llms.txt` 进入对应正文。也可读取对应发布 tag 或源码提交下的仓库 `docs/`。npm 包不附带完整手册。仍无法确认本次能力时暂停相关写操作。
+若帮助指向的站点尚未同步，可读取安装版本对应发布 tag 下的仓库 `docs/`。npm 包不附带完整手册。仍无法确认本次能力时暂停相关写操作。
 
 ## 执行前核对
 
@@ -78,9 +77,9 @@ freelog-cli login --cwd "<工作目录的绝对路径>"
 3. **读取后台规则，校验输入。** `type info` 可核对类型。尚无版本时按[首版步骤](../命令参考/create-version.md)准备工作稿，已有版本时按[更新步骤](../常见任务示例/更新资源.md)读取或准备更新稿。接着用 `version attr list --json` 读取系统属性定义。若 `definitionsAvailable=false`，先确认规则可用。检查 `format`、`editable`、`contentRule` 与当前值，补齐必需输入。
 4. **保存文件与元数据工作稿。** 通过 `version attr set` 修改允许编辑的系统属性，通过 `version attr add` 保存用户自定义属性。用 `version show --local --json` 核对文件、属性和版本说明。`saved=true`／`published=false` 只表示本地保存。**只备稿的任务在此结束**，报告资源、已保存的稿件和读回结果。
 5. **发行一次。** 尚无版本时使用 `create-version`，首版固定为 `1.0.0`，说明为空。已有发行版本时使用 `update-version`。确认精确资源、版本、文件及内容后，实际提交须传 `--yes`。只有明确得到当前提交授权时才继续。
-6. **查询并报告。** 核对发行回执的 `outcome=published`、资源 ID 和版本号，再用 `version show --version "<回执中的版本号>" --resource "id:<资源ID>" --json` 读取本次结果。核对文件摘要及元数据。若原回执缺失，按[版本恢复结论](../参考与排障/故障排查与恢复.md#单资源版本提交)核实。需要上架或核对实际访问时，作为后续步骤分别处理。
+6. **查询并报告。** 核对发行回执的 `outcome=published`、资源 ID 和版本号，再用 `version show --version "<回执中的版本号>" --resource "id:<资源ID>" --json` 读取本次结果。核对文件摘要及元数据。若原回执缺失，按[版本恢复结论](../参考与排障/故障排查与恢复.md#普通资源版本提交)核实。需要上架或核对实际访问时，作为后续步骤分别处理。
 
-跨命令示例见[完整发行示例](./publish-agent-example.md)与[自动化发行](../常见任务示例/自动化发行.md)。节点任务从[签入节点并展示资源](../常见任务示例/节点与展品.md)开始。需要依赖声明时，到 Console 的对应资源或合集编辑页办理；节点合同和支付按[当前办理入口](../节点与展品/index.md#办理授权与支付)处理。
+跨命令示例见[完整发行示例](./publish-agent-example.md)与[自动化发行](../常见任务示例/自动化发行.md)。节点任务从[签入节点并展示资源](../常见任务示例/节点与展品.md)开始。需要依赖声明时，到 Console 的对应资源或合集编辑页办理；节点合同和支付按[当前办理入口](../常见任务示例/index.md#办理授权与支付)处理。
 
 ## 异常处理
 
@@ -106,7 +105,7 @@ freelog-cli login --cwd "<工作目录的绝对路径>"
 请使用 Freelog CLI 完成以下任务。先核对 CLI 版本和配套使用手册，再按手册的《命令参考》及本次涉及的命令页执行。
 
 目标：<首次发行／已有资源发布新版本／只准备工作稿；是否另有上架任务>
-账号与环境：<开发环境账号>
+账号与环境：<生产环境账号>
 工作目录的绝对路径：<路径>
 输入：<本次要上传的文件或存储对象；需要保留的本地修改>
 目标资源：<已有资源 ID 或完整授权标识；没有则写“待创建”>
@@ -139,7 +138,7 @@ freelog-cli login --cwd "<工作目录的绝对路径>"
 
 ## Freelog CLI Agent Skill 安装
 
-Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelogfe/freelog-runtime-cli/blob/a3d300fb7219c7bf33e79ff6f91c5df04c51de9d/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
+Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelogfe/freelog-runtime-cli/blob/4745de8121935405d58510623701fefad3f31ee7/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
 
 支持 `gh skill` 的 GitHub CLI 可安装到 Codex 用户范围。在本仓库根目录安装当前本地内容：
 

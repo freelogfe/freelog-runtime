@@ -49,7 +49,7 @@ CLI 文档同步只改变格式与链接，不偷偷改业务规则；发现源�
 
 当前CLI页面从CLI仓库根`docs/`同步。`source-lock.json`记录实际提交、包版本、`sourceDirectory: docs`、dirty状态及逐页摘要；包版本字符串相同不证明开发手册已进入npm包。当前构建及HTTP结果看`VALIDATION.md`最新记录，不把文档构建当作线上部署或全部业务验收。
 
-CLI 支持签入新展品。声明依赖、尚未接入的签约和支付请在 Console 办理。正式站点可设置 `FREELOG_CLI_RELEASE_TAG` 为 npm 发行对应的 Git 标签，例如 `@freelog/cli@0.10.4`，再运行 `npm run verify`。同步检查源工作树干净，并核对正式标签后的手册差异只涉及版本记录。
+本轮使用手册面向 CLI 1.0.0。生产节点首次签入、依赖声明以及当前需在网页办理的签约与支付从 Console 进入。npm 发布成功且 Git 标签可用后，将 `FREELOG_CLI_RELEASE_TAG` 设为 `@freelog/cli@1.0.0`，再运行 `npm run verify` 生成正式站点。同步核对标签、安装包版本、手册版本和干净工作树。
 
 输出目录 `site/.vitepress/dist`，部署为静态站点。当前目标站点是 dev/测试共用的 `https://widget-docs.testfreelog.com/`，不在本任务自动替换旧站。
 

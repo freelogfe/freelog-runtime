@@ -41,7 +41,7 @@
 
 ## exhibit collection type list
 
-查询节点展品合集可以使用的类型，包含类型编号和所属分类。创建合集时选择具体类型，不选择上一级分类。
+查询节点自建展品合集可以使用的类型，包含类型编号和所属分类。创建合集时选择具体类型，不选择上一级分类。
 
 ### 语法
 
@@ -51,7 +51,7 @@ freelog-cli exhibit collection type list
 
 ### 用途与行为
 
-查询节点展品合集可以使用的类型。结果为 `{data:[...]}`，各项包含 `code`、`name`、`path` 和 `children`。创建合集时从树中选择可用的末级类型，使用它的 `code`。
+查询节点自建展品合集可以使用的类型。结果为 `{data:[...]}`，各项包含 `code`、`name`、`path` 和 `children`。创建合集时从树中选择可用的末级类型，使用它的 `code`。
 
 ### 参数
 
@@ -83,7 +83,7 @@ freelog-cli exhibit collection create [--node <id>] [--title <text>] [--name <te
 
 ### 用途与行为
 
-创建本节点的自建展品合集。可在创建时填写封面、简介和标签。CLI 确认创建成功后，再保存并读回资料。添加成员、配置策略和上架分别操作。
+创建本节点可独立授权的自建展品合集。可在创建时填写封面、简介和标签。CLI 确认创建成功后，再保存并读回资料。添加成员、配置合集自身的消费策略和上架分别操作。
 
 ### 参数
 
@@ -99,7 +99,7 @@ freelog-cli exhibit collection create [--node <id>] [--title <text>] [--name <te
 
 ### 输出与错误
 
-返回数据中的 `exhibit.presentableId` 是已创建的合集展品 ID。`details.status=saved` 表示资料已保存并读回。`details.status=failed` 时命令以非零状态退出，仍返回创建成功的 ID。先读 `details.message`。若其中提示操作 ID，先用 `exhibit recover <操作ID>` 核验资料写入。随后用原展品 ID 查询、补齐仍缺的资料。
+返回数据中的 `exhibit.presentableId` 是已创建的展品合集 ID。`details.status=saved` 表示资料已保存并读回。`details.status=failed` 时命令以非零状态退出，仍返回创建成功的 ID。先读 `details.message`。若其中提示操作 ID，先用 `exhibit recover <操作ID>` 核验资料写入。随后用原展品 ID 查询、补齐仍缺的资料。
 
 如果创建本身结果未知，按原操作 ID 核验。创建请求可能已发送时，即使暂时查不到展品也要保留记录，继续核对。
 
@@ -125,7 +125,7 @@ freelog-cli exhibit collection list [--node <id>] [--page <n>]
 
 ### 用途与行为
 
-查询本人节点的自建展品合集，按page分页；不是作者合集列表。
+查询本人节点的自建展品合集，按page分页；不是资源合集列表。
 
 ### 参数
 
@@ -150,7 +150,7 @@ freelog-cli exhibit collection list --node "<节点ID>" --json
 
 ## exhibit collection show
 
-查询自建展品合集；作者合集展品不可使用此入口。
+查询自建展品合集；签约展品合集不可使用此入口。
 
 ### 语法
 
@@ -220,7 +220,7 @@ freelog-cli exhibit collection item list "<合集ID>" --page 1 --json
 
 ## exhibit collection item add
 
-收录 1 至 100 个本节点普通展品。市场资源先用 `exhibit add` 签入节点。
+收录 1 至 100 个本节点普通展品。先在 [Freelog Console](https://console.freelog.cn/) 将市场资源签入生产节点，再选择要收录的展品。
 
 ### 语法
 
@@ -230,7 +230,7 @@ freelog-cli exhibit collection item add <collectionId> --exhibit <id>
 
 ### 用途与行为
 
-每批可收录 1 至 100 个不同的展品 ID。成员须是本节点未冻结的普通单资源展品，主题和各类合集不符合条件。任一候选不合格时，CLI 在写入前拒绝整批。已收录的合格成员会跳过，合集最多 3000 个成员。收录成功仅表示加入目录，成员能否访问仍取决于其授权。
+每批可收录 1 至 100 个不同的展品 ID。成员须是本节点未冻结的普通展品，主题和各类合集不符合条件。任一候选不合格时，CLI 在写入前拒绝整批。已收录的合格成员会跳过，合集最多 3000 个成员。收录成功仅表示加入目录，成员能否访问仍取决于其授权。
 
 ### 参数
 
@@ -654,7 +654,7 @@ freelog-cli exhibit properties set "<展品ID>" --file exhibit-properties.json -
 
 ## exhibit version set
 
-切换单资源展品的展示版本。
+切换普通资源展品的展示版本。
 
 ### 语法
 
@@ -664,7 +664,7 @@ freelog-cli exhibit version set <exhibitId> [--version <version>]
 
 ### 用途与行为
 
-切换同一单资源展品的已发版本。交互终端可选择版本，JSON 或非交互调用要传精确的 `--version`。切换会保留自动更新开关。需要将展品固定在某个版本时，先按 [exhibit version auto](#exhibit-version-auto) 关闭自动更新，再切换并核对版本。
+切换同一普通资源展品的已发版本。交互终端可选择版本，JSON 或非交互调用要传精确的 `--version`。切换会保留自动更新开关。需要将展品固定在某个版本时，先按 [exhibit version auto](#exhibit-version-auto) 关闭自动更新，再切换并核对版本。
 
 ### 参数
 
@@ -689,7 +689,7 @@ freelog-cli exhibit version set "<展品ID>" --version 1.0.0 --yes
 
 ## exhibit version auto
 
-开启或关闭单资源展品的自动更新。
+开启或关闭普通资源展品的自动更新。
 
 ### 语法
 
@@ -807,7 +807,7 @@ freelog-cli exhibit online <exhibitId>
 
 ### 用途与行为
 
-上架要求有效的来源授权及至少一条启用的消费策略。普通交互终端可以引导添加或启用策略，即使提供 `--yes` 也可能进入引导。引导中已保存的策略会保留，因此上架失败时分别核对策略与展品状态。JSON 和非交互调用没有引导，先准备好策略，再确认上架。节点自建展品合集也使用此入口。
+上架要求通过目标展品的整体授权检查，并至少启用一条消费策略。普通交互终端可以引导添加或启用策略，即使提供 `--yes` 也可能进入引导。引导中已保存的策略会保留，因此上架失败时分别核对策略与展品状态。JSON 和非交互调用没有引导，先准备好策略，再确认上架。节点自建展品合集也使用此入口。
 
 ### 参数
 
@@ -1053,7 +1053,9 @@ freelog-cli exhibit policy template apply "<展品ID>" "<模板ID>" --name "消�
 
 ## exhibit add
 
-选择来源策略，以本人节点的身份签约并创建展品。
+正式包会引导你在 [Freelog Console](https://console.freelog.cn) 将普通资源或资源合集首次签入节点。完成后，可用 [exhibit list](#exhibit-list) 和 [exhibit show](#exhibit-show) 核对展品。
+
+普通资源签入后成为展品，资源合集签入后成为签约展品合集。授权、应用合同和支付见[办理入口](../常见任务示例/index.md#办理授权与支付)。
 
 ### 语法
 
@@ -1061,41 +1063,4 @@ freelog-cli exhibit policy template apply "<展品ID>" "<模板ID>" --name "消�
 freelog-cli exhibit add <source> [--node <id>] [--name <name>] [--title <title>] [--version <version>] [--sign-policy <resourceId=policyId>]
 ```
 
-### 用途与行为
-
-将单资源或作者合集签入本人节点。单资源默认取最新已发行版本，作者合集使用 `1.0.0`。创建时可用 `--title` 设置展品标题。省略时，交互终端可编辑建议标题，自动化使用来源标题。自动化新建须指定 `--node`、`--name`、至少一项 `--sign-policy` 和 `--yes`。
-
-如果该节点已经签入这个资源或作者合集，省略 `--sign-policy` 会返回原展品 ID。此时展品的标识、标题、版本和合同维持原样。修改非主题展品资料见 [exhibit update](#exhibit-update)，切换单资源展品的版本见 [exhibit version set](#exhibit-version-set)。
-
-`exhibit add --json` 使用非交互模式。当前即使只想获取原展品 ID，也要提供 `--node` 和 `--name`。可从 `exhibit show` 的结果复制 `presentableName`。如果节点已有该来源的展品，且本次传入 `--sign-policy`，命令会返回 `EXHIBIT_ALREADY_EXISTS_SIGN_POLICY`（退出 1），请到 Console 的展品编辑页补签。应用已有合同、必要上游授权及支付见[办理入口](../节点与展品/index.md#办理授权与支付)。
-
-### 参数
-
-| 参数 | 类型与必填 | 默认值／省略行为 | 格式、效果与组合规则 |
-|---|---|---|---|
-| `source` | 字符串；必填 | 无 | 来源资源 ID 或完整授权标识 `username/name`。可分别加 `id:` 或 `name:`。 |
-| `--node <id>` | 正整数节点 ID；JSON 模式或非交互时必填 | 其他情况下可在交互终端选择本人节点 | 从 `node list --json` 取得 `data[].nodeId`。 |
-| `--name <name>` | 字符串；JSON 模式均必填，其他非交互调用在新建时必填 | 交互新建时按来源提供建议 | 新展品的授权标识。JSON 模式下要沿用已有展品时，可填写原授权标识。 |
-| `--title <title>` | 字符串；可选 | 交互时提供建议，自动化取来源标题 | 新展品的显示标题。 |
-| `--version <version>` | 字符串；可选 | 单资源取最新已发行版本，作者合集固定为 `1.0.0` | 完整的来源版本号，例如 `1.0.0`。 |
-| `--sign-policy <resourceId=policyId>` | 字符串；自动化新建时至少一项 | 首次签入可在交互终端选策略，沿用已有展品时省略 | 只接受来源自身的启用策略。每条策略传一次，策略 ID 可以从 `market show` 返回的 `policies` 取得。 |
-
-### 输出与错误
-
-成功回执包含 `exhibitId`、`nodeId` 和 `reused`。新建返回 `reused: false`，另含 `resourceId`、`version` 和 `paymentPerformed: false`。沿用已有展品时返回 `reused: true`，另含原展品的 `onlineStatus`。用 `exhibit show` 核对展品资料和上架状态，来源授权在 Console 查看。
-
-缺少 JSON 模式必填参数时，先按错误补齐参数。`exhibit add` 在交互和 JSON 模式下都不生成本机未决记录或恢复用的操作 ID。收到 `EXHIBIT_CREATE_UNKNOWN`（退出 6）时，保留原节点、来源、展品标识及版本，按[展品签入排障](../参考与排障/故障排查与恢复.md#展品签入)查询结果。
-
-### 示例与关联入口
-
-```sh
-freelog-cli exhibit add "<资源ID>" --node "<节点ID>" --name my-exhibit --sign-policy "<资源ID>=<策略ID>" --yes --json
-```
-
-该节点已经签入这个资源时，可按下面的命令取得原展品 ID。
-
-```sh
-freelog-cli exhibit add "<资源ID>" --node "<节点ID>" --name "<已有展品授权标识>" --json
-```
-
-[节点与展品任务](../常见任务示例/节点与展品.md) · [故障恢复](../参考与排障/故障排查与恢复.md)
+[节点与展品任务](../常见任务示例/节点与展品.md) · [展品签入排障](../参考与排障/故障排查与恢复.md#展品签入)

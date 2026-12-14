@@ -48,10 +48,12 @@ export async function exportAgent({ sourceRoot = site, publicRoot = path.join(si
   const indexed = entries.filter((entry) => entry.indexable)
   const available = new Set(indexed.map((entry) => entry.relative))
   const source = await readJson(lockFile)
+  const handbookVersion = source.cliHandbookVersion ?? source.cliPackageVersion
   const edition = source.channel === 'published'
-    ? `CLI 手册对应 npm 版本 ${source.cliPackageVersion}。来源见 source-lock.json。`
-    : 'dev / 测试共用文档。CLI 版本和提交见 source-lock.json。'
-  const index = ['# Freelog 平台使用与开发文档', '', `> ${edition}`, '', '## 按任务阅读', '',
+    ? `CLI 手册对应 npm 版本 ${handbookVersion}。来源见 source-lock.json。`
+    : `CLI ${handbookVersion} 手册预览。安装包版本和文档来源见 source-lock.json。`
+  // OSS and local previews can serve .txt without a charset. The UTF-8 signature keeps the Chinese text readable.
+  const index = ['\uFEFF# Freelog 平台使用与开发文档', '', `> ${edition}`, '', '## 按任务阅读', '',
     ...agentReading.filter(({ page }) => available.has(page)).map(({ text, page }) => `- [${text}](${link(textRoute(page))})`),
     '', '## 全部页面', '',
     ...indexed.map((e) => `- [${e.title}](${link(textRoute(e.relative))})`), '', `完整文本：${link('/llms-full.txt')}`, ''].join('\n')

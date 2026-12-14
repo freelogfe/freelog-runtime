@@ -14,7 +14,7 @@
 
 ## market search
 
-搜索公开上架的单资源或作者合集。
+搜索公开上架的普通资源或资源合集。
 
 ### 语法
 
@@ -24,7 +24,7 @@ freelog-cli market search [keywords] [--subject <subject>] [--page <n>]
 
 ### 用途与行为
 
-按关键词搜索公开上架的单资源或作者合集。默认第 1 页，每页 50 条，`--subject` 支持 `all`、`resource` 或 `collection`。普通交互可翻页或选择一项查看摘要，JSON 和非交互调用返回指定页。
+按关键词搜索公开上架的普通资源或资源合集。默认第 1 页，每页 50 条，`--subject` 支持 `all`、`resource` 或 `collection`。普通交互可翻页或选择一项查看摘要，JSON 和非交互调用返回指定页。
 
 ### 参数
 
@@ -60,7 +60,7 @@ freelog-cli market show <source>
 
 ### 用途与行为
 
-按精确 ID 或 `username/name` 查询公开或非公开上架的单资源、作者合集。可用 `id:` 或 `name:` 前缀。返回资料、版本及启用的来源策略。作者合集返回兼容版本 `["1.0.0"]`。
+按精确 ID 或 `username/name` 查询公开或非公开上架的普通资源、资源合集。可用 `id:` 或 `name:` 前缀。返回资料、版本及启用的来源策略。资源合集返回兼容版本 `["1.0.0"]`。
 
 ### 参数
 

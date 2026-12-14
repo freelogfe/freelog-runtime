@@ -45,4 +45,4 @@ freelog-cli online [--visibility <scope>]
 freelog-cli online --visibility public --resource "id:<资源ID>" --yes --json
 ```
 
-[首次发行任务](../常见任务示例/首次发行.md) · [上下架操作恢复](../参考与排障/操作恢复.md#单资源上下架)
+[首次发行任务](../常见任务示例/首次发行.md) · [上下架操作恢复](../参考与排障/操作恢复.md#普通资源上下架)

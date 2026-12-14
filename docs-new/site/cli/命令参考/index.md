@@ -33,7 +33,7 @@ freelog-cli version attr add --help
 | 选项 | 类型、默认值 | 作用和适用范围 |
 |---|---|---|
 | `--cwd <dir>` | 路径；默认当前工作目录 | 指定本次操作使用的本地文件夹；CLI 在这里查找资源记录，并从这里向上查找登录账号。它不选择线上资源、节点或展品 |
-| `--resource <selector>` | 字符串；省略行为按命令及交互模式 | 选择要操作的作者资源或合集。多数单资源命令使用本地记录；支持线上选择的合集命令可用精确 ID 或完整授权标识 |
+| `--resource <selector>` | 字符串；省略行为按命令及交互模式 | 选择要操作的作者资源或合集。多数普通资源命令使用本地记录；支持线上选择的合集命令可用精确 ID 或完整授权标识 |
 | `--yes` | 布尔；默认 false | 跳过允许跳过的确认；不绕过业务校验、登录或防止重复提交的检查。节点创建/删除仍有专用确认 |
 | `--json` | 布尔；默认 false | 使用该命令支持的结构化输出；**不保证成功一定是 JSON，也不等于确认写入** |
 | `-h, --help` | 布尔；默认 false | 输出帮助、退出0，不执行业务 |
@@ -43,7 +43,7 @@ freelog-cli version attr add --help
 
 ## 环境与配置来源优先级
 
-当前 CLI 默认连接开发环境，生产环境尚未开放。执行前确认账号和目标都属于当前版本使用的环境。生产业务请使用 Freelog Console。
+CLI 1.0.0 只连接生产环境。执行前核对账号、工程和线上目标。首次将资源签入生产节点时，请在 Freelog Console 办理。
 
 | 项目 | 实际优先顺序 | 例外和限制 |
 |---|---|---|
@@ -61,7 +61,7 @@ freelog-cli version attr add --help
 |---|---|---|
 | `id:<资源ID>` | `--resource id:<资源ID>` | 选择已经记录的稳定资源ID，推荐 |
 | `name:<username/name>` | `--resource name:alice/demo` | 完整不可变授权标识，非显示标题 |
-| `artifact:<路径>` | `--resource artifact:video.mp4` | 选择已记录该产物的单资源；不更换文件 |
+| `artifact:<路径>` | `--resource artifact:video.mp4` | 选择已记录该产物的普通资源；不更换文件 |
 | `file:N.json` | `--resource file:1.json` | 精确选择工作目录中的资源记录，适合诊断 |
 
 工作目录中只有一份资源记录时，CLI 可以自动选中它。有多份记录时，交互终端会让你选择；使用 `--yes`、要求明确指定资源的 JSON 查询或非交互脚本时，需要填写 `--resource`。传入空字符串不会自动选择资源。
@@ -70,7 +70,7 @@ freelog-cli version attr add --help
 
 本地发行文件必须位于工作目录或其子文件夹内。路径可以是绝对路径，也可以相对于工作目录；CLI 保存的是相对路径。例如，`--cwd ./my-resource --artifact cover.png` 会读取 `my-resource/cover.png`。不同资源不能共用同一个文件，或使用彼此包含的文件夹；不能把工作目录本身、`.freelog/` 或指向工作目录外的符号链接作为发行文件。`storage upload` 允许上传工作目录外的文件，见该命令说明。
 
-`resource show` 的位置参数直接填写资源 ID 或完整授权标识。`id:` 可用在 `--resource` 的值中。节点、展品、市场、存储及作者合集的 `create`、`bind` 拒绝作者选择器。账号和类型命令按各自参数选择目标。
+`resource show` 的位置参数直接填写资源 ID 或完整授权标识。`id:` 可用在 `--resource` 的值中。节点、展品、市场、存储及资源合集的 `create`、`bind` 拒绝作者选择器。账号和类型命令按各自参数选择目标。
 
 合集管理命令可用 `id:` 或 `name:` 选择本人的线上合集，通过 `file:` 选择时需要已有本地记录。支持在终端选择合集的命令，省略选择器且本地无唯一合集时可列出本人线上合集。非交互时应给出精确目标。起草和发行对本地表单的要求见各命令页。
 
@@ -134,7 +134,9 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `template list` | 列出可用模板 | [template](./template.md#template-list) |
 | `status` | 只打印线上和本地现状 | [status](./status.md#status) |
 
-### 单资源与版本
+<a id="单资源与版本" name="单资源与版本"></a>
+
+### 普通资源与版本
 
 | 命令 | 用途 | 命令参考 |
 |---|---|---|
@@ -142,7 +144,7 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `type search` | 搜索资源类型 | [type](./type.md#type-search) |
 | `type pick` | 挑选资源类型 | [type](./type.md#type-pick) |
 | `type info` | 查看类型详情 | [type](./type.md#type-info) |
-| `resource show` | 只读查询本人线上单资源资料，不要求上架或已有发行版本 | [resource](./resource.md#resource-show) |
+| `resource show` | 只读查询本人线上普通资源资料，不要求上架或已有发行版本 | [resource](./resource.md#resource-show) |
 | `resource list` | 只读诊断本地资源状态（损坏时也可运行） | [resource](./resource.md#resource-list) |
 | `resource sync` | 从平台同步本地资源标题 | [resource](./resource.md#resource-sync) |
 | `resource recover` | 核对未完成的版本提交，或用 `--shelf` 查本机上下架待办 | [resource](./resource.md#resource-recover) |
@@ -177,14 +179,16 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `online` | 上架 | [online](./online.md#online) |
 | `offline` | 下架 | [offline](./offline.md#offline) |
 
-### 作者合集
+<a id="作者合集" name="作者合集"></a>
+
+### 资源合集
 
 | 命令 | 用途 | 命令参考 |
 |---|---|---|
 | `collection create` | 创建合集条目，不添加单品、不发布、不上架 | [collection](./collection.md#collection-create) |
 | `collection bind` | 将线上本人合集接入本地资源记录，不关联文件 | [collection](./collection.md#collection-bind) |
 | `collection item list` | 列出目录草稿单品 | [collection](./collection.md#collection-item-list) |
-| `collection item add` | 将线上本人已上架单资源加入目录草稿 | [collection](./collection.md#collection-item-add) |
+| `collection item add` | 将线上本人已上架普通资源加入目录草稿 | [collection](./collection.md#collection-item-add) |
 | `collection item rename` | 修改目录草稿中的单品标题 | [collection](./collection.md#collection-item-rename) |
 | `collection item remove` | 从目录草稿移除单品，不删除来源资源 | [collection](./collection.md#collection-item-remove) |
 | `collection item move` | 移动目录草稿中单品的位置 | [collection](./collection.md#collection-item-move) |
@@ -208,11 +212,13 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `collection policy set` | 启用或停用合集自身策略 | [collection](./collection.md#collection-policy-set) |
 | `collection online` | 上架已发布且已有启用合集策略的合集 | [collection](./collection.md#collection-online) |
 | `collection offline` | 下架合集；不删除目录、策略、表单或合同 | [collection](./collection.md#collection-offline) |
-| `collection log list` | 查询作者合集的更新日志 | [collection](./collection.md#collection-log-list) |
+| `collection log list` | 查询资源合集的更新日志 | [collection](./collection.md#collection-log-list) |
 | `collection contract list` | 查询以当前合集作为授权方的合同 | [collection](./collection.md#collection-contract-list) |
 | `collection contract show` | 查看当前合集的指定合同 | [collection](./collection.md#collection-contract-show) |
 
 ### 存储空间
+
+用下列命令管理本人存储空间和文件。使用已有存储文件发行资源见[存储文件发行](../常见任务示例/存储文件发行.md)。
 
 | 命令 | 用途 | 命令参考 |
 |---|---|---|
@@ -231,9 +237,9 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 
 | 命令 | 用途 | 命令参考 |
 |---|---|---|
-| `market search` | 搜索公开上架的单资源或作者合集 | [market](./market.md#market-search) |
+| `market search` | 搜索公开上架的普通资源或资源合集 | [market](./market.md#market-search) |
 | `market show` | 按准确标识查询市场资源及版本 | [market](./market.md#market-show) |
-| `node create` | 创建节点（每人最多3个，必须专门确认，--yes不能替代） | [node](./node.md#node-create) |
+| `node create` | 创建节点，每人最多 3 个，必须单独确认 | [node](./node.md#node-create) |
 | `node recover` | 只读核验节点创建、资料、访问或删除；--apply --yes仅收尾，不重发 | [node](./node.md#node-recover) |
 | `node show` | 查询本人节点资料及真实当前主题ID | [node](./node.md#node-show) |
 | `node update` | 仅修改明确提供的节点资料；图片不裁剪 | [node](./node.md#node-update) |
@@ -246,8 +252,8 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `exhibit update` | 修改非主题展品的显式资料；不修改来源，不裁剪封面 | [exhibit](./exhibit.md#exhibit-update) |
 | `exhibit properties show` | 查询来源、覆盖和有效值；intent可保存成完整的编辑JSON | [exhibit](./exhibit.md#exhibit-properties-show) |
 | `exhibit properties set` | 按完整JSON保存来源可写覆盖与自定义信息；不修改来源定义 | [exhibit](./exhibit.md#exhibit-properties-set) |
-| `exhibit version set` | 切换单资源展品的展示版本 | [exhibit](./exhibit.md#exhibit-version-set) |
-| `exhibit version auto` | 开启或关闭单资源展品的自动更新 | [exhibit](./exhibit.md#exhibit-version-auto) |
+| `exhibit version set` | 切换普通资源展品的展示版本 | [exhibit](./exhibit.md#exhibit-version-set) |
+| `exhibit version auto` | 开启或关闭普通资源展品的自动更新 | [exhibit](./exhibit.md#exhibit-version-auto) |
 | `exhibit list` | 分页查询指定节点的展品 | [exhibit](./exhibit.md#exhibit-list) |
 | `exhibit show` | 按展品 ID 查看展品详情 | [exhibit](./exhibit.md#exhibit-show) |
 | `exhibit online` | 上架普通展品或激活主题 | [exhibit](./exhibit.md#exhibit-online) |
@@ -257,16 +263,18 @@ Agent／脚本按本页的输出约定、退出码及各命令的“输出与错
 | `exhibit policy set` | 启用或停用展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-set) |
 | `exhibit policy template list` | 浏览可用于展品的策略模板 | [exhibit](./exhibit.md#exhibit-policy-template-list) |
 | `exhibit policy template apply` | 从指定模板创建展品消费策略 | [exhibit](./exhibit.md#exhibit-policy-template-apply) |
-| `exhibit add` | 将资源或作者合集签入本人节点，或沿用该节点的已有展品 | [exhibit](./exhibit.md#exhibit-add) |
+| `exhibit add` | 正式包的首次签入入口指向 Console | [exhibit](./exhibit.md#exhibit-add) |
 
-### 节点展品合集
+<a id="节点展品合集" name="节点展品合集"></a>
+
+### 节点自建展品合集
 
 | 命令 | 用途 | 命令参考 |
 |---|---|---|
-| `exhibit collection type list` | 查询节点展品合集可用的类型、编号和所属分类 | [exhibit](./exhibit.md#exhibit-collection-type-list) |
+| `exhibit collection type list` | 查询节点自建展品合集可用的类型、编号和所属分类 | [exhibit](./exhibit.md#exhibit-collection-type-list) |
 | `exhibit collection create` | 在本人节点创建展品合集，可同时填写封面、简介和标签 | [exhibit](./exhibit.md#exhibit-collection-create) |
 | `exhibit collection list` | 查询本人节点自建的展品合集，每页50条 | [exhibit](./exhibit.md#exhibit-collection-list) |
-| `exhibit collection show` | 查询自建展品合集；作者合集展品不可使用此入口 | [exhibit](./exhibit.md#exhibit-collection-show) |
+| `exhibit collection show` | 查询自建展品合集；签约展品合集不可使用此入口 | [exhibit](./exhibit.md#exhibit-collection-show) |
 | `exhibit collection item list` | 分页查询成员及节点侧授权观察，不显示合同或策略详情 | [exhibit](./exhibit.md#exhibit-collection-item-list) |
 | `exhibit collection item add` | 收录 1 至 100 个本节点普通展品，市场资源须先签入节点 | [exhibit](./exhibit.md#exhibit-collection-item-add) |
 | `exhibit collection item remove` | 仅按itemId移除成员关系，不删除展品、资源或合同 | [exhibit](./exhibit.md#exhibit-collection-item-remove) |

@@ -16,7 +16,7 @@ export default defineConfig({
   cleanUrls: process.env.DOCS_CLEAN_URLS === 'true',
   srcExclude: ['public/**'],
   ignoreDeadLinks: false,
-  buildEnd(siteConfig) { return writeCliRedirects(siteConfig.outDir, base) },
+  buildEnd(siteConfig) { return writeCliRedirects(siteConfig.outDir, base, siteConfig.pages) },
   lastUpdated: true,
   head: [['meta', { name: 'theme-color', content: '#075f52' }]],
   transformHead({ page, siteConfig }) {

@@ -9,6 +9,8 @@
 
 本页说明命令的作用、参数和使用示例。环境、工作目录、交互问答和 JSON 输出规则见[公共约定](./index.md)。下表只列本命令的专用参数。当前版本的默认环境和能力范围见[版本记录](../版本记录.md)。
 
+本组命令管理当前账号的线上存储空间和文件。已上传的文件还可作为[资源发行的文件来源](../常见任务示例/存储文件发行.md)。
+
 - [storage usage](#storage-usage)
 - [storage bucket list](#storage-bucket-list)
 - [storage bucket show](#storage-bucket-show)

@@ -130,10 +130,10 @@ freelog-cli type info [type]
 
 ### 用途与行为
 
-按启用的末级单资源类型编号查询详情。`nameChain` 是所属分类路径，`supportsOptionalConfig` 表示该类型是否支持可选配置。可先用 `type list` 或 `type search` 找到编号。
+按启用的末级普通资源类型编号查询详情。`nameChain` 是所属分类路径，`supportsOptionalConfig` 表示该类型是否支持可选配置。可先用 `type list` 或 `type search` 找到编号。
 
 - `TYPE_NOT_FOUND` 表示平台没有返回匹配该编号的类型。
-- `TYPE_NOT_LEAF` 表示查到的类型未启用，或不属于可用的末级单资源类型。
+- `TYPE_NOT_LEAF` 表示查到的类型未启用，或不属于可用的末级普通资源类型。
 - `TYPE_HIERARCHY_NOT_FOUND` 表示平台类型树中查不到该编号的分类路径。
 
 ### 参数

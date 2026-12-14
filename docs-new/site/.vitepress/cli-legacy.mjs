@@ -2,6 +2,7 @@ import path from 'node:path'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const authority = '/platform/authorization.html'
+const tasks = '/cli/常见任务示例/index.html'
 
 // Paths are explicit static files so the redirects also work on object storage.
 export const cliLegacyRoutes = {
@@ -18,6 +19,9 @@ export const cliLegacyRoutes = {
   '/cli/10-本地文件参考.html': '/cli/参考与排障/本地数据与备份恢复.html',
   '/cli/11-命令参考.html': '/cli/命令参考/index.html',
   '/cli/12-自动化与结果处理.html': '/cli/常见任务示例/自动化发行.html',
+  '/cli/合集/index.html': tasks + '#资源合集',
+  '/cli/节点与展品/index.html': tasks + '#节点运营',
+  '/cli/存储空间/index.html': tasks + '#存储空间',
   '/cli/合集/01-首次发行与发布.html': '/cli/常见任务示例/合集发布.html',
   '/cli/合集/02-发行后管理与边界.html': '/cli/常见任务示例/合集维护.html',
   '/cli/合集/03-合集授权策略.html': '/cli/常见任务示例/合集授权策略.html',
@@ -30,6 +34,19 @@ export const cliLegacyRoutes = {
 }
 
 const anchors = {
+  '/cli/合集/index.html': {
+    '失败恢复': '/cli/参考与排障/故障排查与恢复.html#合集发行与其它写操作',
+    '相关命令': '/cli/命令参考/collection.html',
+  },
+  '/cli/节点与展品/index.html': {
+    '办理授权与支付': tasks + '#办理授权与支付',
+    '失败恢复': tasks + '#核验节点或展品操作',
+    '相关命令': '/cli/命令参考/node.html',
+  },
+  '/cli/存储空间/index.html': {
+    '失败恢复': '/cli/命令参考/storage.html#storage-recover',
+    '相关命令': '/cli/命令参考/storage.html',
+  },
   '/cli/00-版本选择与AI代办.html': {
     '从旧包迁移': '/cli/快速上手.html#升级与卸载',
   },
@@ -90,7 +107,9 @@ function scriptJSON(value) {
 }
 
 export function legacyCliRedirectScript(base, routes = cliLegacyRoutes) {
-  const selectedAnchors = Object.fromEntries(Object.keys(routes).flatMap((key) => anchors[key] ? [[key, anchors[key]]] : []))
+  const selectedAnchors = Object.fromEntries(Object.keys(routes)
+    .filter((key) => anchors[key] || retainedAnchors[key])
+    .map((key) => [key, { ...retainedAnchors[key], ...anchors[key] }]))
   return `(() => {
     const prefix = ${scriptJSON(base.slice(0, -1))};
     let pathname;
@@ -114,8 +133,9 @@ export function legacyCliRedirectScript(base, routes = cliLegacyRoutes) {
   })()`
 }
 
-export async function writeCliRedirects(outDir, base = '/') {
-  const allTargets = [...Object.values(cliLegacyRoutes), ...Object.values(anchors).flatMap(Object.values), ...Object.values(retainedAnchors).flatMap(Object.values)]
+export async function writeCliRedirects(outDir, base = '/', pages = []) {
+  const redirects = Object.entries(cliLegacyRoutes).filter(([route]) => !pages.includes(route.slice(1).replace(/\.html$/, '.md')))
+  const allTargets = [...redirects.flatMap(([route, target]) => [target, ...Object.values(anchors[route] ?? {})]), ...Object.values(retainedAnchors).flatMap(Object.values)]
   const targetIds = new Map()
   for (const route of new Set(allTargets)) {
     const [file, anchor] = route.split('#')
@@ -126,7 +146,7 @@ export async function writeCliRedirects(outDir, base = '/') {
     if (anchor && !targetIds.get(file).has(anchor)) throw new Error(`旧 CLI 路由的目标锚点不存在：${route}`)
   }
 
-  for (const [oldPath, target] of Object.entries(cliLegacyRoutes)) {
+  for (const [oldPath, target] of redirects) {
     const file = path.join(outDir, oldPath)
     const link = encodeURI(base.slice(0, -1) + target)
     await mkdir(path.dirname(file), { recursive: true })

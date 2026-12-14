@@ -7,25 +7,22 @@ export const cliSidebar = [
   ] },
   { text: '按任务操作', items: [
     { text: '任务总览', link: '/cli/常见任务示例/' },
-    { text: '单资源', collapsed: true, items: [
+    { text: '普通资源', collapsed: true, items: [
       { text: '首次发行', link: '/cli/常见任务示例/首次发行' },
       { text: '更新已有资源', link: '/cli/常见任务示例/更新资源' },
       { text: '添加作者授权策略', link: '/cli/常见任务示例/授权策略' }
     ] },
-    { text: '作者合集', collapsed: true, items: [
-      { text: '作者合集概览', link: '/cli/合集/' },
+    { text: '资源合集', collapsed: true, items: [
       { text: '发布合集', link: '/cli/常见任务示例/合集发布' },
       { text: '维护合集表单与目录', link: '/cli/常见任务示例/合集维护' },
       { text: '添加合集自身策略', link: '/cli/常见任务示例/合集授权策略' }
     ] },
     { text: '存储空间', collapsed: true, items: [
-      { text: '存储管理概览', link: '/cli/存储空间/' },
       { text: '从存储文件发行', link: '/cli/常见任务示例/存储文件发行' }
     ] },
     { text: '节点运营', collapsed: true, items: [
-      { text: '节点与展品概览', link: '/cli/节点与展品/' },
       { text: '签入节点并展示资源', link: '/cli/常见任务示例/节点与展品' },
-      { text: '组织节点展品合集', link: '/cli/常见任务示例/节点展品合集' }
+      { text: '创建节点自建展品合集', link: '/cli/常见任务示例/节点展品合集' }
     ] },
     { text: '主题与插件', collapsed: true, items: [
       { text: '构建与发行', link: '/cli/常见任务示例/主题与插件' }
@@ -40,7 +37,7 @@ export const cliSidebar = [
       { text: 'template · 项目模板', link: '/cli/命令参考/template' },
       { text: 'status · 查看本地状态', link: '/cli/命令参考/status' }
     ] },
-    { text: '单资源与版本', collapsed: true, items: [
+    { text: '普通资源与版本', collapsed: true, items: [
       { text: 'type · 资源类型', link: '/cli/命令参考/type' },
       { text: 'create · 创建资源', link: '/cli/命令参考/create' },
       { text: 'bind · 绑定已有资源', link: '/cli/命令参考/bind' },
@@ -54,7 +51,7 @@ export const cliSidebar = [
       { text: 'online · 资源上架', link: '/cli/命令参考/online' },
       { text: 'offline · 资源下架', link: '/cli/命令参考/offline' }
     ] },
-    { text: 'collection · 作者合集', link: '/cli/命令参考/collection' },
+    { text: 'collection · 资源合集', link: '/cli/命令参考/collection' },
     { text: 'storage · 线上存储', link: '/cli/命令参考/storage' },
     { text: '资源市场、节点与展品', collapsed: true, items: [
       { text: 'market · 资源市场', link: '/cli/命令参考/market' },

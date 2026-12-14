@@ -19,7 +19,7 @@ test('移除正文后导出不会保留失效页面，清单摘要与文本匹�
     const publicRoot = path.join(sourceRoot, 'public')
     const lockFile = path.join(root, 'lock.json')
     await mkdir(sourceRoot)
-    await writeFile(lockFile, JSON.stringify({ channel: 'development' }))
+    await writeFile(lockFile, JSON.stringify({ channel: 'development', cliHandbookVersion: '1.0.0', cliPackageVersion: '0.12.0' }))
     await writeFile(path.join(sourceRoot, 'kept.md'), '# 保留\n')
     await writeFile(path.join(sourceRoot, 'command.md'), '```sh\n# 这是一行命令注释\n```\n')
     await writeFile(path.join(sourceRoot, 'moved.md'), '---\nsearch: false\noutline: false\n---\n# 旧地址提示\n\n[新地址](./kept.md)\n')
@@ -35,6 +35,13 @@ test('移除正文后导出不会保留失效页面，清单摘要与文本匹�
     assert.doesNotMatch(await readFile(path.join(publicRoot, 'llms-full.txt'), 'utf8'), /旧地址提示|moved\.md/)
     assert.match(await readFile(path.join(publicRoot, 'markdown/moved.md'), 'utf8'), /\/preview\/markdown\/kept\.md/)
     const index = await readFile(path.join(publicRoot, 'llms.txt'), 'utf8')
+    for (const file of ['llms.txt', 'llms-full.txt']) {
+      const bytes = await readFile(path.join(publicRoot, file))
+      assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf], `${file} needs a UTF-8 signature when the host sends text/plain without charset`)
+      assert.match(new TextDecoder().decode(bytes), /^# Freelog 平台使用与开发文档/u)
+    }
+    assert.match(index, /CLI 1\.0\.0 手册预览/u)
+    assert.doesNotMatch(index, /0\.12\.0/u)
     assert.match(index, /\[command\.md\]\(\/preview\/markdown\/command\.md\)/)
     assert.doesNotMatch(index, /这是一行命令注释|\/preview\/markdown\/runtime\/index\.md|moved\.md/)
   } finally {

@@ -98,6 +98,12 @@ export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFi
   const originals = await Promise.all(inputs.map(async (file) => ({
     relative: slash(path.relative(source, file)), raw: await readFile(file, 'utf8')
   })))
+  const versionPage = originals.find(({ relative }) => relative === '版本记录.md')?.raw.replaceAll('\r\n', '\n')
+  const versionMetadata = versionPage?.match(/^---\n([\s\S]*?)\n---(?:\n|$)/u)?.[1]
+  const cliHandbookVersion = versionMetadata?.match(/^cliVersion: '([0-9]+\.[0-9]+\.[0-9]+)'$/mu)?.[1] ?? pkg.version
+  if (releaseTag !== undefined && cliHandbookVersion !== pkg.version) {
+    throw new Error('手册标注版本必须与正式发布包版本一致')
+  }
   const linkAnchors = new Map(originals.map(({ relative, raw }) => [relative,
     [...renderer.render(raw).matchAll(/\bid="([^"]+)"/g)].map((match) => match[1])
   ]))
@@ -122,7 +128,7 @@ export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFi
     await writeFile(file, page.content)
   }
   const record = {
-    schemaVersion: 1, cliPackageVersion: pkg.version, revision, dirty,
+    schemaVersion: 1, cliHandbookVersion, cliPackageVersion: pkg.version, revision, dirty,
     sourceDirectory: slash(path.relative(root, source)),
     channel: releaseTag === undefined ? 'development' : 'published',
     ...release,
@@ -137,5 +143,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const root = process.env.FREELOG_CLI_ROOT || path.resolve(project, '../../freelog-runtime-cli')
   const record = await syncCli({ cliRoot: root, releaseTag: process.env.FREELOG_CLI_RELEASE_TAG })
   const source = record.releaseTag ?? `开发分支${record.dirty ? '（含未提交内容）' : ''}`
-  console.log(`CLI 文档已同步：${record.files.length} 页，版本 ${record.cliPackageVersion}，${source}`)
+  console.log(`CLI 文档已同步：${record.files.length} 页，手册版本 ${record.cliHandbookVersion}，${source}`)
 }

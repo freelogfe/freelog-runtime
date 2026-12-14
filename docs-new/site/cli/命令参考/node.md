@@ -32,7 +32,7 @@ freelog-cli node create [--title <title>] [--name <name>] [--domain <prefix>] [-
 
 ### 用途与行为
 
-每人最多 3 个节点，创建会占用名额。在交互终端按提示单独确认。非交互须给出 `--title`、`--name`、`--domain` 以及与节点标识完全匹配的 `--confirm-create`。`--yes` 无法代替专用确认。
+`node create` 创建当前账号的节点。每人最多 3 个节点，创建会占用名额。在交互终端按提示单独确认。非交互须给出 `--title`、`--name`、`--domain` 以及与节点标识完全匹配的 `--confirm-create`。`--yes` 无法代替专用确认。
 
 ### 参数
 
