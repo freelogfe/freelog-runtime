@@ -1,11 +1,13 @@
 {
   "schemaVersion": 1,
   "cliHandbookVersion": "1.0.0",
-  "cliPackageVersion": "1.0.0-rc.1",
-  "revision": "f2d8cda1727217479894011123b8aa34312b8980",
+  "cliPackageVersion": "1.0.0",
+  "revision": "7e9be0af401f572e4b4a52e8a06d9caf2d4de9e9",
   "dirty": false,
   "sourceDirectory": "docs",
-  "channel": "development",
+  "channel": "published",
+  "releaseTag": "@freelog/cli@1.0.0",
+  "releaseCommit": "7e9be0af401f572e4b4a52e8a06d9caf2d4de9e9",
   "transforms": [
     "README→index links and renderer-matched anchors",
     "source and Node scope notice",
@@ -16,8 +18,8 @@
     {
       "source": "agent/agent-quickstart.md",
       "target": "agent/agent-quickstart.md",
-      "sourceSha256": "321dfef45e254768bb3827919e449fe9a8fc04fc2dc67d29e179761d4682fc78",
-      "generatedSha256": "56bcbbb30b76fa87eff481059e28a79cfc982aa5ab8639d5b15b3049a515db9d"
+      "sourceSha256": "da1311609a9320eae9583b4ee4ead36717362846ad1cb67747baec55b37bab4c",
+      "generatedSha256": "d276a7972b7749ff1af72ca382e6e13ea49245a5b4f64261db4caf6be5ce9320"
     },
     {
       "source": "agent/publish-agent-example.md",
@@ -34,8 +36,8 @@
     {
       "source": "README.md",
       "target": "index.md",
-      "sourceSha256": "e85e55fb1c9a826beb6c4f717871d46ad0ead416061a9d0f6777dccfacf2ecc9",
-      "generatedSha256": "a52429d21e6c1e95a1a4639606ebaf0c1e57140eb63ec8dff5e6ab0a6972bdd3"
+      "sourceSha256": "d285fcbe64a9755a943743e6582fbbb30ad1bcf2c33bdb43e05eca8ff5920012",
+      "generatedSha256": "5400fb90b177491dfa30853d12dc17cf6badbbff6524ebcc242389e517d770bb"
     },
     {
       "source": "参考与排障/合集表单与收录规则.md",

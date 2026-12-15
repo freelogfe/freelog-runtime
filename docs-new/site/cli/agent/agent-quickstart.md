@@ -138,7 +138,7 @@ freelog-cli login --cwd "<工作目录的绝对路径>"
 
 ## Freelog CLI Agent Skill 安装
 
-Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelogfe/freelog-runtime-cli/blob/f2d8cda1727217479894011123b8aa34312b8980/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
+Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelogfe/freelog-runtime-cli/blob/7e9be0af401f572e4b4a52e8a06d9caf2d4de9e9/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
 
 支持 `gh skill` 的 GitHub CLI 可安装到 Codex 用户范围。在本仓库根目录安装当前本地内容：
 
@@ -149,7 +149,7 @@ gh skill install . freelog-cli --from-local --agent codex --scope user
 从远端安装时，将占位符替换为实际存在且包含该 Skill 的 tag 或提交 SHA：
 
 ```sh
-gh skill install freelogfe/freelog-runtime-cli freelog-cli --pin "<tag-or-commit>" --agent codex --scope user
+gh skill install freelog-community/freelog-cli freelog-cli --pin "<tag-or-commit>" --agent codex --scope user
 ```
 
 先核对仓库访问权限和目标内容。本地创建文件或 tag 不代表远端已经可安装；不要仅根据 CLI 版本号猜测远端 Skill 存在。其他 Agent 使用自身安装入口。语法依据 [GitHub CLI 官方说明](https://cli.github.com/manual/gh_skill_install)；安装后让 Agent 先读取本指南和[命令参考](../命令参考/index.md)，再执行任务。

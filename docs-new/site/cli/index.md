@@ -33,8 +33,15 @@ CLI 只连接生产环境，需要 Node.js 22.14.0 或更高版本。第一次�
 
 示例中的 `<资源ID>` 等占位符必须替换成真实值。各代码块按步骤分别执行，在选择、编辑和确认处停下来；失败或结果未知时停止后续写入，先核实。
 
+## 源码仓库
+
+公开仓库用于搜索和查阅 CLI 源码。项目的代码提交和合并由 Freelog 团队内部负责。
+
+- [GitHub 主仓库](https://github.com/freelog-community/freelog-cli)可查阅当前源码。
+- [Gitee 发布镜像](https://gitee.com/freelog-community/freelog-cli)可查阅正式版本的源码和标签。
+
 ## 支持与反馈
 
-在 [GitHub Issues](https://github.com/freelogfe/freelog-runtime-cli/issues) 报告问题或反馈命令体验；无仓库权限时请联系提供 CLI 的 Freelog 团队联系人转交。
+使用中遇到问题，请联系提供 CLI 的 Freelog 团队联系人。
 
 提供 CLI 版本、Node.js 版本、操作系统和终端、安装来源、复现命令（脱敏）、预期与实际结果、错误码及脱敏错误文字。若写入结果未知，说明已经执行过哪些核对，避免他人重复提交。**不要提交密码、验证码、令牌、Cookie、完整凭据文件或原始认证请求。**
