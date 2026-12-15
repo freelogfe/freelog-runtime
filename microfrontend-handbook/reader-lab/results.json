@@ -1,0 +1,130 @@
+{
+  "checkedAt": "2026-12-15T03:34:10.953Z",
+  "browser": "Chrome/158.0.8127.108",
+  "vite": "5.4.3",
+  "react": "18.3.1",
+  "vue": "3.5.44",
+  "engineSha256": "e2fbbef4c38ac26a4839f9fea0f0a03832dda81e7f6b73282e851282e72f1a36",
+  "modes": [
+    {
+      "mode": "standalone",
+      "entryRequests": 1,
+      "resources": [
+        "/reader/assets/chapter-BfVg-nQm.css",
+        "/reader/chunks/chapter-BJByBB7h.js"
+      ],
+      "chapter": 2
+    },
+    {
+      "mode": "vue",
+      "entryRequests": 1,
+      "resources": [
+        "/reader/assets/chapter-BfVg-nQm.css",
+        "/reader/chunks/chapter-BJByBB7h.js"
+      ],
+      "listeners": [
+        2,
+        1,
+        2
+      ],
+      "cleaned": 1,
+      "discarded": 1,
+      "afterLate": {
+        "A": 1,
+        "B": 2
+      },
+      "afterNewerNavigation": 2,
+      "afterLive": {
+        "A": 99,
+        "B": 2
+      }
+    },
+    {
+      "mode": "react",
+      "entryRequests": 1,
+      "resources": [
+        "/reader/assets/chapter-BfVg-nQm.css",
+        "/reader/chunks/chapter-BJByBB7h.js"
+      ],
+      "listeners": [
+        2,
+        1,
+        2
+      ],
+      "cleaned": 1,
+      "discarded": 1,
+      "afterLate": {
+        "A": 1,
+        "B": 2
+      },
+      "afterNewerNavigation": 2,
+      "afterLive": {
+        "A": 99,
+        "B": 2
+      }
+    },
+    {
+      "mode": "micro",
+      "entryRequests": 2,
+      "resources": [
+        "/reader/assets/chapter-BfVg-nQm.css",
+        "/reader/chunks/chapter-BJByBB7h.js"
+      ],
+      "listeners": [
+        2,
+        1,
+        2
+      ],
+      "cleaned": 1,
+      "discarded": 1,
+      "afterLate": {
+        "A": 1,
+        "B": 2
+      },
+      "afterNewerNavigation": 2,
+      "afterLive": {
+        "A": 99,
+        "B": 2
+      }
+    },
+    {
+      "mode": "missing-css",
+      "failedDeployment": [
+        {
+          "path": "/missing-css/assets/chapter-BfVg-nQm.css",
+          "status": 404
+        },
+        {
+          "path": "/missing-css/chunks/chapter-BJByBB7h.js",
+          "status": 200
+        }
+      ],
+      "first": {
+        "title": "第 1 章 · 海上的灯",
+        "border": "0px",
+        "error": "Unable to preload CSS for /missing-css/assets/chapter-BfVg-nQm.css"
+      },
+      "retryResponses": [],
+      "retry": {
+        "title": "第 2 章 · 夜航",
+        "border": "0px",
+        "error": null
+      },
+      "completeDeployment": [
+        {
+          "path": "/reader/assets/chapter-BfVg-nQm.css",
+          "status": 200
+        },
+        {
+          "path": "/reader/chunks/chapter-BJByBB7h.js",
+          "status": 200
+        }
+      ],
+      "recovered": {
+        "title": "第 2 章 · 夜航",
+        "border": "4px",
+        "error": null
+      }
+    }
+  ]
+}

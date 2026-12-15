@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
-  "checkedOn": "2026-11-09",
+  "schemaVersion": 2,
+  "checkedOn": "2026-12-15",
   "timezone": "Asia/Shanghai",
-  "scope": "Additional local evidence and existing framework builds for foundations; preserves original sources.json unchanged. Dependency installation and remote docs are separate provenance.",
+  "scope": "Framework and build-tool inputs. Text hashes use UTF-8 with CRLF normalized to LF. See reference/validation.md.",
   "files": [
     {
       "path": "../docs-new/node_modules/vue/dist/vue.global.js",
@@ -14,35 +14,35 @@
     },
     {
       "path": "../packages/micro-app2/dev/children/react17/package.json",
-      "sha256": "b9e9d7db43650b9d183b6ae819bb55b4e45c6c6011a1615112938cf32e5f0bda"
+      "sha256": "cce64d8be995cf08d25a80ed4a5eb00d8fe581e6906eca628e2ce45776d4134d"
     },
     {
       "path": "../packages/micro-app2/dev/children/vite4/package.json",
-      "sha256": "a6fb7eea39069fecb7076ca49e18e10ab92eeb35898aca72f5f163eae1ff3a9d"
+      "sha256": "532f31f5695c6d68a54b8051e0128dab9a485d3e17b5280869f3385fedd627de"
     },
     {
       "path": "../packages/micro-app2/dev/children/vite4/yarn.lock",
-      "sha256": "defeadf7df4f37051963b2594822617843b532b90103c33a99a3a80503a82582"
+      "sha256": "0950dce3c3826a338aee714f73a92097d13278b6fca01345fe6e03062eb4c0e4"
     },
     {
       "path": "../packages/micro-app2/dev/children/vue3/package.json",
-      "sha256": "c469232b348fb2c35560401185efb8e377771b25e75de50123d57d43126d5250"
+      "sha256": "ddbf991e09d6f7287fb9287700a2711ace0f232c07e170457c6615a0fd7f844e"
     },
     {
       "path": "../packages/micro-app2/dev/children/vue3/yarn.lock",
-      "sha256": "d2974f38692f585581910f678f83d582e0a45cf8df1885680183bbfb3955c6ec"
+      "sha256": "4764e64c71241c4e501186d05fbac49935e4dece1ba17c5b4d39ed0a7fc76eec"
     },
     {
       "path": "../packages/micro-app2/dev/main-vite/package.json",
-      "sha256": "3fc88b6eed21783fff5a716d7f2cae2e23d64ec31259b13d603a374de2f11866"
+      "sha256": "8b625297d79deda7f3da073641a135d4b95bb06e31da73fc076e1507e5403c5a"
     },
     {
       "path": "../packages/micro-app2/dev/main-vite/pnpm-lock.yaml",
-      "sha256": "18b33e17a55010434b21f9d254bba7f0133b800191e76ecbdba913edfcb269df"
+      "sha256": "ee10e7b1b477fdcfbc3c287c244550dd9e538f9cef33881e0fd3a57ddb7666df"
     },
     {
       "path": "../packages/mobile-ui/package.json",
-      "sha256": "95e8bf621430b97470913b7aa73c415358203ee8005be2fbbc708add989e827f"
+      "sha256": "7f2491dcc7019cd5355a6b79792ef3ba8ee066e898a3817f7f6545276125dd76"
     },
     {
       "path": "../packages/pc-ui/node_modules/react-dom/umd/react-dom.development.js",
@@ -54,7 +54,8 @@
     },
     {
       "path": "../packages/pc-ui/package.json",
-      "sha256": "bd31f4ad87eaa600172824c9a74c976b41d69fa9d6a999b35f8e736ef1ae7e65"
+      "sha256": "ac9a3a2403f995d097ca8a812645745cd318f9dd394cd84151b957bf0be1b3c4"
     }
-  ]
+  ],
+  "textEncoding": "utf8-lf"
 }

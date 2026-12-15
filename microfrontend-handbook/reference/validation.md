@@ -1,0 +1,58 @@
+# 手册验证记录与复跑说明
+
+[手册首页](../README.md)　·　[资料目录](README.md)　·　[历史结果](../history/VALIDATION.md)
+
+本页区分本轮文稿检查与已保存的实验记录。课程重写后只复核 Markdown、导航、图表、来源摘要和离线教学示例。浏览器、框架与平台行为沿用原实验报告，未因拆分文件重跑。
+
+既有实验记录日期为 2026-12-15，业务代码基线为 `dev` 的 `0447fdff`。复用本地 Node 22.18、Chrome 158、仓库 PC 包与 docs-new 已安装的依赖。下面的实验均独立于生产部署，不要求登录。
+
+## 1. 哪份证据能回答哪个问题
+
+| 证据 | 本次范围 | 无法直接推出的结论 |
+| --- | --- | --- |
+| [课程检查](../scripts/verify.mjs) · [导航规则](../scripts/course-check.mjs) | 23 课连续、链接与锚点、围栏、折叠、41 个内核源码入口、两段正文输出和 125 份来源 | 所有技术判断都正确 |
+| [图表检查](../scripts/check-diagrams.mjs) | 解析当前手册中全部 Mermaid 图的语法 | 所有 Markdown 阅读器的排版都一致 |
+| [手写协议](../foundations-lab/runtime.test.mjs) · [迟到结果](../examples/pending-result.test.mjs) · [地址规则](../examples/reader-location.test.mjs) | 连同导航、Markdown 校验与 HTTP 服务共 26 项测试。包含实例身份、并发、清理、旧请求与简化 URL 约定 | 运行时已启用新路由 |
+| [工具链](../evidence/toolchain-inspection.json) · [Vue 正文](../evidence/vue-examples.json) | 7 项工具链和 3 项编译、响应式、jsdom 断言 | 生产 HMR 或完整浏览器兼容性 |
+| [基础浏览器](../evidence/foundations-browser.json) · [页面截图](../evidence/foundations-desktop.png) | 8 项，原生模块、多根、作用域、Teleport、Portal、原生历史与两个视图、窄屏 | 已运行 Vue Router 和 React Router 包。这里手写通知，旧版路由示例只作静态对照 |
+| [双栏阅读器](../reader-lab/results.json) | 5 组，独立 Vue、手写 Vue/React 适配、MicroApp iframe、异步 CSS 故障 | 同源教学插件具备平台权限或跨域交付能力 |
+| [引擎实验](../evidence/browser-smoke.json) · [页面截图](../evidence/lab-desktop.png) | 7 项，经典脚本、消息合并、隐藏与重挂、iframe、窄屏 | 原生 ESM 的每一条请求都经过文本加载器 |
+| [导航回放](../evidence/routing.json) | 7 组，search 双实例及两种原生模式各三种 state | 服务器支持深链刷新或真实主题已采用 native |
+| [Freelog 隔离检查](../scripts/check-freelog.mjs) | 5 项。TypeScript 编译本地源码，模拟外部依赖，提取 PC、移动端 loginFinished 验证分流 | 已连接用户站点、微信、签约 UI 或真实文件服务 |
+
+## 2. 在仓库根目录复跑
+
+下列命令用于复跑各项检查。部分测试会创建临时文件，只读核查文稿时使用前两条即可。`check-freelog.mjs` 的断言记录当前实现，包括第 19–22 课探讨的风险。若将来修复这些行为，先复核预期，再改断言。
+
+```powershell
+node microfrontend-handbook/scripts/verify.mjs
+node microfrontend-handbook/scripts/check-diagrams.mjs
+node --test microfrontend-handbook/examples/pending-result.test.mjs microfrontend-handbook/examples/reader-location.test.mjs microfrontend-handbook/labs/server.test.mjs microfrontend-handbook/scripts/markdown-check.test.mjs microfrontend-handbook/scripts/course-check.test.mjs microfrontend-handbook/foundations-lab/runtime.test.mjs
+node microfrontend-handbook/scripts/check-freelog.mjs
+node microfrontend-handbook/scripts/check-routing.mjs --check
+```
+
+以下命令会更新对应的本地报告或截图。浏览器脚本会启动临时服务和独立配置目录。如需指定可执行文件，设置 `HANDBOOK_BROWSER`。实验不依赖当前浏览器登录态。
+
+```powershell
+node microfrontend-handbook/scripts/inspect-toolchain.mjs
+node microfrontend-handbook/scripts/check-vue-examples.mjs
+node microfrontend-handbook/scripts/check-foundations-browser.mjs
+node microfrontend-handbook/reader-lab/check.mjs
+node microfrontend-handbook/scripts/check-lab-browser.mjs
+node microfrontend-handbook/scripts/check-routing.mjs
+```
+
+另见[第 23 课](../freelog/23.md)的实际源码对照。按教学约定，原函数 8 个样例中 2 项失败，候选函数通过 8 项。候选修改只在内存中运行。手册没有重建 micro-app2，也没有运行 PC、移动生产构建或向节点发布。
+
+## 3. 本次如何处理来源差异
+
+旧记录的基线为 `4945c01f`。保留了[旧来源清单](../history/sources-2026-11-09.json)、[旧工具链清单](../history/technical-sources-2026-11-09.json)及[旧实验报告](../history/VALIDATION.md)。旧清单中的相对路径仍按当时的手册根目录解释。
+
+| 旧校验报告的差异 | 核对方法与处理 |
+| --- | --- |
+| 8 个文件有内容变化 | 对照 Git 版本。API urls 新增统一登录地址，bridge/eventOn 调整回到页面时的检查，bridge/index 增加入口参数，core/index 增加登录窗口导出，freelogApp 与类型加入注册，两个 App 调整回调与跳转。见[登录课](../freelog/22.md)及隔离检查 |
+| 路由 index.ts、location.ts 两处换行 | 统一为 LF 后匹配原摘要，Git 基线间没有内容改动。当前两份清单使用 UTF-8 文本，计算 SHA-256 前将 CRLF 统一为 LF |
+| lib/index.esm.js 一处产物摘要 | Git 基线间没有内容改动，当前产物与历史浏览器所用摘要不同，无法仅凭仓库追溯那次构建。重新实测本地引擎，保留新旧两份报告 |
+
+[当前来源](../sources.json)与[工具链来源](../technical-sources.json)共 112 + 13 项。源码清单补充了旧索引缺少的文件、路由示例、登录和前端库调用链。文本摘要用于发现内容改动。下载到浏览器的原始引擎字节由各次实验另计摘要，检查 `engineSha256`。本次三个使用引擎的实验记录一致，不能由此推断源码与产物已经做过可复现构建对照。

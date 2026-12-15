@@ -1,6 +1,6 @@
 # 机制实验台
 
-[返回实验路线](../11-分层实验与验收矩阵.md) · [实际验证记录](../VALIDATION.md)
+[路由实验](routing.md) · [第 17 课](../microapp/17.md) · [实验路线](../reference/practice/引擎实验矩阵.md) · [实际验证记录](../reference/validation.md)
 
 在仓库根目录运行：
 
@@ -34,7 +34,7 @@ const lab = window.__HANDBOOK_LAB__
 // 先等待 lab.ready === true，确认引擎与来源信息初始化完成。
 await lab.mount('reader-a', {
   sandbox: 'with',       // with | iframe；这里都是经典脚本
-  routerMode: 'search',  // search | state | pure
+  routerMode: 'search',  // 双实例界面提供 search | state | pure。原生模式见路由实验。
   keepAlive: true,
 })
 await lab.mount('reader-b')
@@ -50,7 +50,7 @@ await lab.unmount('reader-b', { destroy: true })
 
 `mount/unmount` 等待加了 7 秒诊断超时；超时不会谎报成功，也不表示底层异步工作自动取消。为避免教学台自身制造并发竞态，同一实例操作进行中会拒绝下一次切换。新选项只有销毁后重新创建才生效。
 
-`snapshot()` 中 `activeApps/visibleApps/allApps` 来自真实引擎；`apps[name].status` 来自生命周期；`probe` 来自子应用上报，记录 mount/resume 时的对象与节点关系；`ticks` 是实时计时证据；`messages/lastMessage` 是宿主实际收到的通信；`cleanups` 是子应用实际执行 cleanup 的次数。一次 mounted 不能代替这些不同证据。
+`snapshot()` 中的 `activeApps/visibleApps/allApps` 来自真实引擎，`apps[name].status` 来自生命周期。`probe` 由子应用在挂载、恢复、导航和收到 `popstate` 时上报。比较 `probe.path` 和引擎记录的 `enginePath`，可以判断页面是否跟上了路由。`ticks` 记录计时，`messages/lastMessage` 对应宿主实际收到的通信，`cleanups` 记录子应用实际执行清理的次数。
 
 ## 本地 HTTP 合同检查
 

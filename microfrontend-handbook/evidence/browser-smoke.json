@@ -1,12 +1,12 @@
 {
-  "checkedAt": "2026-11-09T02:53:44.031Z",
+  "checkedAt": "2026-12-15T03:34:10.152Z",
   "timezone": "Asia/Shanghai",
-  "browser": "Edg/139.0.3405.102",
-  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/139.0.0.0 Safari/537.36 Edg/139.0.0.0",
+  "browser": "Chrome/158.0.8127.108",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
   "engine": {
     "packageVersion": "1.0.0-rc.8",
     "engineSource": "packages/micro-app2/lib/index.esm.js",
-    "engineSha256": "829eaccf60a65140e46204c79d92f1d742e0c69c7b73d93b2420803c002ea26a",
+    "engineSha256": "e2fbbef4c38ac26a4839f9fea0f0a03832dda81e7f6b73282e851282e72f1a36",
     "environmentBridge": "实验宿主在加载原样 bundler ESM 前提供 window.process.env.NODE_ENV='development'",
     "role": "本地机制实验，不连接 Freelog 平台，不代表授权与 SDK 验证"
   },

@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-09T03:40:07.791Z",
+  "checkedAt": "2026-12-15T03:34:09.548Z",
   "timezone": "Asia/Shanghai",
-  "browser": "Edg/139.0.3405.102",
+  "browser": "Chrome/158.0.8127.108",
   "versions": [
     {
       "name": "react",
@@ -37,7 +37,11 @@
     },
     {
       "path": "foundations-lab/index.html",
-      "sha256": "781758cec9df85f61295b3242dfbc69fe623c71333167c309f62632b24df9fb8"
+      "sha256": "7489414d3948ab8f5d75d6aed36cfbec29e82720fed89424bd1c10f4826fd32b"
+    },
+    {
+      "path": "foundations-lab/history.mjs",
+      "sha256": "7939152d708206a385d202071e8363648596903df3c8917dfa139f74ad3d31db"
     }
   ],
   "checks": [
@@ -47,6 +51,7 @@
     "React Portal逻辑冒泡，旧root不能复用，新createRoot可重挂",
     "Vue3：app provide独立、同步变更批处理、nextTick前后DOM差异",
     "Vue Teleport物理事件路径，app卸载不停止独立scope，显式stop有效",
+    "原生 push 静默，replace 显式通知两个视图，后退自动恢复",
     "Vue新app重挂成功；基础实验390px不横向溢出"
   ],
   "observations": {
@@ -58,8 +63,8 @@
       "initial": 0,
       "copied": 0,
       "evaluations": [
-        "http://127.0.0.1:12011/counter.mjs",
-        "http://127.0.0.1:12011/counter.mjs?copy=second"
+        "http://127.0.0.1:9922/counter.mjs",
+        "http://127.0.0.1:9922/counter.mjs?copy=second"
       ]
     },
     "react": {
@@ -81,7 +86,46 @@
       "beforeNextTick": "0",
       "stateBeforeNextTick": 2,
       "afterNextTick": "2"
-    }
+    },
+    "navigation": [
+      {
+        "reason": "pushState，未通知",
+        "chapter": "2",
+        "state": {
+          "chapter": "2"
+        },
+        "pops": 0,
+        "views": [
+          "Vue 章节 1",
+          "React 章节 1"
+        ],
+        "search": "?chapter=2"
+      },
+      {
+        "reason": "replaceState + 通知",
+        "chapter": "3",
+        "state": {
+          "chapter": "3"
+        },
+        "pops": 0,
+        "views": [
+          "Vue 章节 3",
+          "React 章节 3"
+        ],
+        "search": "?chapter=3"
+      },
+      {
+        "reason": "popstate",
+        "chapter": "1",
+        "state": null,
+        "pops": 1,
+        "views": [
+          "Vue 章节 1",
+          "React 章节 1"
+        ],
+        "search": ""
+      }
+    ]
   },
-  "scope": "real local browser; no MicroApp, ViteHMR, cross-origin, hydration or Freelog platform execution"
+  "scope": "real local browser; no router library, MicroApp, ViteHMR, cross-origin, hydration or Freelog platform execution"
 }

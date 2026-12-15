@@ -1,6 +1,6 @@
 # Vite／Webpack 原理章的资料与实验记录
 
-[返回原理章](../foundations/03-Vite与Webpack如何决定应用加载.md) · [返回课程](../README.md)
+[返回原理章](../foundations/03.md) · [返回课程](../README.md)
 
 检索与本地读取日期：2026-11-09，Asia/Shanghai。用途是解释已选择工具链的机制与版本边界，不是比较后决定安装、升级或替换依赖。
 

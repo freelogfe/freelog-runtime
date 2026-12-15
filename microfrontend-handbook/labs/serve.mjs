@@ -11,6 +11,7 @@ const routes = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/host.js', ['host.js', 'text/javascript']],
+  ['/routing.js', ['routing.js', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
   ['/children/reader-a/', ['child.html', 'text/html']],
   ['/children/reader-b/', ['child.html', 'text/html']],

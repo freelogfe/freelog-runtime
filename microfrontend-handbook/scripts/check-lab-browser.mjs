@@ -12,9 +12,9 @@ import { createLabServer } from '../labs/serve.mjs'
 const folder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const candidates = [
   process.env.HANDBOOK_BROWSER,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].filter(Boolean)
@@ -215,8 +215,8 @@ try {
   await new Promise(resolve => server.close(resolve))
   // Delete only the fresh profile allocated above, after checking its resolved temp boundary.
   const resolved = path.resolve(profile)
-  if (resolved.startsWith(tempRoot + path.sep) && path.basename(resolved).startsWith('freelog-handbook-browser-')) {
-    try { rmSync(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) }
+  if (path.dirname(resolved) === tempRoot && path.basename(resolved).startsWith('freelog-handbook-browser-')) {
+    try { rmSync(resolved, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }) }
     catch { console.error('临时浏览器配置仍被占用，保留于：' + resolved) }
   }
 }

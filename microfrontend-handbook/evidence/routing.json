@@ -1,0 +1,654 @@
+{
+  "checkedAt": "2026-12-15T03:34:09.883Z",
+  "browser": "Chrome/158.0.8127.108",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "node": "v22.18.0",
+  "engine": {
+    "packageVersion": "1.0.0-rc.8",
+    "engineSource": "packages/micro-app2/lib/index.esm.js",
+    "engineSha256": "e2fbbef4c38ac26a4839f9fea0f0a03832dda81e7f6b73282e851282e72f1a36",
+    "environmentBridge": "实验宿主在加载原样 bundler ESM 前提供 window.process.env.NODE_ENV='development'",
+    "role": "本地机制实验，不连接 Freelog 平台，不代表授权与 SDK 验证"
+  },
+  "scope": "Local same-origin with sandbox and classic scripts. Initial history entries are fixtures. No deployed node or deep-link reload tested.",
+  "search": {
+    "mode": "search",
+    "steps": [
+      {
+        "action": "mount",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F1&reader-b=%2Fchapter%2F8",
+        "state": null,
+        "paths": {
+          "reader-a": "/chapter/1",
+          "reader-b": "/chapter/8"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/1",
+          "reader-b": "/chapter/8"
+        },
+        "hostEvents": [],
+        "childEvents": []
+      },
+      {
+        "action": "push reader-b 9",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F1&reader-b=%2Fchapter%2F9",
+        "state": {
+          "__MICRO_APP_STATE__": {
+            "reader-b": {
+              "fullPath": "/chapter/9",
+              "state": {
+                "chapter": 9
+              },
+              "mode": "search"
+            }
+          }
+        },
+        "paths": {
+          "reader-a": "/chapter/1",
+          "reader-b": "/chapter/9"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/1",
+          "reader-b": "/chapter/9"
+        },
+        "hostEvents": [
+          {
+            "path": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F1&reader-b=%2Fchapter%2F9",
+            "trusted": false,
+            "onlyForBrowser": true
+          }
+        ],
+        "childEvents": []
+      },
+      {
+        "action": "push reader-a 2",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F9",
+        "state": {
+          "__MICRO_APP_STATE__": {
+            "reader-b": {
+              "fullPath": "/chapter/9",
+              "state": {
+                "chapter": 9
+              },
+              "mode": "search"
+            },
+            "reader-a": {
+              "fullPath": "/chapter/2",
+              "state": {
+                "chapter": 2
+              },
+              "mode": "search"
+            }
+          }
+        },
+        "paths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/9"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/9"
+        },
+        "hostEvents": [
+          {
+            "path": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F9",
+            "trusted": false,
+            "onlyForBrowser": true
+          }
+        ],
+        "childEvents": []
+      },
+      {
+        "action": "back",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F1&reader-b=%2Fchapter%2F9",
+        "state": {
+          "__MICRO_APP_STATE__": {
+            "reader-b": {
+              "fullPath": "/chapter/9",
+              "state": {
+                "chapter": 9
+              },
+              "mode": "search"
+            }
+          }
+        },
+        "paths": {
+          "reader-a": "/chapter/1",
+          "reader-b": "/chapter/9"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/1",
+          "reader-b": "/chapter/9"
+        },
+        "hostEvents": [
+          {
+            "path": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F1&reader-b=%2Fchapter%2F9",
+            "trusted": true,
+            "onlyForBrowser": false
+          }
+        ],
+        "childEvents": [
+          {
+            "name": "reader-a",
+            "path": "/chapter/1",
+            "state": null,
+            "trusted": false
+          },
+          {
+            "name": "reader-b",
+            "path": "/chapter/9",
+            "state": {
+              "chapter": 9
+            },
+            "trusted": false
+          }
+        ]
+      },
+      {
+        "action": "forward",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F9",
+        "state": {
+          "__MICRO_APP_STATE__": {
+            "reader-b": {
+              "fullPath": "/chapter/9",
+              "state": {
+                "chapter": 9
+              },
+              "mode": "search"
+            },
+            "reader-a": {
+              "fullPath": "/chapter/2",
+              "state": {
+                "chapter": 2
+              },
+              "mode": "search"
+            }
+          }
+        },
+        "paths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/9"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/9"
+        },
+        "hostEvents": [
+          {
+            "path": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F9",
+            "trusted": true,
+            "onlyForBrowser": false
+          }
+        ],
+        "childEvents": [
+          {
+            "name": "reader-a",
+            "path": "/chapter/2",
+            "state": {
+              "chapter": 2
+            },
+            "trusted": false
+          },
+          {
+            "name": "reader-b",
+            "path": "/chapter/9",
+            "state": {
+              "chapter": 9
+            },
+            "trusted": false
+          }
+        ]
+      },
+      {
+        "action": "push reader-b 10",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F10",
+        "state": {
+          "__MICRO_APP_STATE__": {
+            "reader-b": {
+              "fullPath": "/chapter/10",
+              "state": {
+                "chapter": 10
+              },
+              "mode": "search"
+            },
+            "reader-a": {
+              "fullPath": "/chapter/2",
+              "state": {
+                "chapter": 2
+              },
+              "mode": "search"
+            }
+          }
+        },
+        "paths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/10"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/10"
+        },
+        "hostEvents": [
+          {
+            "path": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F10",
+            "trusted": false,
+            "onlyForBrowser": true
+          }
+        ],
+        "childEvents": []
+      },
+      {
+        "action": "back",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F9",
+        "state": {
+          "__MICRO_APP_STATE__": {
+            "reader-b": {
+              "fullPath": "/chapter/9",
+              "state": {
+                "chapter": 9
+              },
+              "mode": "search"
+            },
+            "reader-a": {
+              "fullPath": "/chapter/2",
+              "state": {
+                "chapter": 2
+              },
+              "mode": "search"
+            }
+          }
+        },
+        "paths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/9"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/9"
+        },
+        "hostEvents": [
+          {
+            "path": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F9",
+            "trusted": true,
+            "onlyForBrowser": false
+          }
+        ],
+        "childEvents": [
+          {
+            "name": "reader-a",
+            "path": "/chapter/2",
+            "state": {
+              "chapter": 2
+            },
+            "trusted": false
+          },
+          {
+            "name": "reader-b",
+            "path": "/chapter/9",
+            "state": {
+              "chapter": 9
+            },
+            "trusted": false
+          }
+        ]
+      },
+      {
+        "action": "forward",
+        "url": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F10",
+        "state": {
+          "__MICRO_APP_STATE__": {
+            "reader-b": {
+              "fullPath": "/chapter/10",
+              "state": {
+                "chapter": 10
+              },
+              "mode": "search"
+            },
+            "reader-a": {
+              "fullPath": "/chapter/2",
+              "state": {
+                "chapter": 2
+              },
+              "mode": "search"
+            }
+          }
+        },
+        "paths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/10"
+        },
+        "enginePaths": {
+          "reader-a": "/chapter/2",
+          "reader-b": "/chapter/10"
+        },
+        "hostEvents": [
+          {
+            "path": "/v0.5?theme=%2Fhome&reader-a=%2Fchapter%2F2&reader-b=%2Fchapter%2F10",
+            "trusted": true,
+            "onlyForBrowser": false
+          }
+        ],
+        "childEvents": [
+          {
+            "name": "reader-a",
+            "path": "/chapter/2",
+            "state": {
+              "chapter": 2
+            },
+            "trusted": false
+          },
+          {
+            "name": "reader-b",
+            "path": "/chapter/10",
+            "state": {
+              "chapter": 10
+            },
+            "trusted": false
+          }
+        ]
+      }
+    ]
+  },
+  "native": [
+    {
+      "mode": "native",
+      "fixture": "empty",
+      "steps": [
+        {
+          "action": "mount",
+          "url": "/current",
+          "state": null,
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [],
+          "childEvents": []
+        },
+        {
+          "action": "back",
+          "url": "/from-browser?step=1",
+          "state": null,
+          "paths": {
+            "reader-a": "/from-browser?step=1"
+          },
+          "enginePaths": {
+            "reader-a": "/from-browser?step=1"
+          },
+          "hostEvents": [
+            {
+              "path": "/from-browser?step=1",
+              "trusted": true,
+              "onlyForBrowser": false
+            }
+          ],
+          "childEvents": [
+            {
+              "name": "reader-a",
+              "path": "/from-browser?step=1",
+              "state": null,
+              "trusted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "native",
+      "fixture": "other",
+      "steps": [
+        {
+          "action": "mount",
+          "url": "/current",
+          "state": null,
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [],
+          "childEvents": []
+        },
+        {
+          "action": "back",
+          "url": "/from-browser?step=1",
+          "state": {
+            "__MICRO_APP_STATE__": {
+              "reader-b": {
+                "fullPath": "/from-state",
+                "state": {
+                  "page": 7
+                },
+                "mode": "native"
+              }
+            }
+          },
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [
+            {
+              "path": "/from-browser?step=1",
+              "trusted": true,
+              "onlyForBrowser": false
+            }
+          ],
+          "childEvents": []
+        }
+      ]
+    },
+    {
+      "mode": "native",
+      "fixture": "own",
+      "steps": [
+        {
+          "action": "mount",
+          "url": "/current",
+          "state": null,
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [],
+          "childEvents": []
+        },
+        {
+          "action": "back",
+          "url": "/from-state",
+          "state": {
+            "__MICRO_APP_STATE__": {
+              "reader-a": {
+                "fullPath": "/from-state",
+                "state": {
+                  "page": 7
+                },
+                "mode": "native"
+              }
+            }
+          },
+          "paths": {
+            "reader-a": "/from-state"
+          },
+          "enginePaths": {
+            "reader-a": "/from-state"
+          },
+          "hostEvents": [
+            {
+              "path": "/from-browser?step=1",
+              "trusted": true,
+              "onlyForBrowser": false
+            }
+          ],
+          "childEvents": [
+            {
+              "name": "reader-a",
+              "path": "/from-state",
+              "state": {
+                "page": 7
+              },
+              "trusted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "native-scope",
+      "fixture": "empty",
+      "steps": [
+        {
+          "action": "mount",
+          "url": "/current",
+          "state": null,
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [],
+          "childEvents": []
+        },
+        {
+          "action": "back",
+          "url": "/from-browser?step=1",
+          "state": null,
+          "paths": {
+            "reader-a": "/from-browser?step=1"
+          },
+          "enginePaths": {
+            "reader-a": "/from-browser?step=1"
+          },
+          "hostEvents": [
+            {
+              "path": "/from-browser?step=1",
+              "trusted": true,
+              "onlyForBrowser": false
+            }
+          ],
+          "childEvents": [
+            {
+              "name": "reader-a",
+              "path": "/from-browser?step=1",
+              "state": null,
+              "trusted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "native-scope",
+      "fixture": "other",
+      "steps": [
+        {
+          "action": "mount",
+          "url": "/current",
+          "state": null,
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [],
+          "childEvents": []
+        },
+        {
+          "action": "back",
+          "url": "/from-browser?step=1",
+          "state": {
+            "__MICRO_APP_STATE__": {
+              "reader-b": {
+                "fullPath": "/from-state",
+                "state": {
+                  "page": 7
+                },
+                "mode": "native-scope"
+              }
+            }
+          },
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [
+            {
+              "path": "/from-browser?step=1",
+              "trusted": true,
+              "onlyForBrowser": false
+            }
+          ],
+          "childEvents": []
+        }
+      ]
+    },
+    {
+      "mode": "native-scope",
+      "fixture": "own",
+      "steps": [
+        {
+          "action": "mount",
+          "url": "/current",
+          "state": null,
+          "paths": {
+            "reader-a": "/current"
+          },
+          "enginePaths": {
+            "reader-a": "/current"
+          },
+          "hostEvents": [],
+          "childEvents": []
+        },
+        {
+          "action": "back",
+          "url": "/from-state",
+          "state": {
+            "__MICRO_APP_STATE__": {
+              "reader-a": {
+                "fullPath": "/from-state",
+                "state": {
+                  "page": 7
+                },
+                "mode": "native-scope"
+              }
+            }
+          },
+          "paths": {
+            "reader-a": "/from-state"
+          },
+          "enginePaths": {
+            "reader-a": "/from-state"
+          },
+          "hostEvents": [
+            {
+              "path": "/from-browser?step=1",
+              "trusted": true,
+              "onlyForBrowser": false
+            }
+          ],
+          "childEvents": [
+            {
+              "name": "reader-a",
+              "path": "/from-state",
+              "state": {
+                "page": 7
+              },
+              "trusted": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

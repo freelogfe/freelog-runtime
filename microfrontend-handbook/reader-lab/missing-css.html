@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <title>章节样式缺失 · 微前端手册</title>
+</head>
+<body>
+  <main>
+    <small>故障练习 / Vue 独立入口</small>
+    <h1>脚本请求成功，为什么没有翻页？</h1>
+    <p>这个版本漏发了章节 CSS。打开 Network，筛选 chapter-，点击一次“下一章”。记录响应状态、章节标题和错误提示。</p>
+    <p>保持当前页面，再点一次。观察有没有新的样式请求，标题左边有没有绿色竖线。</p>
+    <div id="reader"></div>
+    <p>最后<a href="/reader/" id="recover">打开文件完整的版本</a>，再翻一次页，对比标题和样式。</p>
+    <a href="/">返回双栏阅读器</a>
+  </main>
+  <script type="module" src="/missing-css/bootstrap.js"></script>
+</body>
+</html>

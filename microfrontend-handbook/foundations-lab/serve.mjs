@@ -9,6 +9,7 @@ const repo = path.resolve(folder, '../..')
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
+  ['/history.mjs', ['history.mjs', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
   ['/runtime.mjs', ['runtime.mjs', 'text/javascript']],
   ['/native-entry.mjs', ['native-entry.mjs', 'text/javascript']],

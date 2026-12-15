@@ -37,7 +37,7 @@ dom.window.console.log = (...args) => outputs.push(args)
 dom.window.console.info = () => {}
 try {
   dom.window.eval(readFileSync(path.join(root, 'docs-new/node_modules/vue/dist/vue.global.js'), 'utf8'))
-  const text = readFileSync(path.join(handbook, 'foundations/04-Vue从编译响应式到应用卸载.md'), 'utf8')
+  const text = readFileSync(path.join(handbook, 'foundations/04.md'), 'utf8')
   const blocks = [...text.matchAll(/```js\r?\n([\s\S]*?)\r?\n```/g)].map(match => match[1])
   const adapter = blocks.find(code => code.startsWith('const V = globalThis.Vue'))
   const host = blocks.find(code => code.startsWith('const seen = []'))

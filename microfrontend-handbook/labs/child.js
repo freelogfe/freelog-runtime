@@ -39,12 +39,20 @@
     window.clearInterval(timer)
     timer = null
   }
-  function navigate(target) {
-    history.pushState({ chapter: 2 }, '', target)
+  function renderRoute() {
     path = location.pathname + location.search + location.hash
     const label = root?.querySelector('.lab-player-route')
     if (label) label.textContent = '子应用路由：' + path
+  }
+  function navigate(target) {
+    const chapter = Number(target.match(/^\/chapter\/(\d+)$/)?.[1] || 2)
+    history.pushState({ chapter }, '', target)
+    renderRoute()
     report('route', { path, probe: probe() })
+  }
+  function onPopState(event) {
+    renderRoute()
+    report('popstate', { path, state: event.state, trusted: event.isTrusted, probe: probe() })
   }
   function dispatchPair() {
     window.microApp.dispatch({ first: 1, from: name })
@@ -79,6 +87,7 @@
     window.microApp.removeDataListener(onData)
     window.removeEventListener('appstate-change', onAppState)
     window.removeEventListener('resize', onResize)
+    window.removeEventListener('popstate', onPopState)
     report('cleanup', { ticks, mounts, timerCleared: timer === null })
   }
   function mount(incoming) {
@@ -98,6 +107,8 @@
     mergeButton.addEventListener('click', onMergeClick)
     window.addEventListener('appstate-change', onAppState)
     window.addEventListener('resize', onResize)
+    window.addEventListener('popstate', onPopState)
+    renderRoute()
     window.microApp.addDataListener(onData)
     startTimer()
     report('probe', { probe: probe() })

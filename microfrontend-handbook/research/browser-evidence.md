@@ -17,4 +17,4 @@
 | [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) | 跨源响应读取与凭据边界 | 平台授权、Cookie、CSP须另验证 |
 | [Vue Router history](https://router.vuejs.org/guide/essentials/history-mode.html)、[React Router6 MemoryRouter](https://reactrouter.com/6.30.3/router-components/memory-router) | browser/hash/memory存储策略 | 未推断不同库所有API签名相同，未运行完整router矩阵 |
 
-框架与构建器的固定版本源码分别见 [Vite台账](vite-evidence.md)、[Vue台账](vue-evidence.md)、[React台账](react-evidence.md)。本地源码／依赖、远端资料、Node工具链、jsdom、真实浏览器是不同证据层，在 [验证记录](../VALIDATION.md) 中分别汇总。
+框架与构建器的固定版本源码分别见 [Vite台账](vite-evidence.md)、[Vue台账](vue-evidence.md)、[React台账](react-evidence.md)。本地源码／依赖、远端资料、Node工具链、jsdom、真实浏览器是不同证据层，在 [验证记录](../reference/validation.md) 中分别汇总。

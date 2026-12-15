@@ -1,6 +1,6 @@
 # React 基础篇的资料与版本依据
 
-检索／源码核对日期：2026-11-09，Asia/Shanghai。本文服务于 [React 底层章节](../foundations/05-React从JSX与Fiber到多根生命周期.md)，不提出 React 升级或依赖替换建议。
+检索／源码核对日期：2026-11-09，Asia/Shanghai。本文服务于 [React 底层章节](../foundations/05.md)，不提出 React 升级或依赖替换建议。
 
 ## 1. 本地版本事实
 

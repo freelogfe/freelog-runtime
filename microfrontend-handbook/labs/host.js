@@ -32,6 +32,7 @@ function snapshot() {
     apps: Object.fromEntries([...records].map(([name, record]) => [name, {
       status: record.status,
       options: record.options,
+      enginePath: microApp.router.current.get(name)?.fullPath ?? null,
       probe: record.probe,
       ticks: record.ticks,
       cleanups: record.cleanups,
@@ -103,7 +104,8 @@ async function mount(name, options = {}) {
     keepAlive: options.keepAlive ?? true,
   }
   if (!['with', 'iframe'].includes(selected.sandbox)) throw new Error('sandbox 必须为 with 或 iframe')
-  if (!['search', 'state', 'pure'].includes(selected.routerMode)) throw new Error('路由模式必须为 search/state/pure')
+  // Native cases use a fresh document per run. The two-player UI keeps its original options.
+  if (!['search', 'state', 'pure', 'native', 'native-scope'].includes(selected.routerMode)) throw new Error('未知的路由模式')
   // A retained, unmounted instance cannot silently change its sandbox/options.
   if (record && record.status !== 'destroyed' && JSON.stringify(record.options) !== JSON.stringify(selected)) {
     throw new Error('切换配置前先销毁 ' + name + '；普通卸载可能保留旧沙箱。')

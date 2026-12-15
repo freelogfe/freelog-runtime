@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-09T03:40:05.377Z",
+  "checkedAt": "2026-12-15T03:34:08.949Z",
   "version": "3.5.44",
   "checks": [
     "实际template编译产生helper模块与TEXT标记",

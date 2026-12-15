@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-09T03:40:04.300Z",
+  "checkedAt": "2026-12-15T03:23:47.593Z",
   "timezone": "Asia/Shanghai",
   "versions": {
     "vite": "5.4.3",
@@ -30,14 +30,14 @@
     ],
     "cssUsesUpdateStyle": true,
     "dependencyPrebundling": {
-      "optimizedUrl": "/reader/.vite-cache/deps/react_jsx-dev-runtime.js?v=0e326b9f",
+      "optimizedUrl": "/reader/.vite-cache/deps/react_jsx-dev-runtime.js?v=964fb788",
       "respondsWithEsm": true
     }
   },
   "production": {
     "files": [
       {
-        "file": "assets/index-BAP5UxE2.js",
+        "file": "assets/index-Bu-8wsuQ.js",
         "type": "chunk",
         "imports": [],
         "dynamicImports": [
@@ -73,7 +73,7 @@
     ],
     "manifest": {
       "index.html": {
-        "file": "assets/index-BAP5UxE2.js",
+        "file": "assets/index-Bu-8wsuQ.js",
         "name": "index",
         "src": "index.html",
         "isEntry": true,
@@ -101,7 +101,7 @@
         "src": "logo.svg"
       }
     },
-    "html": "<!doctype html><html><head>  <script type=\"module\" crossorigin src=\"/reader/assets/index-BAP5UxE2.js\"></script>\n  <link rel=\"stylesheet\" crossorigin href=\"/reader/assets/index-GS-owN3N.css\">\n</head><body><div id=\"root\"></div></body></html>",
+    "html": "<!doctype html><html><head>  <script type=\"module\" crossorigin src=\"/reader/assets/index-Bu-8wsuQ.js\"></script>\n  <link rel=\"stylesheet\" crossorigin href=\"/reader/assets/index-GS-owN3N.css\">\n</head><body><div id=\"root\"></div></body></html>",
     "lazyCall": "  return /* @__PURE__ */ jsxDevRuntimeExports.jsxDEV(\"button\", { onClick: () => __vitePreload(() => import(\"./lazy-B-ajjTsG.js\"), true ? __vite__mapDeps([0,1]) : void 0).then((module) => module.read()), children: ["
   },
   "vue": {

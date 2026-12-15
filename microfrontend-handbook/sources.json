@@ -1,136 +1,136 @@
 {
-  "schemaVersion": 1,
-  "checkedOn": "2026-11-09",
+  "schemaVersion": 2,
+  "checkedOn": "2026-12-15",
   "timezone": "Asia/Shanghai",
-  "runtimeRevision": "4945c01fc9218594edc88fc4bac2829607ec7686",
+  "runtimeRevision": "0447fdffcbe601a8a7d7e727bc8b74535dfed783",
   "upstreamRepository": "https://github.com/jd-opensource/micro-app",
   "upstreamRevision": "1d3802735266cd14958601609a51ef2d23b1e915",
   "upstreamTag": "v1.0.0-rc.8",
-  "note": "Local linked evidence and selected built artifacts only. Hash identity does not prove deployed behavior or source/build equivalence. Existing unrelated docs-new working-tree edits are outside this record.",
+  "note": "UTF-8 with CRLF normalized to LF. Evidence reports separately record raw engine bytes. Previous snapshot in history/sources-2026-11-09.json; see reference/validation.md.",
   "files": [
     {
       "path": "../README.md",
-      "sha256": "e537170d4a4967721f01f4e5239bc3c5e541fe63fe336d901f500d1552588d20"
+      "sha256": "10655c439d308b5183991192bdf47cd00c744dc96189342f6d57cd0b55cc3f86"
     },
     {
       "path": "../packages/docs/api/widget.md",
-      "sha256": "f9aaec5e5605c7aefe59efb7fb2004bb94cad9d52b19f50514a2a9bdb70460dd"
+      "sha256": "267897e27e33eb413e0662cd2aab46fdb93eea884a882c03ef85adc8c2e99465"
     },
     {
       "path": "../packages/docs/framework/vite.md",
-      "sha256": "6ee7699d0e8dc0697500b7854af12cc196fc04ad76c78702498f7a9c420c1ba1"
+      "sha256": "1126b7b4b60653398822e3a24280280cb44794aa6c720e1f05e85c522b2bc78b"
     },
     {
       "path": "../packages/docs/guide/index.md",
-      "sha256": "3584acb7a9e1b26c95788f72c64cbaabe72cb9185a170504512278cdef002b1c"
+      "sha256": "5ed515e2f5cd0cfec0b9057058964149f8d2a167283fa2d9ebd5a1810ef2033e"
     },
     {
       "path": "../packages/docs/guide/keep-alive.md",
-      "sha256": "1a63348f9311e17208ba636c1436db7ff1ba3949e660293931a798ec7003b750"
+      "sha256": "05d6179429e61eaf1acd904ab3b9abc60d6573a09233c0ceee8a153df4e1e4ad"
     },
     {
       "path": "../packages/docs/guide/plugin-react.md",
-      "sha256": "a699e77dd5d818069626afc811ac41b3b1f340cc6b0b92c3a64a024837c10940"
+      "sha256": "0b3b61a4a640204cf6ca2e29f18caf2bb71b11ade6d8adef2b820c76b2e8f678"
     },
     {
       "path": "../packages/docs/guide/theme-react.md",
-      "sha256": "526590f69d3e288a29da1f606f2c27e835b3a90dc1dd45733ffc1d00bbc5380e"
+      "sha256": "0f5f5d99c3378f6f5e5326b5cddabc959fdbc3ff7da56a49bf346ba7ec0843b3"
     },
     {
       "path": "../packages/docs/guide/use-plugin-react.md",
-      "sha256": "71e0f6be57f75158217bdaabd6df75a5ea00236e969c5b6c6dd4a6f345dbfb1f"
+      "sha256": "562b1dfbd71ed3b8142fb4d3460d0003bb2c7ee8a58af985ac61c493cf22b9ca"
     },
     {
       "path": "../packages/docs/index.md",
-      "sha256": "31191e2e63175f9415e5bd364a70d74ae00099e87019f4d647d9dc573831a73f"
+      "sha256": "32c42f3485a920bc7040e8e48e92a59b4008e338bd607fcb9898d046a9b42d9e"
     },
     {
       "path": "../packages/freelog-runtime-api/src/api/exhibit.ts",
-      "sha256": "8a7eb5e63f10412f7220e9625f25b1ca45ec5d6d7d5f78446cd886e344a2ec5f"
+      "sha256": "2a45e6b2d5067c7de558c3ba6835891466c0bb350482482c0540f68b0d7406ef"
     },
     {
       "path": "../packages/freelog-runtime-api/src/config/env.ts",
-      "sha256": "bc5a857022617961ce2fe996608685e0f3055d927834fe4868f1d1040d71ba77"
+      "sha256": "9ae816b028177fe0d3335ecc40d8841c352e30e41be5cc94d8357f139ea60900"
     },
     {
       "path": "../packages/freelog-runtime-api/src/config/urls.ts",
-      "sha256": "3903f4452020775f3a2693c07f78803877b32be080b179909bb57126d2a23d17"
+      "sha256": "374b5ac4ff4cea95ad7f1f863e338d046b465a7ec6f0bac957e0bd24e68d74c3"
     },
     {
       "path": "../packages/freelog-runtime-api/src/index.ts",
-      "sha256": "f702c5a5bcc6b6d1d21f9c9655a6d349911e873c83d452744ddd7273ff155640"
+      "sha256": "7cf05ee54bcc21f8ee6129b51acd57c9bffbad38a1cbb6ba08120eed43f50649"
     },
     {
       "path": "../packages/freelog-runtime-api/src/request.ts",
-      "sha256": "6e242d6817836b6537855f01b7af94aaa3ba97cfae35b19e3bbe2f5c0d89c840"
+      "sha256": "e8104d5e9fbe5ff5c762613883b5e23c8cb71195d5ea1dddc5b166742ea71e5b"
     },
     {
       "path": "../packages/freelog-runtime-api/src/services/handler.ts",
-      "sha256": "8f2bef027f8256fd19907821f95ddfbb056ac8fef5d76c1330dbff8e9f1a3c88"
+      "sha256": "1e63ed302d059a6742b515c66a890e9cbc3b4933b679af7e438c4eff5fcc02ae"
     },
     {
       "path": "../packages/freelog-runtime-core/src/bridge/eventOn.ts",
-      "sha256": "863da14e60bc69f0f51b1f6c7e68018a6e756e69386b3167e1e8d1da1198b097"
+      "sha256": "475f0ac77b4dd096d4abc3b126d103cd2b8c6bb138a727251cfb0e5cc1280fb8"
     },
     {
       "path": "../packages/freelog-runtime-core/src/bridge/index.ts",
-      "sha256": "0110028ea84ed25b14571b6ffec459ebd387157ad76d95f5fd16f54f831f0f75"
+      "sha256": "53ee14d564af54421ff4a2c93414aecd6dd7be267243e3a9467028cd0ecaad56"
     },
     {
       "path": "../packages/freelog-runtime-core/src/freelogLibrary/index.ts",
-      "sha256": "9c7432e4870e341203c3d0b2561693836e7141e42c9fb56972b79f6f410b8b70"
+      "sha256": "49a59f305aceba1f392a5e5029a29caa1a0b420e93a5fb1334e34148da85d03d"
     },
     {
       "path": "../packages/freelog-runtime-core/src/index.ts",
-      "sha256": "a53fb6e62ca5bddccf8352c735e19aad859a2ef9237af10eded1413239a92532"
+      "sha256": "992711a07d6415a4deffc2672c844c47c7c399ea795796142fbd5364787d2a0d"
     },
     {
       "path": "../packages/freelog-runtime-core/src/structure/dev.ts",
-      "sha256": "a7f8eb4c8683d4c1fdc6ba39732132d96c11e783bde20cae192b11b8aceceeb5"
+      "sha256": "8fc17b3d3a9fe4921f615df13b0b5c168ef31360a1cce910a794954cb41cfd38"
     },
     {
       "path": "../packages/freelog-runtime-core/src/structure/freelogApp.ts",
-      "sha256": "d93fdf29ae569198ac416febd0bcbddc3922900a2d4bc665e89d8ce10791d660"
+      "sha256": "44c0c51121bc4630b00f3ad26bab7c9987f09a36304a922b277054a97c3667cf"
     },
     {
       "path": "../packages/freelog-runtime-core/src/structure/freelogFetch.ts",
-      "sha256": "b1319bda57c4ba9f5cbc602f22dcd1bc98ceac46d4a7b0fe0854b2cc19d9ab07"
+      "sha256": "ff060fc45227356fc627f2d9716aea15ecb74d8ebdd3d7e7fbe51ac9de3a9abb"
     },
     {
       "path": "../packages/freelog-runtime-core/src/structure/jdPatch.ts",
-      "sha256": "069b31f0a375fa2c1fc533bbda949ff141a8fc20390052ae005575cb20d08146"
+      "sha256": "2cfa3fd613a9107c72c9d42b1e323e0b1417a0a004b5e816792875d118f733d9"
     },
     {
       "path": "../packages/freelog-runtime-core/src/structure/widget.ts",
-      "sha256": "399a12512b41e6914352fe3dc80882d4aa057e537dfdfbbef3e85c51b4245215"
+      "sha256": "b74d90a017a478a16b631e90771c5a6ef84b0e760a5c16643f346c3704306b26"
     },
     {
       "path": "../packages/freelog-runtime-core/src/structure/widgetUtils.ts",
-      "sha256": "877234138fc65b46e7fa50f8981af76098ed90e0b08069933955d8a4c58825b1"
+      "sha256": "d1ad4ecf096757317a52c071a3d8ee2e388e59cd99f42d0d0c496a0d1de3d481"
     },
     {
       "path": "../packages/freelog-type/src/index.ts",
-      "sha256": "9a8ec2f93bb762e8f42028175afc5a5719398d4ddffc5a5e3d2994ad001211f8"
+      "sha256": "15007b3730dccb35a020c2133740c51c9a89e1da547df1ba97b011914e4f2532"
     },
     {
       "path": "../packages/freelog-type/src/widget.ts",
-      "sha256": "01cff61ff2b0c5e2e318161d29807329675d17d931181e1e2a9990017e36d587"
+      "sha256": "1e076b2c712ffeda709f7276590f8116e0e1717b7dfbe3cf20d92692715e326e"
     },
     {
       "path": "../packages/micro-app2/DEVELOP.zh-cn.md",
-      "sha256": "bfae7462683622d89b01739e507979d01b08c486fef7554ab9b219f6bd92b56e"
+      "sha256": "a1b83336231df793833b0e26e89dac12513ac8b198142783ceafa3b397ff9efa"
     },
     {
       "path": "../packages/micro-app2/dev/children/vite4/vite.config.js",
-      "sha256": "00adc0eedc363fb8b2449dbe1c4b114fcdb05f39841c2829cd036265dbd4ab54"
+      "sha256": "b138f2737d18848085aa9052516d200cc288e62284c738e750972c2ce7cac5dc"
     },
     {
       "path": "../packages/micro-app2/dev/main-vite/src/main.ts",
-      "sha256": "70d3b042f21917d2c7d041fc48f11e9644e7c2470ccea355ed210fc4143fae18"
+      "sha256": "f02187ef9aa366bf2621369e9b762968d3050a553eacb02258fb668d23b4407f"
     },
     {
       "path": "../packages/micro-app2/dev/main-vite/src/pages/vite.vue",
-      "sha256": "1afe83b702f5c84d867e92be0bd1480541631f2d1ed3bf8afa15c72f0fc74cc3"
+      "sha256": "233495f11345dcc807ff7c49d58a35dd621844ff8822820a235d6a68df92224f"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/README.md",
@@ -138,63 +138,63 @@
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/data.md",
-      "sha256": "1d1c2cfc543385fecaed069353a468dce28d18f97c6591cc5dd62c7a748276eb"
+      "sha256": "62d8a00d6f2acb588910beef18e399ad41abe658b257427dcffcbda2df0cc72f"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/dom-scope.md",
-      "sha256": "086e9a08ada1f4aa81adc7088af1883faa48c81f599fb40fc974e9accf19ecfe"
+      "sha256": "75ed59b634f15074e3b56682b6cdcdbd978e9af3b9df1806fc1f8c369ef4f6fd"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/keep-alive.md",
-      "sha256": "1a63348f9311e17208ba636c1436db7ff1ba3949e660293931a798ec7003b750"
+      "sha256": "05d6179429e61eaf1acd904ab3b9abc60d6573a09233c0ceee8a153df4e1e4ad"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/life-cycles.md",
-      "sha256": "ac2fefedb7e19a505a66d8774b3aac1096e5aa967d89d5b81b7496d363f186e5"
+      "sha256": "5152a2bcd4035adb2f67c1615ddc5330d2f324a2863ff7eb544dbccf3b8dc78a"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/native-mode.md",
-      "sha256": "b5f5227e4e575eee3968f58269208e90e6f0e7b26999d5a078dfb6c026e5d1c2"
+      "sha256": "d7eb8e13231e29ff9409a8fe96fa8e79c965c48a008a4a5e79499ac604afa5aa"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/plugins.md",
-      "sha256": "c92d6519e8e43d554ff203bf24104dea7b70307268b3df989415f8dd27ab8e05"
+      "sha256": "4735ba2c90b0c8611a83fe41131e257325387dba6f5414ee8dce3bc28d80e2d4"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/prefetch.md",
-      "sha256": "9fa787fd249b2c8d1d22c16cfd458c552faf83b01ea30e927eae833bb635017f"
+      "sha256": "e2068008282ac085a2ec2da3033bc355e0475c5f331a282eb8acfe2b8048a00d"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/router.md",
-      "sha256": "a88d5f69877364cccb33e1cf7c6d8909faaac85c4d1e05588e7ed18b702a35d3"
+      "sha256": "1cf66ad7d05bec97067c029ce6418b528554fbfcea37a4e868a467fb847dfedc"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/sandbox.md",
-      "sha256": "4c110c0c00e7e95606ae6e035048455487c4a91236d157a431a26dfa639c7ef5"
+      "sha256": "3e21848beacc8a428cd31613a8ade115cb9f003c0be35480f34bec1b86bc51fb"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/scopecss.md",
-      "sha256": "59f972f2c0fc5e05bf1788e893095accd719a71d7a5cbb099bda1aabdb84ab4d"
+      "sha256": "7f8da28ac0be6f964d30e1d56ec87698f951cbfe323a855dfb712f4777e0fb63"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/start.md",
-      "sha256": "7d3fbc74bfbdc2e9952b6d8e84083e0b738ea93186fe422bc2c3a00b2393dc14"
+      "sha256": "7506d96ee41314108c188839f6aaa65e9e8935f42821189300a91b5e3f75af5e"
     },
     {
       "path": "../packages/micro-app2/docs/zh-cn/static-source.md",
-      "sha256": "fbcff4310aacd0034631232f095c13b7b6ceffd1c1b292797591fbdc7b4ccdf8"
+      "sha256": "bd2a7c3de7291b310d1ee6b9274873e3be4d21237a1fbcae78c474eef5fed402"
     },
     {
       "path": "../packages/micro-app2/jest.config.js",
-      "sha256": "be4461e669cd53e278b2c9164cb124f8bc5aa88f60c04c64cf284b1364e60ced"
+      "sha256": "b13173a1d206afd7fdfe1e8e9a76647b3f92ad3eeabbecf7f4ba7e4442d56aa1"
     },
     {
       "path": "../packages/micro-app2/lib/index.d.ts",
-      "sha256": "b7a7ab61691e36032af1114057c292ba8c46db02babdd25f9711d286fff595ea"
+      "sha256": "87ddd4b8d7d07e05ba1f30bfca42c8c54fbdab7f10704a5899ce838ed747df4b"
     },
     {
       "path": "../packages/micro-app2/lib/index.esm.js",
-      "sha256": "829eaccf60a65140e46204c79d92f1d742e0c69c7b73d93b2420803c002ea26a"
+      "sha256": "86a6fb49eb7fac32558b952af34f96ef21a8902cae0bb4d32f8e6aba9f7f4811"
     },
     {
       "path": "../packages/micro-app2/package.json",
@@ -202,35 +202,35 @@
     },
     {
       "path": "../packages/micro-app2/rollup.config.js",
-      "sha256": "2637fb8621c30d5fc99398b639edf9d5ad6aa0d0f19e296f208f7beaf2e3c1d9"
+      "sha256": "863656040d84ec28cb8327f4bf471d51f9a16039bfcb92a56184cb0a29289d79"
     },
     {
       "path": "../packages/micro-app2/scripts/create_type.js",
-      "sha256": "aa37a81e622542069ad2c197455de4eaea029d291bcdb50143d499ebe6d4a3a3"
+      "sha256": "4ededa03e4ce73912b073dbcea5d82ab4b84014ea7352b27e7eea976e599d9f7"
     },
     {
       "path": "../packages/micro-app2/src/constants.ts",
-      "sha256": "ffa2a01c1f5dd13c434b99f1b3f1b40f07fe3ad48fd2f600e88591d3efa6bd6c"
+      "sha256": "3cc8c1c2a5617ede14f07e8218688c9f7b81a1a93a033e71242a8479810aa6ab"
     },
     {
       "path": "../packages/micro-app2/src/create_app.ts",
-      "sha256": "7fd7ab2501a0c44b974f323abfbbd2fda8763465501ba512284e8c7e128916c1"
+      "sha256": "3ecdc7cac82c4a50df4a04e44463943982ec5c78a387f2a68aa8489112fc1e5f"
     },
     {
       "path": "../packages/micro-app2/src/index.ts",
-      "sha256": "65eb3ae420ba4d68a305e31e1298b3c56e9cafd7f4d7c6e47ff0988a166e7f18"
+      "sha256": "bfa8d7f5c7348968275f49d423a0a2d472f67727f797bd251e052361a6883909"
     },
     {
       "path": "../packages/micro-app2/src/interact/event_center.ts",
-      "sha256": "7aa8890b3cd3e20a355637971036d8d55ad122070b5161490194cfb0fa3cbf79"
+      "sha256": "b7c3293245bece78442e6fb439ce0f055bdff437a4b3aa767f008fb2af9656ec"
     },
     {
       "path": "../packages/micro-app2/src/interact/index.ts",
-      "sha256": "1aa72d9f6e3222b033bc0f4d2dc2b8f7ac875eee871c00309b21557df031bc37"
+      "sha256": "f0d31a2edfe3f1efb9171c6b0e0742f75ff973a3d73e2ca477f11b83f723818a"
     },
     {
       "path": "../packages/micro-app2/src/libs/global_env.ts",
-      "sha256": "814d7fd9cc41639f282e2e6a979a553b0a3737b4262815664e61b94ba8aae30a"
+      "sha256": "b15c3bb680ba80f34f72b5bb1ecbbf8c6831c046c2957c2cc73c8a4dce9ac9fe"
     },
     {
       "path": "../packages/micro-app2/src/libs/utils.ts",
@@ -238,31 +238,31 @@
     },
     {
       "path": "../packages/micro-app2/src/micro_app.ts",
-      "sha256": "b80b73a249d8a9478354ab1bffb428717cb267d27b266375ddda7eef6df75ff2"
+      "sha256": "02030bd29f9593adb708f47598b6ad53d6ea3a59dac25ee2f938b34e89a2b4d6"
     },
     {
       "path": "../packages/micro-app2/src/micro_app_element.ts",
-      "sha256": "5910433b1ae263272796d10b1241702f2be359799b4762861c3f45dea583d8c8"
+      "sha256": "2013fa4569b2924161e66f26a8c0f588090ba177dfc41a74d985bcd3c0cc2a32"
     },
     {
       "path": "../packages/micro-app2/src/prefetch.ts",
-      "sha256": "9af52069f259c6fbcb7009f43b0ea08d5dd46f15d3b7ff037add1f3d68cfd190"
+      "sha256": "453985a0d8d45a1f2304396fac04864ee416472d13765cbffbfe63957b52a811"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/adapter.ts",
-      "sha256": "10bf4fed7d1624e64ca83e3d390e19041b46755810ea0fa062e92fe73eed895b"
+      "sha256": "611493d4ea598782b295ba7aaf2885cb53eaa6c9744f883d24516cf404bf8fa6"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/bind_function.ts",
-      "sha256": "6f2e15929fdfa590f8623191d3c70c9e168f68f66c182ac22e70b45c6b73e3cd"
+      "sha256": "577c0c4c783dbf71cf3d75aa3b424ad6b6d8526cdd475e01bc3d23c6323a7ec5"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/iframe/document.ts",
-      "sha256": "4a997125bd124e531ea0bae3dc8203df575adc48f68a7b44b9fbb754b9c45a8e"
+      "sha256": "7622be4d5115ccac5cfec8c7c1dde7be672b9ed5d5d44a1ecd2bda9c1bf98075"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/iframe/element.ts",
-      "sha256": "77b87b71ba50a7b9c0d61b3835ae57cd54026075e5e0d1339f4accf353acd99a"
+      "sha256": "3f2245fb62b3995fd7e8390a8c94c0b8fbeebe3d4ed4dc341e96098fae5f32dd"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/iframe/index.ts",
@@ -270,31 +270,31 @@
     },
     {
       "path": "../packages/micro-app2/src/sandbox/iframe/router.ts",
-      "sha256": "a6059353603600d34a206a4290d1c83837c7343d87356a631c444d264ebf0cd6"
+      "sha256": "5c04a2a1b6d7752fbdd4db5939d2eb0c3c8bfb798092e48506ad259a9addc7ec"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/iframe/window.ts",
-      "sha256": "a716ccd9663eaa320f06e00dcc44f8366eb5f850faa6e992019858e8139bf284"
+      "sha256": "1ebe825cbf33b2adedb17887cb49158a161d992e1057fa3ea16c585b83221060"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/request.ts",
-      "sha256": "f2e5ec3ba1109f5117aa0d5b207f4f6e7e5e4c18eaa98f7ee27371a01af58c4d"
+      "sha256": "5b467946a802ae0e023d7d61095899318c02bccc828a661760ca557b400ef03b"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/router/api.ts",
-      "sha256": "20b2b3d2042a8172de79dde0b00591e5d0c3d92621d9eb43abdf433e9ba63899"
+      "sha256": "00e83e14bb5a5ca7ab02dec8a7e4114a78aa78153aae2313d259a963c7da6a03"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/router/core.ts",
-      "sha256": "ce468871d0d4db6238752935f73dd14db75f5957ccfb5bcacc2577bd693849ab"
+      "sha256": "c70649a0760e7ab72099652860419c37e29bc4cc1c9fbf96fc0cac699fd66688"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/router/event.ts",
-      "sha256": "8d74e4711d2dc7600a82db756f42158d2d98cf0840e255d9b1205dfd44134569"
+      "sha256": "1dcdd10c8917732d5dd8b5ea780aa5bb13e4cfb1fb50bfeaacb0356fc156a739"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/router/history.ts",
-      "sha256": "472e0d86a9af02d1f7c47b9afa79a3c4876a99c440caa2640174ae02aa26a481"
+      "sha256": "4c4445b7c9f3fd14a789076b1ff2ad53b3de305814feea55ce273c81ca4a0f50"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/router/index.ts",
@@ -306,11 +306,11 @@
     },
     {
       "path": "../packages/micro-app2/src/sandbox/scoped_css.ts",
-      "sha256": "5399564f15549fbbf0944e683094acf15796024a2a55f2e59947811e086c9b33"
+      "sha256": "63009f895262577a702a2e60b18229bd091241615e8ecbe4994230ea2fb6b7cf"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/with/document.ts",
-      "sha256": "becaeef1132e7a034a2f72aca2ad28edfbdacf6d879fc07e297d2870db946fea"
+      "sha256": "b543a283dfd773c0136e21c9fe900f1ec884a4b4f342c482630b912ccd778d1d"
     },
     {
       "path": "../packages/micro-app2/src/sandbox/with/index.ts",
@@ -318,39 +318,39 @@
     },
     {
       "path": "../packages/micro-app2/src/sandbox/with/window.ts",
-      "sha256": "9435f5ea34b7e5df0689a042df247e1c1c3ec0b6da9448d4ba60b86cea4946a8"
+      "sha256": "0e2a7b9a8718f41afc16d63c7e71f4164368e3a1c2dd3f28ca497487dda4a1eb"
     },
     {
       "path": "../packages/micro-app2/src/source/fetch.ts",
-      "sha256": "168a424f1d47f5b09b552f26d59e49e25a3850f79440bbc9661756f742bb3306"
+      "sha256": "4a6ee101614eb49ba242dc425fa134aec125825315b695eb33504a879254bc27"
     },
     {
       "path": "../packages/micro-app2/src/source/index.ts",
-      "sha256": "6df32e1361572368125e8d73be27a8c8ac8a5716da8ffa86f067860187384ac3"
+      "sha256": "64fc2ce295233d38bc992a4a0d3adf2f60b3666b8c914028bdcfb41b5844dd14"
     },
     {
       "path": "../packages/micro-app2/src/source/links.ts",
-      "sha256": "54f35f8632310c55f731a80a3985a9b8bc55015b7e57e0e1268ed99b1a2d9f1d"
+      "sha256": "d4cc5f958450a11481802b868188bc8f79f70a368fc19068ba5267c3c95bd7cb"
     },
     {
       "path": "../packages/micro-app2/src/source/loader/html.ts",
-      "sha256": "ca46d2638d765087df0ff15a02b77ceb82fd3950e5094806ab903327707d5560"
+      "sha256": "a5e7a88aae3807677e35696a2fb24edeb689e2f86fde9b056b3ac077894be35c"
     },
     {
       "path": "../packages/micro-app2/src/source/patch.ts",
-      "sha256": "db4fca51d3c743fac9d16295e736e6411ce43080b33a804d36b6ea6e8d3a5945"
+      "sha256": "87e67ba90c441705c027536fe9d072633880b0e6f362e554ea7b728c4b27e643"
     },
     {
       "path": "../packages/micro-app2/src/source/scripts.ts",
-      "sha256": "5de2ac681a1aeecfb25db597984a7164abfbea5bb310484242032399328d8a4b"
+      "sha256": "526e33249ec7b2058af02392f5f0e17f1b65c3a33d193db77ee29ab9419d2ff6"
     },
     {
       "path": "../packages/micro-app2/src/source/source_center.ts",
-      "sha256": "e87f6d1fa578e74812566051776733c00f19abc1825b69205c449c78a7883ed9"
+      "sha256": "21c388b4ce848148397ca78ec40f344a70da1a1f04fb09a288cb020b2ffbca65"
     },
     {
       "path": "../packages/micro-app2/typings/index.d.ts",
-      "sha256": "7446618b12d0abf982045159305f95bbc61b2ff952c588d766caa6cc1a274225"
+      "sha256": "af21d68a51f587b19f38b33d641b8658c57c7cbe9ad96d00a77ae7f94b50945d"
     },
     {
       "path": "../packages/micro-app2/typings/window.d.ts",
@@ -358,27 +358,27 @@
     },
     {
       "path": "../packages/mobile-ui/src/App.tsx",
-      "sha256": "9683efe0f773a754d1fd90d0542992980c0a24c114cb9eca1e7337f71fed4c5d"
+      "sha256": "a1e6b110debefcf345916f0dd2478eeda5ff4f2782738f80abd386368232ae1a"
     },
     {
       "path": "../packages/mobile-ui/src/main.tsx",
-      "sha256": "88825a0861f34f667a180c6f7a728913baafe2a3a280063f25736279f8946d65"
+      "sha256": "76ad4b2087ff90d2e9c80343d52318ec9f24addb0b2544d1bd0914ce1a20c359"
     },
     {
       "path": "../packages/mobile-ui/vite.config.ts",
-      "sha256": "5fec9e61b6ac37c40faeefa089ec1cc683347f0bb442a8f80b40b652e0781172"
+      "sha256": "8fe8d998a8cf47fa5ddc1b523d4a09c151e6e358e15559252eb4d145c07eb44d"
     },
     {
       "path": "../packages/pc-ui/src/App.tsx",
-      "sha256": "8107212c592056f861aff99a4990b455fc0d4764d979b29812f0a297927b93eb"
+      "sha256": "a8cb1c13207de3e420b4326342e6b17d5cef95f349418148509c800719d65235"
     },
     {
       "path": "../packages/pc-ui/src/main.tsx",
-      "sha256": "63d8ceb6f5868f81245616f23b8de5f64b56c7c9be08fcdb3ccb6b713dce1ded"
+      "sha256": "c3f10d9b2c65a723468968eab754f78952609fc8c80c32758e3099c96d98fa46"
     },
     {
       "path": "../packages/pc-ui/vite.config.ts",
-      "sha256": "81820b12f0e9b862846e406d89bef341fcf3c70d3b2f87d87e1ed354f3cb5547"
+      "sha256": "190fe5ff7fc2ee89234d2e3e67ec315ebd847ebf8cab71bc50dcde01a0abb4d2"
     },
     {
       "path": "../pnpm-lock.yaml",
@@ -386,7 +386,76 @@
     },
     {
       "path": "../pnpm-workspace.yaml",
-      "sha256": "d7ee7a1c65e13e1185931b793b0fd74928d3ae7449b1805ad6d557c933e32f1d"
+      "sha256": "b963440fb82421b460a83e23b69a82c0c7da49108d9873b7efe46e6b3a7f073e"
+    },
+    {
+      "path": "../packages/docs/api/user.md",
+      "sha256": "74cdc73307d2ad8e66903e6b061dfe9996883d9ebd8b3aa935d529c3f7dc6f1f"
+    },
+    {
+      "path": "../packages/freelog-runtime-api/src/services/api/modules/exhibit.ts",
+      "sha256": "f8e623ff35e3abfe047821b2c7853d2943b1a79cc510840730a2c1bce1cb808a"
+    },
+    {
+      "path": "../packages/freelog-runtime-core/package.json",
+      "sha256": "99ccc0b6cbabe47e4f7590f49f376fdb411166e6b6cfc465cbee043baef967fa"
+    },
+    {
+      "path": "../packages/freelog-runtime-core/src/bridge/eventType.ts",
+      "sha256": "3c65ca5a5e7d1630476d12f1f1627468f6ee8e649ff0bcc475d5cb8969ec5ae0"
+    },
+    {
+      "path": "../packages/freelog-runtime-core/src/structure/hashc.ts",
+      "sha256": "0766d69b2b1f657deb0135eb38c90a9c6d1cc3b17e47c9f7e19f202144204f5a"
+    },
+    {
+      "path": "../packages/freelog-runtime-core/src/structure/loginWindow.ts",
+      "sha256": "b568a8f7267f0f0afcdf2ac02c225fc0d46a5781f7873b155c574691c2c410b7"
+    },
+    {
+      "path": "../packages/freelog-runtime-core/src/structure/user.ts",
+      "sha256": "d5d19f577ce10ede72f476aab4056c94a88aa64652c4117e27c363deaea8d635"
+    },
+    {
+      "path": "../packages/micro-app2/dev/children/react16/src/router.js",
+      "sha256": "a0a090304e108a4acae18c1417ac9e822190a9b11c35049204560b30cb840cab"
+    },
+    {
+      "path": "../packages/micro-app2/dev/children/vue3/src/main.js",
+      "sha256": "1509a2e0d169529389215845afb5bd47671d9df618df65c5b821af48f562c9a8"
+    },
+    {
+      "path": "../packages/micro-app2/src/app_manager.ts",
+      "sha256": "6f7a2879302faf7f0f4c4d301eed7d5bdef952068c8aee4fb65d8d27002a5936"
+    },
+    {
+      "path": "../packages/micro-app2/src/interact/lifecycles_event.ts",
+      "sha256": "e53c0ec3a23c1acea64b1d3d6b1354c8bf973290ebea58eb557cf7120c282aec"
+    },
+    {
+      "path": "../packages/micro-app2/src/libs/nest_app.ts",
+      "sha256": "9eedb075894376d561e3284b052b6895f14aeaff45ac79db76a651982ff1c6a1"
+    },
+    {
+      "path": "../packages/micro-app2/src/polyfill/jsx-custom-event.ts",
+      "sha256": "fc15a33a4a97b8d716c04311eff0f6ccef72f4c5f8417c24a8fedaad0da8b182"
+    },
+    {
+      "path": "../packages/micro-app2/src/sandbox/iframe/special_key.ts",
+      "sha256": "1f3581fa161b06eb0adca5218d64d4689cb64554d75cf3862b0a9cf1bfd78acb"
+    },
+    {
+      "path": "../packages/micro-app2/src/source/load_event.ts",
+      "sha256": "a79d8f19e3ffc239043653ac86c5dadefdfda6ef90dbeac93b8de9fc0f25f6e0"
+    },
+    {
+      "path": "../packages/pc-ui/src/views/login.tsx",
+      "sha256": "89173064c0f27af2887437b304f66ebfd5f8a3522687866117b2f6103914dd9e"
+    },
+    {
+      "path": "../packages/pc-ui/src/views/useLoginWindow.ts",
+      "sha256": "280a262eb33441fddd02de4eb8701d5c629ce027bc0b8b6a8469526daf8352cb"
     }
-  ]
+  ],
+  "textEncoding": "utf8-lf"
 }
