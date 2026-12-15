@@ -138,7 +138,7 @@ freelog-cli login --cwd "<工作目录的绝对路径>"
 
 ## Freelog CLI Agent Skill 安装
 
-Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelogfe/freelog-runtime-cli/blob/7e9be0af401f572e4b4a52e8a06d9caf2d4de9e9/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
+Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelog-community/freelog-cli/blob/003a75e6f3b066bc52e78ff9a134e3599280bb22/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
 
 支持 `gh skill` 的 GitHub CLI 可安装到 Codex 用户范围。在本仓库根目录安装当前本地内容：
 

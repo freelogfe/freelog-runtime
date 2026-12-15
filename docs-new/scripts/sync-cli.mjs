@@ -49,7 +49,7 @@ function formatTableRow(line) {
   return result + formatSelectorExamples(line.slice(cursor))
 }
 
-export function transformCli(body, relative, linkAnchors = new Map(), renderer, revision) {
+export function transformCli(body, relative, linkAnchors = new Map(), renderer, revision, cliRepository) {
   // Block token maps exclude fenced/indented examples and prose with table-like pipes.
   const tableRows = new Set(renderer?.parse(body, {}).filter((token) => token.type === 'tr_open' && token.map).map((token) => token.map[0]))
   const formatted = body.split('\n').map((line, index) => tableRows.has(index) ? formatTableRow(line) : line).join('\n')
@@ -58,7 +58,8 @@ export function transformCli(body, relative, linkAnchors = new Map(), renderer, 
     const [file, anchor] = target.split('#')
     const sourceTarget = path.posix.normalize(path.posix.join(path.posix.dirname(relative), file))
     if (revision && sourceTarget === '../skills/freelog-cli/SKILL.md') {
-      return `https://github.com/freelogfe/freelog-runtime-cli/blob/${revision}/skills/freelog-cli/SKILL.md${anchor ? '#' + anchor : ''}`
+      if (!cliRepository) throw new Error('CLI 包元数据缺少有效的 GitHub 仓库地址，无法生成 Skill 链接')
+      return `${cliRepository}/blob/${revision}/skills/freelog-cli/SKILL.md${anchor ? '#' + anchor : ''}`
     }
     const destination = file.replace(/(^|\/)README\.md$/, '$1index.md')
     return destination + (anchor ? '#' + normalizeCliAnchor(anchor, linkAnchors.get(sourceTarget)) : '')
@@ -75,6 +76,8 @@ export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFi
   const inputs = (await filesIn(source)).filter((f) => f.endsWith('.md'))
   if (!inputs.some((f) => path.relative(source, f) === 'README.md')) throw new Error('CLI 手册缺少 README.md')
   const pkg = JSON.parse(await readFile(path.join(root, 'packages/cli/package.json'), 'utf8'))
+  const repositoryUrl = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url
+  const cliRepository = repositoryUrl?.match(/^(?:git\+)?(https:\/\/github\.com\/[\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/u)?.[1]
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
   let revision, dirty
   try {
@@ -108,7 +111,7 @@ export async function syncCli({ cliRoot, target = path.join(site, 'cli'), lockFi
     [...renderer.render(raw).matchAll(/\bid="([^"]+)"/g)].map((match) => match[1])
   ]))
   const pages = originals.map(({ relative, raw }) => {
-    const content = transformCli(raw.replaceAll('\r\n', '\n'), relative, linkAnchors, renderer, release.releaseCommit ?? revision)
+    const content = transformCli(raw.replaceAll('\r\n', '\n'), relative, linkAnchors, renderer, release.releaseCommit ?? revision, cliRepository)
     return { source: relative, target: cliPage(relative), raw, content }
   })
   await mkdir(target, { recursive: true })

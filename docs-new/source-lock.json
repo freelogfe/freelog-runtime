@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "cliHandbookVersion": "1.0.0",
   "cliPackageVersion": "1.0.0",
-  "revision": "7e9be0af401f572e4b4a52e8a06d9caf2d4de9e9",
+  "revision": "003a75e6f3b066bc52e78ff9a134e3599280bb22",
   "dirty": false,
   "sourceDirectory": "docs",
   "channel": "published",
   "releaseTag": "@freelog/cli@1.0.0",
-  "releaseCommit": "7e9be0af401f572e4b4a52e8a06d9caf2d4de9e9",
+  "releaseCommit": "003a75e6f3b066bc52e78ff9a134e3599280bb22",
   "transforms": [
     "README→index links and renderer-matched anchors",
     "source and Node scope notice",
@@ -18,8 +18,8 @@
     {
       "source": "agent/agent-quickstart.md",
       "target": "agent/agent-quickstart.md",
-      "sourceSha256": "da1311609a9320eae9583b4ee4ead36717362846ad1cb67747baec55b37bab4c",
-      "generatedSha256": "d276a7972b7749ff1af72ca382e6e13ea49245a5b4f64261db4caf6be5ce9320"
+      "sourceSha256": "2ab8433737235dc5beb67c7c68cd1263a19ae541b300a641b3e2add0d1251e1f",
+      "generatedSha256": "c7542d16afadf13e99374ac74e1383a334fe2e60e8787e652ae5bf654f466afe"
     },
     {
       "source": "agent/publish-agent-example.md",
@@ -36,7 +36,7 @@
     {
       "source": "README.md",
       "target": "index.md",
-      "sourceSha256": "d285fcbe64a9755a943743e6582fbbb30ad1bcf2c33bdb43e05eca8ff5920012",
+      "sourceSha256": "1ca459eff92b8c4a30bd3d0ec462bb0d642d848deb4c02ef4a3f8182218b22de",
       "generatedSha256": "5400fb90b177491dfa30853d12dc17cf6badbbff6524ebcc242389e517d770bb"
     },
     {

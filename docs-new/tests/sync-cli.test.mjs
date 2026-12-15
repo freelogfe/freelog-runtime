@@ -140,9 +140,11 @@ test('发布手册允许补记版本记录，拒绝未发布的手册改动', as
     const lockFile = path.join(root, 'lock.json')
     await mkdir(path.join(docs, 'agent'), { recursive: true })
     await mkdir(pkg, { recursive: true })
-    await writeFile(path.join(pkg, 'package.json'), '{"name":"@freelog/cli","version":"0.10.4"}')
+    await writeFile(path.join(pkg, 'package.json'), JSON.stringify({
+      name: '@freelog/cli', version: '0.10.4', repository: { url: 'git+https://github.com/docs-fixture/cli.git' }
+    }))
     await writeFile(path.join(docs, 'README.md'), '# 手册\n')
-    await writeFile(path.join(docs, 'agent', 'guide.md'), '# Agent\n\n[Skill](../../skills/freelog-cli/SKILL.md)\n')
+    await writeFile(path.join(docs, 'agent', 'guide.md'), '# Agent\n\n[Skill](../../skills/freelog-cli/SKILL.md#skill-安装示例)\n')
     execFileSync('git', ['init', '-q', root])
     const git = (...args) => execFileSync('git', ['-c', 'user.name=Docs Fixture', '-c', 'user.email=docs@example.invalid', '-c', 'commit.gpgsign=false', '-c', `core.hooksPath=${path.join(root, 'no-hooks')}`, ...args], { cwd: root, encoding: 'utf8' })
     git('add', 'docs', 'packages')
@@ -158,7 +160,8 @@ test('发布手册允许补记版本记录，拒绝未发布的手册改动', as
     assert.equal(record.channel, 'published')
     assert.equal(record.cliHandbookVersion, record.cliPackageVersion)
     assert.equal(record.releaseCommit, releaseCommit)
-    assert.match(await readFile(path.join(target, 'agent', 'guide.md'), 'utf8'), new RegExp(`/blob/${releaseCommit}/skills/freelog-cli/SKILL\\.md`))
+    const guide = await readFile(path.join(target, 'agent', 'guide.md'), 'utf8')
+    assert.ok(guide.includes(`https://github.com/docs-fixture/cli/blob/${releaseCommit}/skills/freelog-cli/SKILL.md#skill-安装示例`))
     const before = await readFile(lockFile, 'utf8')
     await writeFile(path.join(docs, '版本记录.md'), "---\ncliVersion: '1.0.0'\n---\n\n# 发布记录\n")
     git('add', 'docs')
