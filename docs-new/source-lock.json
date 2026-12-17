@@ -5,7 +5,9 @@
   "revision": "90aae40e4473f4ead4d893579f0b63b3cc1d8238",
   "dirty": false,
   "sourceDirectory": "docs",
-  "channel": "development",
+  "channel": "published",
+  "releaseTag": "@freelog/cli@1.0.1",
+  "releaseCommit": "90aae40e4473f4ead4d893579f0b63b3cc1d8238",
   "transforms": [
     "README→index links and renderer-matched anchors",
     "source and Node scope notice",
@@ -16,7 +18,7 @@
     {
       "source": "agent/agent-quickstart.md",
       "target": "agent/agent-quickstart.md",
-      "sourceSha256": "bba45b0de712d4278988c1b39958e0566cbc89e2675cb1ba335ea0fd07ebed8a",
+      "sourceSha256": "f7db027d1f24ce0947730de51ba67261b93516833fbc4b3d444d250dd63fd4e5",
       "generatedSha256": "27dd9c1a0c08fd7da77e3738c5a62d08ce8085bd6b6027bb7d66a9a90bbc810c"
     },
     {
@@ -34,7 +36,7 @@
     {
       "source": "README.md",
       "target": "index.md",
-      "sourceSha256": "89310c563852649132dca9fdd0231650888c65c27dae72810470d8ac751e5e23",
+      "sourceSha256": "e3324622e0855436185255668e6526942313474ef5b0c122dae535cd3c87ad3d",
       "generatedSha256": "dcc8491aecb7bbe7080fde1a46a577f38d2c5ff4749962d51858989ce4a10369"
     },
     {
