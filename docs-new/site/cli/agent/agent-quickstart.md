@@ -7,7 +7,7 @@
 
 适用于让 Agent 使用 `@freelog/cli` 办理发行、更新和其它平台任务的用户。实际参数以配套手册的[命令参考](../命令参考/index.md)为准。
 
-> CLI 1.0.0 只连接生产环境。执行写入前请用户确认生产账号、目标和动作，再按对应任务手册操作。支持范围见[版本记录](../版本记录.md)。
+> CLI 1.0.1 只连接生产环境。执行写入前请用户确认生产账号、目标和动作，再按对应任务手册操作。支持范围见[版本记录](../版本记录.md)。
 
 ## 安装并核对版本
 
@@ -138,7 +138,7 @@ freelog-cli login --cwd "<工作目录的绝对路径>"
 
 ## Freelog CLI Agent Skill 安装
 
-Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelog-community/freelog-cli/blob/003a75e6f3b066bc52e78ff9a134e3599280bb22/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
+Skill 教 Agent 如何操作；它不安装 CLI，也不赋予业务权限。仓库文件位于 [skills/freelog-cli/SKILL.md](https://github.com/freelog-community/freelog-cli/blob/90aae40e4473f4ead4d893579f0b63b3cc1d8238/skills/freelog-cli/SKILL.md)，安装前确认其规则与本次 CLI／手册版本相符。
 
 支持 `gh skill` 的 GitHub CLI 可安装到 Codex 用户范围。在本仓库根目录安装当前本地内容：
 
