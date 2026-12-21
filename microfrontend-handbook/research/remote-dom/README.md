@@ -35,6 +35,11 @@
 | 版本固定后如何撤权、复用字节与切换加载器 | [不可变快照与服务端授权网关](snapshot-design.md) | [真实分块、通知补发、缓存与新旧共存](snapshot-results.md) |
 | 把以上实验组装成可运行的内核 | [架构决策、接口与源码阅读路径](kernel-design.md) | [双项目与 micro-app2 对照、组合故障和复现](kernel-results.md) |
 | 登录后继续购买，换账号后隔离数据 | [会话、授权与订单的执行顺序](session-design.md) | [并发登录、私密节点、退出换号和交易验证](session-results.md) |
+| 旧主题能否沿用 freelogApp，权限怎样收回 | [SDK 兼容层设计](sdk-design.md) · [65 项清单](sdk-inventory.md) | [两套应用的调用、路由与回收对照](sdk-results.md) |
+| 节点已按主题选版，新内核应承担哪些职责 | [单版本内核与同版插件挂载](migration-design.md) | [小说、音乐、播客与三款插件实测](migration-results.md) |
+| 允许重写入口与 SDK，怎样完全移除 micro-app2 | [独立内核与实例生命周期](independent-design.md) | [六个源码工程与两版浏览器实测](independent-results.md) |
+| 第三方应用如何隔离，哪些 SDK 能力仍可同步 | [跨站执行与信任模型](trust-design.md) | [窗口、端口与网关权限实测](trust-results.md) |
+| 如何保留阅读与播放界面，又不向第三方交付原文和媒体 | [付费资源的安全交付](delivery-design.md) | [六个工程的内容隔离与撤权实测](delivery-results.md) |
 | 选择平台架构 | [受控插件](plugins.md) · [自由主题](themes.md) | 以表单、SVG、同步操作、路由和凭据边界比较 |
 
 ## 1. 先分清组件方案里的三棵树

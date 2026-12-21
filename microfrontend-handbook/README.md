@@ -74,6 +74,11 @@
 - 想让展示版本切换时的分块仍然一致，读[不可变资源快照与服务端授权网关](research/remote-dom/snapshot-design.md)，再看[撤权补发、缓存与新旧共存实验](research/remote-dom/snapshot-results.md)。
 - 想从零读懂下一代运行时，先看[最小内核的边界、流程与源码](research/remote-dom/kernel-design.md)，再按[双项目和 micro-app2 对照](research/remote-dom/kernel-results.md)检查哪些行为可以迁移。
 - 登录回调里有异步购买，先看[登录与授权切换的设计](research/remote-dom/session-design.md)，再用[并发登录、私密节点与换号实测](research/remote-dom/session-results.md)判断哪些操作能够延续。
+- 想知道旧主题能否直接接入新内核，先查[freelogApp 兼容层设计](research/remote-dom/sdk-design.md)，再看[65 个成员](research/remote-dom/sdk-inventory.md)和[两套项目的实测差异](research/remote-dom/sdk-results.md)。
+- 设计新版本运行时，先看[节点选版与同版插件挂载](research/remote-dom/migration-design.md)，再核对[小说、音乐、播客和三款插件的真实构建实验](research/remote-dom/migration-results.md)。
+- 如果允许改造主题与插件，从[脱离 micro-app2 的独立内核和新 SDK](research/remote-dom/independent-design.md)开始，再看[六个工程改造后的验证结果](research/remote-dom/independent-results.md)。
+- 接入第三方主题和插件前，先确定[跨站隔离、信任模型和同步 SDK 的边界](research/remote-dom/trust-design.md)，再核对[浏览器与授权网关的拒绝路径](research/remote-dom/trust-results.md)。
+- 想让主题自己设计阅读器和播放器，又不向它交付付费内容，先看[付费资源的安全交付](research/remote-dom/delivery-design.md)，再看[正文、音频、视频与撤权实测](research/remote-dom/delivery-results.md)。
 - 遇到故障，从[症状与第一份证据](reference/README.md)进入。已知道函数名就查[源码职责索引](reference/13-术语与源码索引.md)。
 - 想核对实验结论，查看[验证记录与适用范围](reference/validation.md)。教学宿主直接装配阅读器，真实节点由主应用装配主题，再由主题挂载插件。
 - 准备维护这本手册，先看[课程设计与文件分工](reference/课程设计.md)。那里写明每个模块的输入、每个文件负责的问题，以及下一课会拿走什么。

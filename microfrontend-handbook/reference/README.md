@@ -49,6 +49,11 @@
 | 热更新混版、通知丢失、缓存命中后撤权或加载器回退 | [不可变快照与服务端授权网关](../research/remote-dom/snapshot-design.md) · [分块、存储与真实 micro-app2 共存实验](../research/remote-dom/snapshot-results.md) |
 | 从多轮实验收敛出可运行的内核，判断旧引擎能否替换 | [内核架构和源码阅读顺序](../research/remote-dom/kernel-design.md) · [双项目、双引擎和组合故障验证](../research/remote-dom/kernel-results.md) |
 | 登录后购买中断、签约面板争用、退出换号 | [会话与授权协调](../research/remote-dom/session-design.md) · [续办、私密节点与交易边界验证](../research/remote-dom/session-results.md) |
+| SDK 兼容、成员缺失、实例权限与回退 | [兼容层设计](../research/remote-dom/sdk-design.md) · [65 项清单](../research/remote-dom/sdk-inventory.md) · [双项目核对](../research/remote-dom/sdk-results.md) |
+| 节点选版、同版插件挂载与登录回跳 | [单版本内核设计](../research/remote-dom/migration-design.md) · [六份构建实测](../research/remote-dom/migration-results.md) |
+| 独立内核、SDK 与业务源码改造 | [从阅读器理解实例树](../research/remote-dom/independent-design.md) · [六个工程的浏览器验证](../research/remote-dom/independent-results.md) |
+| 第三方应用能读取什么，谁有权签约 | [跨站隔离与信任模型](../research/remote-dom/trust-design.md) · [窗口、权限与同步快照实测](../research/remote-dom/trust-results.md) |
+| 主题能否自定义播放器，又看不到付费资源 | [付费内容的交付边界](../research/remote-dom/delivery-design.md) · [正文、音视频与撤权实测](../research/remote-dom/delivery-results.md) |
 | 第一次接入节点 | [平台对象与启动流程](platform/平台对象与启动流程.md) · [插件接入示例](platform/插件接入示例.md) |
 | 检查自己是否掌握 | [六道诊断题与最小沙箱](00-学习路线与浏览器基础.md) · [自测与答案](practice/自测与答案.md) · [分阶段综合题](practice/综合设计题.md) |
 | 核实当前实现 | [版本基线](maintenance/版本基线.md) · [本地源码清单](../sources.json) · [技术栈清单](../technical-sources.json) · [验证记录](validation.md) |
