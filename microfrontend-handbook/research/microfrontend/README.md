@@ -45,9 +45,16 @@
 
 ### [05 JavaScript 隔离与生命周期](05-javascript-sandbox/README.md)
 
+- 接手本地 MicroApp，先从[两套沙盒的执行路径](../../microapp/01-sandbox.md)追一次赋值与 DOM 查询，核对[17 组浏览器对照](../../microapp/01-sandbox.validation.md)。
 - 页面已经退出，旧回调仍能写入或后台连接还在，读[JavaScript 副作用与资源归属](05-javascript-sandbox/01-side-effects.md)，再用[双项目实验](05-javascript-sandbox/01-side-effects.validation.md)检查执行顺序、服务端连接和旧文档引用。
 - 两个应用共用 SDK、模块互相影响，或移除 iframe 后内存不降，读[JavaScript 执行环境与回收](05-javascript-sandbox/02-realm-isolation.md)，再看[Proxy、同源窗口与跨站 iframe 对照](05-javascript-sandbox/02-realm-isolation.validation.md)。
 - 想知道 freelogApp 能否原样跨窗口调用，读[通信与对象代理](05-javascript-sandbox/03-realm-bridge.md)，用[接口清单](05-javascript-sandbox/03-realm-bridge.inventory.md)查方法，再核对[登录、订阅与对象身份](05-javascript-sandbox/03-realm-bridge.validation.md)。
 - 想给完整主题保留原生文档，读[同源独立窗口架构](05-javascript-sandbox/04-window-runtime.md)，再用[双项目与 micro-app2 的对照](05-javascript-sandbox/04-window-runtime.validation.md)检查脚本顺序、DOM 归属和旧窗口回收。
+
+### 框架实现
+
+- [MicroApp](../../microapp/README.md) 的新版 HTML 仍配旧脚本，先追[加载、执行和缓存](../../microapp/02-source-and-cache.md)。
+- [qiankun 3.1.0](../../qiankun-v3/README.md) 的入口、模块和沙盒各自如何工作，见[两个框架的实现对照](../../framework-comparison/README.md)。
+- MicroApp 插件已关闭但后台仍在运行，对照[通信与退出路径](../../microapp/03-instance-and-cleanup.md)和[双浏览器实验记录](../../microapp/04-browser-lab.md)。
 
 [研究总目录](../README.md) · [下一方向 · Freelog 运行时](../runtime/README.md)

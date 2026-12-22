@@ -37,6 +37,15 @@
 
 **验证设计**　做[第六问](reference/practice/综合设计题.md#q6)。挑出自己的协议中一条引擎没有直接保证的行为，写下函数、分支和反例。
 
+### 框架源码与实验
+
+| 阅读入口 | 适合解决的问题 |
+| --- | --- |
+| [MicroApp · 课程与 10 个专题](microapp/README.md) | 深入 [with 名称查找](microapp/09-with-bindings.md)与 [iframe 的执行环境和事件](microapp/10-iframe-realm.md)，追踪同名换版和卸载 |
+| [qiankun 3.1.0 · 9 个专题](qiankun-v3/README.md) | 从调度、加载走到 [Compartment 与 Membrane](qiankun-v3/07-compartment-membrane.md)、[模块绑定](qiankun-v3/08-module-bindings.md)与[模块图](qiankun-v3/09-module-graph.md) |
+| [两个框架逐项对照](framework-comparison/README.md) · [14 个场景实测](framework-comparison/03-browser-lab.md) | 用同一份阅读器区分实例、样式、缓存和迟到回调 |
+| [JavaScript 沙盒逐行对照](framework-comparison/04-js-semantics.md) · [33 个场景实测](framework-comparison/05-js-lab.md) | 用小说与播客主题片段验证根节点、共享构造器和闭包归属 |
+
 ## 第四阶段　接管 Freelog 运行时
 
 | 模块 | 按顺序读 | 读完能做什么 |

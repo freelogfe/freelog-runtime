@@ -12,6 +12,10 @@
 | [Freelog 运行时](runtime/README.md) | 从展品加载到实例销毁，划清授权、SDK 和第三方代码的权限边界。 |
 | [可信渲染与音视频](trusted-rendering/README.md) | 从小说翻页、频谱和字幕出发，区分主题可设计的界面与宿主保管的内容。 |
 
+## 框架实现单独查阅
+
+[MicroApp 本地分支](../microapp/README.md) · [qiankun 3.1.0](../qiankun-v3/README.md) · [实现对照与浏览器记录](../framework-comparison/README.md)
+
 ## 从具体问题进入
 
 ### [微前端基础与隔离](microfrontend/README.md)
@@ -40,7 +44,8 @@
 | [02 场景图、交互与动画](trusted-rendering/02-scene-interaction/README.md) | 如何把图层、手势、状态和连续动画组合成可中断的交互？ |
 | [03 GPU 与独立渲染线程](trusted-rendering/03-gpu-rendering/README.md) | 主线程繁忙时，谁负责绘制、输入预测和停止输出？ |
 | [04 音视频管线与流式交付](trusted-rendering/04-media-pipeline/README.md) | 如何让频谱、歌词、音画和分段授权共用一条可靠的时间线？ |
-| [05 DRM 与受保护输出](trusted-rendering/05-media-protection/README.md) | 进入系统全屏或投送到其他设备后，谁负责许可和撤权？ |
+| [05 DRM 与受保护输出](trusted-rendering/05-media-protection/README.md) | 如何选择多 DRM 路径，并在换钥、全屏或投送时控制授权？ |
+| [06 内容生产与授权交付](trusted-rendering/06-content-delivery/README.md) | 如何从一次上传生成可复用密文，并在换版与撤权后安全回收？ |
 
 ## 如何使用这些结论
 

@@ -2,6 +2,13 @@
 
 [课程首页](../README.md) · [完整源码索引](13-术语与源码索引.md) · [课程设计与文件分工](课程设计.md)
 
+## 按框架读源码
+
+- [MicroApp](../microapp/README.md) 统一收录第 13 至 18 课、沙盒、加载、生命周期、回归实验和分支维护。
+- [qiankun 3.1.0](../qiankun-v3/README.md) 从手动加载和路由注册出发，追踪同一实例的执行和退出。
+- [横向对照](../framework-comparison/README.md) 按问题查两边的断点，[浏览器实验](../framework-comparison/03-browser-lab.md)记录 14 个场景的输入和输出。
+- [JavaScript 沙盒深读](../framework-comparison/04-js-semantics.md) 逐行对照 with、iframe、Compartment、Membrane 与 ESM，[33 个场景](../framework-comparison/05-js-lab.md)包括小说与播客主题片段。
+
 ## 先确定最早出错的地方
 
 | 看到了什么 | 第一份证据 | 找到之后 |
@@ -12,7 +19,7 @@
 | 手动插入脚本后拿不到库导出 | 节点标记、最终脚本位置、读取导出的窗口 | [DOM 插入](../microapp/16.md) · [前端库](../freelog/20.md) |
 | 按一次后退却请求两次 | 恢复前后的两个位置、完整 state、实际收到事件的应用 | [导航回放](../labs/routing.md) · [节点策略](../freelog/21.md) |
 | 已登录，某个插件没收到通知 | 文档是否重建、有哪些待完成调用、哪组监听被执行 | [回调时序](../freelog/22.md) |
-| 已改源码，浏览器还在跑旧版 | 消费者入口和最终下载的产物 | [补丁验证](../freelog/23.md) · [维护与发布](maintenance/维护与发布.md) |
+| 已改源码，浏览器还在跑旧版 | 消费者入口和最终下载的产物 | [补丁验证](../freelog/23.md) · [维护与发布](../microapp/08-维护与发布.md) |
 
 其他现象查[排障表](maintenance/按症状排障.md)。每次先保留一个失败样本和一个只改变一项条件的正常样本。
 
@@ -21,10 +28,10 @@
 | 我现在要做什么 | 对应资料 |
 | --- | --- |
 | 查执行环境或构建器的细节 | [浏览器与模块](../foundations/deep/browser.md) · [Vite](../foundations/deep/vite.md) · [Webpack 与 Federation](../foundations/deep/webpack.md) |
-| 给设计做评审 | [评审单与反例](design/架构评审.md) · [设计与实现对照](design/设计与实现对照.md) |
+| 给设计做评审 | [评审单与反例](design/架构评审.md) · [设计与实现对照](../microapp/05-设计与实现对照.md) |
 | 第一次接入节点 | [平台对象与启动流程](platform/平台对象与启动流程.md) · [插件接入示例](platform/插件接入示例.md) |
 | 检查自己是否掌握 | [六道诊断题与最小沙箱](00-学习路线与浏览器基础.md) · [自测与答案](practice/自测与答案.md) · [分阶段综合题](practice/综合设计题.md) |
-| 核实当前实现 | [版本基线](maintenance/版本基线.md) · [本地源码清单](../sources.json) · [技术栈清单](../technical-sources.json) · [验证记录](validation.md) |
+| 核实当前实现 | [版本基线](../microapp/07-版本基线.md) · [本地源码清单](../sources.json) · [技术栈清单](../technical-sources.json) · [验证记录](validation.md) |
 
 ## 按研究问题查资料
 
@@ -53,6 +60,8 @@
 | 浮层移出去后键盘失效，返回页面还有旧遮罩 | [节点归属、焦点与事件委托](../research/microfrontend/04-iframe-integration/05-document-migration.md) · [菜单按键和销毁重建对照](../research/microfrontend/04-iframe-integration/05-document-migration.validation.md) |
 | 保活页面的弹窗丢失，或旧文档一直无法释放 | [实例、文档与浮层的生命周期](../research/microfrontend/04-iframe-integration/06-dom-ownership.md) · [内存探针和堆快照](../research/microfrontend/04-iframe-integration/06-dom-ownership.validation.md) |
 | 计时器停了却仍占内存，旧 Promise 覆盖新页面 | [JavaScript 资源归属与退出](../research/microfrontend/05-javascript-sandbox/01-side-effects.md) · [回调顺序、连接与请求对照](../research/microfrontend/05-javascript-sandbox/01-side-effects.validation.md) |
+| MicroApp 的 with、iframe、inline 和 Shadow DOM 各管什么 | [沿一次赋值读源码](../microapp/01-sandbox.md) · [17 组对照与 ShadowRoot 报错定位](../microapp/01-sandbox.validation.md) |
+| 同名插件换版后继续收到旧消息，或卸载后计时器仍在运行 | [MicroApp 加载与退出](../microapp/README.md) · [复核 25 组场景](../microapp/04-browser-lab.md) |
 | 全局名已隔离，SDK、原型和模块状态仍互相影响 | [执行环境与 Window Realm](../research/microfrontend/05-javascript-sandbox/02-realm-isolation.md) · [两套项目并行与回收实测](../research/microfrontend/05-javascript-sandbox/02-realm-isolation.validation.md) |
 | 跨窗口调用后，判断、回调顺序或对象相等性改变 | [跨 Realm 桥接](../research/microfrontend/05-javascript-sandbox/03-realm-bridge.md) · [65 项成员索引](../research/microfrontend/05-javascript-sandbox/03-realm-bridge.inventory.md) · [实测记录](../research/microfrontend/05-javascript-sandbox/03-realm-bridge.validation.md) |
 | iframe 已移除，旧文档仍存活或宿主 instanceof 递归 | [同源独立窗口架构](../research/microfrontend/05-javascript-sandbox/04-window-runtime.md) · [本地 micro-app2 对照与堆路径](../research/microfrontend/05-javascript-sandbox/04-window-runtime.validation.md) |
@@ -88,6 +97,8 @@
 | 长视频起播、换清晰度和撤权后的半段数据怎样处理 | [流式播放器](../research/trusted-rendering/04-media-pipeline/03-adaptive-streaming.md) · [弱网和长时间轴实测](../research/trusted-rendering/04-media-pipeline/03-adaptive-streaming.validation.md) |
 | 同一份分轨媒体如何支持多种播放器，哪些交互能交给主题 | [CMAF、HLS 与 DASH](../research/trusted-rendering/04-media-pipeline/04-cmaf-hls-dash.md) · [六条播放路径对照](../research/trusted-rendering/04-media-pipeline/04-cmaf-hls-dash.validation.md) |
 | 终端明文保护、许可续期、全屏和投送分别由谁负责 | [DRM、EME 与可信渲染](../research/trusted-rendering/05-media-protection/01-drm-eme-cdm.md) · [18 组浏览器验证](../research/trusted-rendering/05-media-protection/01-drm-eme-cdm.validation.md) |
+| 选择多 DRM 交付路径，定位密钥轮换时的卡顿 | [多 DRM 生产接入](../research/trusted-rendering/05-media-protection/02-multi-drm.md)和[跨端能力与换钥实测](../research/trusted-rendering/05-media-protection/02-multi-drm.validation.md) |
+| 设计作品上传后的生产任务、分发、授权与回收 | [内容生产与授权交付平台](../research/trusted-rendering/06-content-delivery/01-content-platform.md) · [转码、换版与回收实测](../research/trusted-rendering/06-content-delivery/01-content-platform.validation.md) |
 
 ## 选哪个实验
 
@@ -95,7 +106,7 @@
 | --- | --- | --- |
 | 去掉宿主后，浏览器或框架是否仍有该行为 | [底层实验记录](practice/底层实验记录.md) · 4319 | 模块身份、组件根、事件与原生 History |
 | 同一个阅读动作交给不同适配器会怎样 | [双栏阅读器](../reader-lab/README.md) · 4320 | 独立 Vue、手写宿主两套适配器、引擎 iframe 路径及故障样本 |
-| 哪条引擎分支改变了行为 | [引擎实验矩阵](practice/引擎实验矩阵.md) · 4318 | 经典脚本、消息合并、隐藏与重挂。路由另看[回放记录](../labs/routing.md) |
+| 哪条引擎分支改变了行为 | [引擎实验矩阵](../microapp/06-引擎实验矩阵.md) · 4318 | 经典脚本、消息合并、隐藏与重挂。路由另看[回放记录](../labs/routing.md) |
 
 ## 核对版本与历史
 

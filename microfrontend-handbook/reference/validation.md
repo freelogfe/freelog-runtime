@@ -2,7 +2,14 @@
 
 [手册首页](../README.md)　·　[资料目录](README.md)　·　[历史结果](../history/VALIDATION.md)
 
-本页区分本轮文稿检查与已保存的实验记录。课程重写后只复核 Markdown、导航、图表、来源摘要和离线教学示例。浏览器、框架与平台行为沿用原实验报告，未因拆分文件重跑。
+主课拆分时复核了 Markdown、导航、图表、来源摘要和离线教学示例。主课中的平台行为沿用原实验报告。之后的框架专题另有独立采集记录。
+
+| 框架专题 | 单独复核的范围 |
+| --- | --- |
+| [MicroApp 两套沙盒](../microapp/01-sandbox.validation.md) | 17 组对照，覆盖全局写入、DOM、CSS 与回调 |
+| [MicroApp 同名换版](../microapp/04-browser-lab.md) | 25 个场景分别跑 with 和 iframe，定位缓存与迟到脚本 |
+| [MicroApp 与 qiankun 3.1.0](../framework-comparison/03-browser-lab.md) | Chrome 159 与 Edge 139 各 14 个场景，核对 494 项观测，包含已复现的清理问题 |
+| [JavaScript 沙盒与模块图](../framework-comparison/05-js-lab.md) | Chrome 159 与 Edge 139 各 33 个场景，718 项断言。区分沙盒包、整链装载、主题片段与只读源码 |
 
 既有实验记录日期为 2026-12-15，业务代码基线为 `dev` 的 `0447fdff`。复用本地 Node 22.18、Chrome 158、仓库 PC 包与 docs-new 已安装的依赖。下面的实验均独立于生产部署，不要求登录。
 

@@ -11,6 +11,7 @@
 - [03 GPU 与独立渲染线程](03-gpu-rendering/README.md)　主线程繁忙时，谁负责绘制、输入预测和停止输出？
 - [04 音视频管线与流式交付](04-media-pipeline/README.md)　如何让频谱、歌词、音画和分段授权共用一条可靠的时间线？
 - [05 DRM 与受保护输出](05-media-protection/README.md)　进入系统全屏或投送到其他设备后，谁负责许可和撤权？
+- [06 内容生产与授权交付](06-content-delivery/README.md)　一次上传如何跨节点复用，撤权与旧版本回收怎样互不干扰？
 
 ## 按问题直达原文
 
@@ -40,5 +41,10 @@
 ### [05 DRM 与受保护输出](05-media-protection/README.md)
 
 - 想知道付费内容如何接入 EME、全屏与设备投送，读[DRM 与可信渲染架构](05-media-protection/01-drm-eme-cdm.md)和[许可、输出与接管实测](05-media-protection/01-drm-eme-cdm.validation.md)。
+- 要让一份展品覆盖 Widevine、FairPlay 和 PlayReady，先看[许可证网关与轮换设计](05-media-protection/02-multi-drm.md)和[换钥卡顿对照](05-media-protection/02-multi-drm.validation.md)。
+
+### [06 内容生产与授权交付](06-content-delivery/README.md)
+
+- 从[上传、生产、授权与回收](06-content-delivery/01-content-platform.md)划分平台和主题职责，再用[六个工程的可复现实验](06-content-delivery/01-content-platform.validation.md)复核转码、加密与密文缓存。
 
 [上一方向 · Freelog 运行时](../runtime/README.md) · [研究总目录](../README.md)

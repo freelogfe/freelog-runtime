@@ -1,6 +1,6 @@
 # 机制实验台
 
-[路由实验](routing.md) · [第 17 课](../microapp/17.md) · [实验路线](../reference/practice/引擎实验矩阵.md) · [实际验证记录](../reference/validation.md)
+[路由实验](routing.md) · [第 17 课](../microapp/17.md) · [实验路线](../microapp/06-引擎实验矩阵.md) · [实际验证记录](../reference/validation.md)
 
 在仓库根目录运行：
 
