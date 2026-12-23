@@ -1,6 +1,6 @@
 # Vue 深读 · 顺着一次读取找到订阅者和清理者
 
-[返回 04 · 阅读器从赋值到 DOM 提交](../04.md)
+[返回 04 · 阅读器从赋值到 DOM 提交](../04.md) · [元素事件、Teleport 与卸载](vue-events.md)
 
 桌面上留两份材料。一份是[阅读器适配器](../../reader-lab/vue.js)，使用 `shallowRef` 和手写 `h`。另一份是[编译器样本](../../evidence/toolchain-inspection.json)，有真实 SFC 产物。遇到现场问题时按现象查对应段落。
 

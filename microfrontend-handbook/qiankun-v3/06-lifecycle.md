@@ -4,6 +4,76 @@
 
 同一个阅读器从第 1 章切到第 2 章，随后回到书架，再重新打开第 3 章。框架可能只挂载两次。要解释这个计数，需要先把 URL、应用是否活动、组件是否更新和加载结果是否还在分开。
 
+## 先手动拆掉一个沙盒
+
+暂时不用路由和框架。下面有一个对象、一棵页面子树、一个监听器和一个计数器。假设页面关了，哪一项会自动消失？在普通空白页运行，操作只发生在独立的测试元素和事件目标上。
+
+```js
+{
+  const bus = new EventTarget()
+  const stats = { count: 0 }
+  const { proxy, revoke } = Proxy.revocable({ chapter: 7 }, {})
+  const panel = document.createElement('section')
+  document.body.append(panel)
+
+  function onNext() {
+    stats.count++
+    panel.textContent = String(stats.count)
+  }
+  bus.addEventListener('next', onNext)
+  const next = () => bus.dispatchEvent(new Event('next'))
+  next()
+  console.log(panel.isConnected, stats.count)      // true 1
+
+  panel.remove()
+  next()
+  console.log(panel.isConnected, panel.textContent) // false "2"
+
+  revoke()
+  try { console.log(proxy.chapter) }
+  catch (error) { console.log(error.name) }         // TypeError
+  next()
+  console.log(stats.count)                         // 3
+
+  bus.removeEventListener('next', onNext)
+  next()
+  console.log(stats.count)                         // 3
+}
+```
+
+```text
+document → panel                   remove 切断这条关系
+宿主 bus → onNext → panel、stats    回调还可以修改已分离的节点
+proxy → 目标对象                    revoke 使后续代理访问失效
+```
+
+这三条关系可以独立存在。回调中没有任何一步需要重新经过 proxy，撤销代理无法使计数停止。把 `onNext` 改成先读 `proxy.chapter`，撤销后下一次会在回调内部抛错，**回调还是被调用了**。只有把监听从实际目标上移除，才能阻止后续正常派发调用它。实验刻意保留局部引用，不能据此推断何时发生垃圾回收。
+
+### 给阅读器设计两种退出
+
+第一种，用户只是暂时回书架，稍后还要回来。希望保留模块代码和可复用状态，但停止这一屏的监听和计时器。第二种，用户换了书或换了账号，原来拿到的操作能力也要失效。两个目标决定了为什么框架区分“结束一次挂载”和“终止整份执行环境”。
+
+设想在课程 00 里创建的阅读器连续打开两次。每次运行入口时创建一个计数变量，每次挂载时给变量加一。
+
+```js
+function evaluateReader() {
+  let visits = 0
+  return {
+    mount() { return ++visits },
+    unmount() { /* 回收这一屏拥有的资源 */ }
+  }
+}
+
+const first = evaluateReader()
+console.log(first.mount())            // 1
+first.unmount()
+console.log(first.mount())            // 2
+first.unmount()
+console.log(evaluateReader().mount()) // 1
+```
+
+决定第二次读 2 还是 1 的是**拿回旧闭包还是重新求值**。这个模型还没有考虑真实框架中的重建失败、缓存淘汰或并发占用，先用它区分挂载与求值。后面看路由时只追两个问题。哪次地址变化要求结束这一屏？结束之后，有谁还持有原闭包？
+
 ## 1. 从 pushState 到应用切换
 
 [导航监听](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/single-spa/src/navigation/navigation-events.ts#L91) 包装原生 pushState 和 replaceState。先调用原方法，再比较 URL。默认 `urlRerouteOnly` 为 true，只有 URL 变化才补发带 singleSpa 标志的 popstate。仅改变 state 保持 URL 不变，不会命中这个默认的补发条件。原生前进后退、hashchange 另有事件入口。框架还会保存部分路由监听器，控制它们在重路由过程中的调用时机。
@@ -69,4 +139,4 @@
 2. 配置变了但第二次没有用新的 fetch。回到[实例复用条件](01-orchestration.md)，确认是否仍命中同一代。
 3. 新页面收到了旧账号的异步结果。分别检查网络响应、模块闭包、宿主订阅和结果提交前的身份校验。只清 HTML 不能处理这四处引用。
 
-[回到源码导读](README.md) · [用同一份阅读器对照两个框架](../framework-comparison/README.md)
+[继续 · 01 由谁决定挂载与复用](01-orchestration.md) · [追踪晚到的任务](13-async-effects.md) · [回到源码导读](README.md) · [用同一份阅读器对照两个框架](../framework-comparison/README.md)

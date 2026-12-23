@@ -154,4 +154,4 @@ export function b() { return 'B' + a }
 
 遇到分块重复、状态串用或换版后白屏，依次记下原始引用字符串、referrer、解析出的完整标识、引擎实例、credentials 模式、实际请求次数、正文求值次数、命名空间身份和最后一次持有者。先找出哪一级键变了，再决定是否需要回收缓存、调整依赖边或重新创建实例。
 
-[回到 qiankun](README.md) · [与两套 MicroApp 沙盒逐项比较](../framework-comparison/04-js-semantics.md)
+[回到 qiankun](README.md) · [与两套 MicroApp 沙盒逐项比较](../framework-comparison/04-js-semantics.md) · [转到 DOM 原理](05-dom-css.md) · [深入 document 与动态节点](10-dom-ownership.md)

@@ -1,6 +1,6 @@
 # React 深读 · 一份更新怎样沿 Fiber 找到那一栏
 
-[返回 05 · 阅读器的提交和清理](../05.md)
+[返回 05 · 阅读器的提交和清理](../05.md) · [事件委托、Portal 与 Effect 清理](react-events.md)
 
 本页围绕 [React 阅读器](../../reader-lab/react.jsx) 查症状。[阅读器记录](../../reader-lab/results.json) 和[基础实验记录](../../evidence/foundations-browser.json) 使用 React 18.3.1。前者运行 Vite 构建产物，后者使用 development UMD，含 StrictMode 对照。源码路径中的 `.new.js` 是该版本源码仓库的内部实现分支名，应用应使用公开入口。
 

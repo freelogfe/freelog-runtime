@@ -4,10 +4,13 @@
 
 ## 按框架读源码
 
-- [MicroApp](../microapp/README.md) 统一收录第 13 至 18 课、沙盒、加载、生命周期、回归实验和分支维护。
-- [qiankun 3.1.0](../qiankun-v3/README.md) 从手动加载和路由注册出发，追踪同一实例的执行和退出。
-- [横向对照](../framework-comparison/README.md) 按问题查两边的断点，[浏览器实验](../framework-comparison/03-browser-lab.md)记录 14 个场景的输入和输出。
+- [MicroApp](../microapp/README.md) 从[双插件冲突](../microapp/00-principles.md)推导 [with](../microapp/09-with-bindings.md) 和 [iframe](../microapp/10-iframe-realm.md)，再查源码、加载、生命周期、第 13 至 18 课和分支维护。
+- [qiankun 3.1.0](../qiankun-v3/README.md) 先用[两个插件的进度冲突](../qiankun-v3/00-principles.md)推导 JS 沙盒，再进入模块、文档和装卸流程。
+- [横向对照](../framework-comparison/README.md) 按问题查两边的断点，[浏览器实验](../framework-comparison/03-browser-lab.md)记录 14 个场景的输入和输出。 [三条沙盒路径](../framework-comparison/12-sandbox-principles.md)与[复核步骤](../framework-comparison/13-sandbox-lab.md)共用一对插件。
 - [JavaScript 沙盒深读](../framework-comparison/04-js-semantics.md) 逐行对照 with、iframe、Compartment、Membrane 与 ESM，[33 个场景](../framework-comparison/05-js-lab.md)包括小说与播客主题片段。
+- [DOM 与 CSS 沙盒深读](../framework-comparison/06-dom-css.md) 从节点插入、样式和裁切追到退出后的文档监听，[75 个场景](../framework-comparison/07-dom-css-lab.md)使用真实 React Portal 和 Vue Teleport。
+- [事件与副作用](../framework-comparison/08-events-effects.md) 区分 [React 委托](../foundations/deep/react-events.md)和 [Vue 监听](../foundations/deep/vue-events.md)，[108 个场景](../framework-comparison/09-event-lab.md)核对卸载和复挂。
+- [异步上下文与资源所有权](../framework-comparison/10-async-ownership.md) 从[原生 await](../foundations/deep/async-execution.md)和 [Zone.js](../foundations/deep/zone-js.md) 追到[同名复挂、签约续办和逆序响应](../framework-comparison/11-async-lab.md)。
 
 ## 先确定最早出错的地方
 

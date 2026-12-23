@@ -1,8 +1,37 @@
-# 01 从一行赋值开始读 MicroApp 的两套沙盒
+# 01 打开 MicroApp 源码，把两套沙盒接回同一个入口
 
-[专题目录](README.md) · [第 15 课](15.md) · [17 组浏览器对照与复核](01-sandbox.validation.md)
+[学习地图](README.md) · [先做 with 实验](09-with-bindings.md) · [先做 iframe 实验](10-iframe-realm.md) · [下一课 · 资源复用](02-source-and-cache.md)
 
-读完基础路径，可继续[逐行执行 with](09-with-bindings.md)与[对照 iframe 和原生模块](10-iframe-realm.md)。
+现在只给你一份 HTML。假设宿主先写了 `window.progress55 = 90`，阅读器的入口如下。
+
+```html
+<main class="spot"></main>
+<script src="./reader.js"></script>
+```
+
+```js
+// reader.js
+window.progress55 = 7
+const label = document.createElement('span')
+label.textContent = String(window.progress55)
+document.querySelector('.spot').appendChild(label)
+```
+
+**把浏览器分配给框架的工作倒着想一遍。** 为了在阅读器里显示 7，先要有一个正确的插入目标。为了拿到这个目标，脚本里的 document 要能定位正在挂载的阅读器。为了读到 7，函数创建时必须已经进入正确的执行环境。加载器负责在浏览器执行原始文本之前把前几项安排好。
+
+本课分两次读。第一次从上面四行画出预测，第二次再把它们放回源码。没有本地调试环境也可以使用[已记录的 17 组基础实验](01-sandbox.validation.md)和[同页双插件实验](../framework-comparison/12-sandbox-principles.md)。
+
+## 动手前先写两份预测
+
+| 问题 | 默认 with | iframe |
+| --- | --- | --- |
+| 谁创建业务函数 | 宿主 Realm 里的包装代码 | 隐藏执行文档里的脚本 |
+| `window.progress55` 指向谁 | 应用代理，经它写入本地目标 | 经典脚本接收的代理，通常写到子窗口一侧 |
+| 页面上显示 7 的节点在哪里 | 宿主里的阅读器容器 | 仍在宿主里的阅读器容器 |
+| 宿主是否自动从 90 变成 7 | 这个普通键不会 | 这个普通键也不会 |
+| 把第一行改为裸名赋值会怎样 | 目标对象还没有这个键，可能改到宿主 | 在本例中写到子窗口环境 |
+
+这里只讨论新实例，没有排除、忽略、逃逸配置和源码转换插件。第一次复核时不要拿 UMD 复挂来替代冷启动。下面先用三个额外的对照问题确认预测范围。
 
 **宿主有一份蓝色的配置。子应用把它改成橙色，再给自己挂一个名字。卸载之后，宿主会留下什么？**
 
@@ -20,7 +49,7 @@ if (window.shared47) window.shared47.color = 'orange'
 
 先预测三个结果。宿主能否读到 `mark47`？宿主的颜色变了吗？第二个脚本能从 `window` 读到 `declared47` 吗？先不用考虑主题、插件或权限等级。浏览器执行这三行时没有这些业务概念。
 
-## 1. 建立可查证的边界
+## 1. 先把同一个对象和同一个全局名字分开
 
 下文以仓库里的 `packages/micro-app2` 为准。上游 [v1.0.0-rc.8 的沙盒说明](https://github.com/jd-opensource/micro-app/blob/v1.0.0-rc.8/docs/zh-cn/sandbox.md)给出两种实现，默认 with，可选 iframe。关闭沙盒留作对照。后续版本的选项要回到对应版本核实。
 
@@ -31,7 +60,7 @@ if (window.shared47) window.shared47.color = 'orange'
 | 关闭沙盒，默认执行 | 有 | 橙 | 无 | 是 |
 | 关闭沙盒，开启 inline | 有 | 橙 | 有 | 是 |
 
-这张表来自[本轮浏览器实测](01-sandbox.validation.md)。可以用四个问题解释全部结果。
+这张表来自[第 47 轮浏览器实测](01-sandbox.validation.md)。可以用四个问题解释全部结果。
 
 1. **作用域**。代码作为普通函数、经典脚本还是模块求值？顶层声明绑定在哪里？
 2. **对象引用**。表达式中的 `window` 指向谁？属性读取返回了副本还是原对象？
@@ -40,9 +69,9 @@ if (window.shared47) window.shared47.color = 'orange'
 
 另有三件事要单独核对。界面节点在哪棵树上，CSS 能匹配到谁，浏览器与服务器允许访问哪些数据。给全局变量换一个写入位置，不能自动改变这三件事。
 
-## 2. 在哪里选中一套沙盒
+## 2. 为什么不能在 renderApp 看到 iframe 就结束调试
 
-从 [micro_app.ts](../../packages/micro-app2/src/micro_app.ts) 的 `start` 和 `renderApp` 开始。前者初始化环境，后者创建自定义元素，把选项写成属性，注册 mounted 和 error，再把元素放入容器。接下来走 [micro_app_element.ts](../../packages/micro-app2/src/micro_app_element.ts) 和 [create_app.ts](../../packages/micro-app2/src/create_app.ts)。
+先区分 [start](../../packages/micro-app2/src/micro_app.ts#L284) 和 [renderApp](../../packages/micro-app2/src/micro_app.ts#L223-L271)。前者初始化环境，后者创建自定义元素，把选项写成属性，注册 mounted 和 error，再把元素放入容器。接下来走 [micro_app_element.ts](../../packages/micro-app2/src/micro_app_element.ts) 和 [create_app.ts](../../packages/micro-app2/src/create_app.ts)。
 
 ```mermaid
 flowchart TD
@@ -61,7 +90,15 @@ flowchart TD
   J --> K["cloneContainer，启动已选沙盒，执行脚本"]
 ```
 
+上图有个前提，应用确实进入了新建分支。按照以下次序核实三个位置。
+
+1. [元素创建实例时](../../packages/micro-app2/src/micro_app_element.ts#L352-L371)传入本次解析后的 useSandbox 和 iframe。若只是恢复旧对象，这里的构造器断点可能根本不会触发。
+2. [CreateApp 保存选项](../../packages/micro-app2/src/create_app.ts#L96-L122)并计算 inline。观察实例自己的字段，不能仅看调用方提交的配置。普通卸载后改用同名同地址的新元素，有可能沿用上一次的沙盒类型，[下一课](02-source-and-cache.md)会复现。
+3. [createSandbox](../../packages/micro-app2/src/create_app.ts#L756-L765) 只在启用沙盒且还没有沙盒对象时创建。真正决定这次脚本进入哪套环境的是现有实例和脚本种类两者的组合。
+
 构造函数先调用 `loadSourceCode()`，紧接着调用 `createSandbox()`。入口加载与执行环境准备可以重叠。首次挂载时，把提取出来的 HTML 放进业务容器，调用 `sandBox?.start`，标记静态节点、登记生命周期拦截，再进入 `execScripts`。预加载、重新显示和 UMD 重挂有各自分支。
+
+[实际挂载顺序](../../packages/micro-app2/src/create_app.ts#L301-L366)值得从最后一行往前读。`sandboxReady.then(...)` 控制前面定义的整段动作何时运行。普通首次挂载中，`cloneContainer`、`start`、`actionsBeforeExecScripts`、`execScripts` 依次发生。把后两项对调会发生什么？入口可能已给 window 写完 mount 和 unmount，框架却还没装上识别这两次写入的钩子。把第一项放到最后，最早执行的脚本就可能查询不到 .spot。
 
 | 选项 | 实际作用 | 容易混淆的地方 |
 | --- | --- | --- |
@@ -73,6 +110,8 @@ flowchart TD
 | `router-mode` | 选择路由如何投影到地址或历史状态 | `native` 是路由选项，不能由此推断脚本运行环境 |
 
 ## 3. 默认 with 路径，跟踪一次读写
+
+回忆[手写版本](09-with-bindings.md)。不要从 Proxy 的 get 开始猜所有行为。先判断表达式左边是成员、裸名字还是函数声明，在正确的对象上停。
 
 ### 3.1 先在纸上分开三个对象
 
@@ -105,7 +144,19 @@ Proxy 只能处理经过代理对象的操作。单有 Proxy 时，源码中的 
 - `var declared47` 属于本次内层函数。另一个脚本不会因为使用同一个应用名就获得这份函数局部绑定。
 - 包装在非严格的外层生成。[with 语句](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/with)不能直接写进严格模式模块。还要区分外层语法与内层脚本本身的严格模式。
 
-### 3.3 在 get 和 set 上各停一次
+### 3.3 先从读取结果反推路径
+
+取出本轮同页实验的三行。A 执行一份经典脚本，读取函数一直由宿主保存。B 稍后执行同样的脚本，右值改成 42。下表不预置 scopeProperties，宿主最初为 90。每行都是一个新文档。
+
+| A 选择哪一行 | B 完成后 A 裸读 | A 成员读 | 宿主读 | 先查哪个位置 |
+| --- | ---: | ---: | ---: | --- |
+| `progress55 = 7` | 42 | 42 | 42 | with 的目标对象缺这个名字，两次裸写都向外走 |
+| `window.progress55 = 7` | 7 | 7 | 90 | 代理 set 在本地目标上建键，后续裸读也能命中它 |
+| `var progress55 = 7` | 7 | 90 | 90 | 内层函数的局部 var 与窗口属性分离 |
+
+这三种结果不能仅靠“写入时用了沙盒”来解释。对照 [bindScope 的嵌套次序](../../packages/micro-app2/src/source/scripts.ts#L670-L685)、[目标对象的自引用](../../packages/micro-app2/src/sandbox/with/index.ts#L252-L263) 和 [set 的目标选择](../../packages/micro-app2/src/sandbox/with/window.ts#L90-L145)。再加 `scopeProperties` 重跑，观察首次读和销毁后的读取，见[三路实验](../framework-comparison/12-sandbox-principles.md)。
+
+### 3.4 在 get 和 set 上各停一次
 
 1. 在 `set` 里观察 `key === 'mark47'`。这个新键写到目标对象并进入 `injectedKeys`，宿主没有同名属性。
 2. 在 `get` 里观察 `key === 'shared47'`。目标没有这个普通键，读取回退到宿主。返回对象与宿主的配置是同一份。
@@ -130,7 +181,35 @@ Proxy 只能处理经过代理对象的操作。单有 Proxy 时，源码中的 
 
 独立的 Array 解释了为什么构造器比较为假。宿主放在自己 window 上的 `shared47` 不会自动成为该 iframe 的普通全局属性。但两边仍可共享同源存储，框架还公开了 `rawWindow` 和 `rawDocument`。**命名冲突减少，不能由此推导第三方代码受到安全隔离。**
 
-### 4.1 四种脚本执行路径
+### 4.1 为什么需要两个文档
+
+试着把可见界面也放进隐藏文档，脚本依旧可以在那边访问自己的节点，但用户看不到它。反过来，让入口在宿主先执行，事后才把函数交给子窗口，业务函数仍可能沿创建时的作用域访问宿主。这个矛盾决定了两项工作必须在执行前汇合。
+
+- [隐藏窗口准备](../../packages/micro-app2/src/sandbox/iframe/index.ts#L93-L145)负责取得 contentWindow、搭出执行文档并安装适配。这里的 iframeSrc 是执行环境使用的地址，不能直接当成主题下载入口。
+- [脚本插入位置](../../packages/micro-app2/src/source/scripts.ts#L508-L530)决定浏览器在哪个文档处理初始脚本元素。普通业务节点则已由 CreateApp 放入应用容器。动态替换元素还要看插入者，不能把静态路径直接套给它。
+
+### 4.2 先手算执行器的三个判断
+
+给一个外部 JS 文件加上 type=module，到底会不会被浏览器当作模块？把源码里的三个判断还原为下列教学函数。
+
+```js
+function routeScript({ sandbox, iframe, module, inline, scriptInline, id }) {
+  const nativeModule = module && (!sandbox || iframe)
+  const wrap = sandbox && !nativeModule
+  const element = iframe || inline || scriptInline || nativeModule || id
+  return {
+    grammar: nativeModule ? '模块' : '经典',
+    wrapper: wrap ? (iframe ? '窗口参数' : 'with') : '无',
+    delivery: element ? 'script 元素' : 'Function'
+  }
+}
+```
+
+输入均为布尔值。id 在这里指 script 标签是否带有 id 属性。这个模型只覆盖普通受管脚本以及文中有意义的配置组合。它省略了插件对文本的修改、动态替换和错误处理。
+
+逐项核对 [isTypeModule、isInlineMode 和构造器选择](../../packages/micro-app2/src/source/scripts.ts#L43-L79)、[isWrapInSandBox](../../packages/micro-app2/src/source/scripts.ts#L134-L140)、[应用层 inline](../../packages/micro-app2/src/create_app.ts#L812-L818)。特别注意，原始标签有 module 属性、最后按模块语法解析、执行时用了脚本元素，是三个不同的布尔值。
+
+### 4.3 用五种输入核对模型
 
 请在 [scripts.ts](../../packages/micro-app2/src/source/scripts.ts) 顺次读 `isTypeModule`、`isWrapInSandBox`、`isInlineMode`、`runScript` 和 `runCode2InlineScript`。这里只看未被排除或插件改写的外部脚本。
 
@@ -142,13 +221,21 @@ Proxy 只能处理经过代理对象的操作。单有 Proxy 时，源码中的 
 | iframe 或关闭沙盒 + 外部模块 | 设置 `type=module` 和 `src`，浏览器加载模块图 | 依赖由原生加载器解析，不能假设每个模块字节经过框架 fetch 钩子 |
 | 关闭沙盒 + 经典脚本 | 默认仍可能由宿主 Function 调用，开启 inline 后由经典脚本节点执行 | 两者都能写宿主 window，只有后者在本例中把顶层 var 放到宿主全局 |
 
+令两个应用分别使用 reader/entry.js 与 player/entry.js，静态导入同一个 /lib/clock.js，再动态导入 /lib/lyrics.js。后者也引用 clock。给阅读器时钟走一拍。普通原生同页加载，两边都走到 1。iframe 下两边为 1、0，歌词也各自跟随。默认 with 未转换的入口直接出现静态 import 语法错误，时钟文件没有请求。[完整记录](../framework-comparison/12-sandbox-principles.md)还包含 qiankun 使用同一组模块得到 1、0 的另一种原因。
+
 所以 Vite 项目要先看产物是否保留 ESM。构建工具名称只是 Freelog 当前选择执行路径的线索。动态分块、模块身份与 HTML 加载次序另见[两套真实项目对照](../research/microfrontend/05-javascript-sandbox/04-window-runtime.validation.md)。
 
 ## 5. 一个节点为什么能同时有两种文档答案
 
 [with/document.ts](../../packages/micro-app2/src/sandbox/with/document.ts) 对文档访问做代理。[iframe/document.ts](../../packages/micro-app2/src/sandbox/iframe/document.ts) 和 [iframe/element.ts](../../packages/micro-app2/src/sandbox/iframe/element.ts) 对执行窗口中的文档和节点做适配。两条路径还共享 [source/patch.ts](../../packages/micro-app2/src/source/patch.ts) 对宿主的补丁。
 
-以 `document.head.appendChild(style)` 为例，先追节点归属，再追插入位置。
+先回到起点。阅读器调用 `document.querySelector('.spot')`，播放器也有同名元素。用三种互相独立的观察判断真实位置。
+
+1. 从应用内部记录 `node.getRootNode()`。这是框架愿意给应用看的根，iframe 的[元素补丁](../../packages/micro-app2/src/sandbox/iframe/element.ts#L166-L188)会返回执行文档。
+2. 在宿主加载引擎前保留 `Node.prototype.getRootNode`，后来调用 `saved.call(node)`。本轮 with 与 iframe 都得到宿主 document。
+3. 在宿主分别用两个容器的 `contains(node)` 确认节点落到了谁的树里。只证明根是 document，依然无法区分阅读器和播放器。在 A 退出后再验证 B 的节点连接性，才能发现先前错误放入 A 的节点。
+
+再以 `document.head.appendChild(style)` 为例，先追节点归属，再追插入位置。
 
 1. 静态节点在脚本执行前标记，动态节点根据创建与调用上下文关联应用。检查节点上的 `__MICRO_APP_NAME__` 和 [utils.ts](../../packages/micro-app2/src/libs/utils.ts) 维护的当前应用名。
 2. 插入进入共享补丁。按节点和应用查找容器，`handleNewNode` 区分 style、link、script 等类型。动态脚本可能重新进入脚本执行器。
@@ -182,10 +269,19 @@ Proxy 只能处理经过代理对象的操作。单有 Proxy 时，源码中的 
 
 ## 8. 最后回到 Freelog 当前的入口
 
-- [PC](../../packages/pc-ui/src/App.tsx) 和[移动端](../../packages/mobile-ui/src/App.tsx) 在**主题**挂载处以 `bundleTool === "vite"` 决定是否传入 iframe。应用角色本身不决定 JavaScript 的实现。
-- [widget.ts](../../packages/freelog-runtime-core/src/structure/widget.ts) 的 `mountExhibitWidget` 和 `mountArticleWidget` 把渲染选项交给 `mountApp`。按当前入口，插件要核对调用方的 `renderWidgetOptions.iframe`。不能把主题的判断套用给所有插件。
+- [PC](../../packages/pc-ui/src/App.tsx#L262-L270) 和[移动端](../../packages/mobile-ui/src/App.tsx#L302-L310) 在**主题**挂载处以 `bundleTool === "vite"` 决定是否传入 iframe。应用角色本身不决定 JavaScript 的实现。
+- [widget.ts](../../packages/freelog-runtime-core/src/structure/widget.ts#L278-L290) 的 `mountExhibitWidget` 和 `mountArticleWidget` 把渲染选项交给 `mountApp`。按当前入口，插件要核对调用方的 `renderWidgetOptions.iframe`。不能把主题的判断套用给所有插件。
 - `mountApp` 显式传入 `"disable-sandbox": false`、`"disable-scopecss": false` 和按名绑定的 `freelogApp`。本章关闭沙盒的实验直接调用底层引擎，用来拆分各层责任。
 - 从 [PC 启动文件](../../packages/pc-ui/src/main.tsx) 和[移动端启动文件](../../packages/mobile-ui/src/main.tsx) 继续追平台 fetch 与 loader。遇到 Vite 分块问题，应拿真实请求与实际执行字节复核，不能只看 loader 日志。
+
+### 用故障症状选第一个断点
+
+| 症状 | 第一个观察 | 接下来只改一个条件 |
+| --- | --- | --- |
+| 入口写了日志，控制台却没出现 | 最终生成的脚本是否进入预想的语法分支 | 不动资源地址，只在新实例里改变执行方式 |
+| 阅读器显示播放器的进度 | 同时读裸名、成员与宿主属性 | 将一次裸写改成显式成员写，或预置一个目标键 |
+| 进度对了，节点却出现在别处 | 宿主两个容器实际包含关系 | 改在已知根元素下查询 |
+| 删除插件后还有旧操作 | 是谁持有回调，回调最后使用什么引用 | 比较旧函数重读 window 和旧函数使用已保存对象 |
 
 **验收自己是否理解。** 给同一个应用从 with 换成 iframe。预测全局属性、嵌套对象、Array、DOM 根、CSS、存储、计时器和迟到回调各有何变化。逐项写出一处源码分支和一个能推翻预测的观测，再打开[实测表](01-sandbox.validation.md)核对。
 

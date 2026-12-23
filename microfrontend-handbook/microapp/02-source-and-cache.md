@@ -14,6 +14,60 @@
 
 两个浏览器、两种沙盒得到相同结果。**HTML 为 2，JS 为 1，CSS 为 1px。** 接下来从第一次创建解释这个组合。
 
+## 先设计一个只会加载一本书的运行时
+
+把浏览器下载和执行业务代码分开。你手里有一份程序。阅读器左右开两栏，入口完全一样。为了节省带宽，决定只下载一次。接下来有两个截然不同的复用位置。
+
+```js
+{
+  let downloads = 0
+  function download() {
+    downloads++
+    // 用一个工厂函数代替已经拿到的程序，避免依赖网络和编译器。
+    return function evaluate() {
+      let page = 0
+      return { next: () => ++page, read: () => page }
+    }
+  }
+
+  const program = download()
+  const a = program()
+  const b = program()
+  a.next()
+  console.log(downloads, a.read(), b.read()) // 1 1 0
+
+  const shared = program()
+  const left = shared
+  const right = shared
+  left.next()
+  console.log(downloads, left.read(), right.read()) // 1 1 1
+}
+```
+
+两组下载次数一样。第一组共享程序，创建两份持有 page 的环境。第二组连执行结果也共享。这个模型刻意忽略了编译，真实框架还会保存包装文本和可运行函数。问“有没有缓存”不够精确，至少要说出复用的是下图里的哪一格。
+
+```text
+入口 URL → 原始字节 → 经处理的代码 → 可执行函数 → 本次执行产生的闭包 → 本次挂载的界面
+              ↑            ↑             ↑                  ↑                 ↑
+          下载次数      包装次数      构造器身份       模块状态与监听       容器与 DOM 根
+```
+
+### 为什么浏览器没有请求第二次
+
+假设用 `Map.get(url)` 就能取得旧文本。此时没有新的 HTTP 请求，服务器没有机会重新判断响应头。若 Map 保存的是一次求值的结果，给同一个对象换容器也不会把闭包里的 page 清零。下面三个问题要分开回答。
+
+1. **哪份资源**。名称相同的外部 URL 会不会返回另一版本？共享的应该是同一版本和同一授权条件下可复用的字节。
+2. **哪种执行方式**。同一份代码，一个实例选 with，另一个选 iframe，包装、构造函数和脚本插入位置都可能不同。
+3. **哪一次使用**。同一份下载可以有多个订阅者。若其中一份阅读器消失了，谁还有资格把结果交给当前容器？
+
+### 静态 import 会把问题再推进一层
+
+上面的 `program()` 是我们自己显式调用的工厂。浏览器的模块链接器另外维护[模块映射表](https://html.spec.whatwg.org/multipage/webappapis.html#module-map)。两个不同入口指向同一份依赖，未必会让依赖的顶层代码执行两次。把两个入口文件改名，仍有可能共用一个 clock。
+
+本轮把同一份 `/lib/clock.js` 接到两个入口，各自再懒加载一份歌词模块。reader 只走一拍。直接在同一文档导入，两个播放器都读到 1。MicroApp iframe 走两个文档，分别读到 1 和 0。qiankun 3 保留宿主 Realm，通过转换后的不同模块身份也得到 1 和 0。这两种情况下测试服务器分别收到两次和一次时钟请求。**请求次数既不等于求值次数，也不等于挂载次数。** 具体请求和变量见[复核表](../framework-comparison/13-sandbox-lab.md)。
+
+有了这三个区分，再回到本地实现，先看第二次打开有没有重新创建实例。
+
 ## 1. 先确定谁会被复用
 
 [renderApp](../../packages/micro-app2/src/micro_app.ts) 每次可以创建新的自定义元素。元素进入文档后，[micro_app_element.ts](../../packages/micro-app2/src/micro_app_element.ts) 才决定是否使用旧应用对象。阅读时把 DOM 元素和 CreateApp 分开放。
@@ -76,7 +130,7 @@ sequenceDiagram
 
 ### 第三条，执行环境
 
-默认 [WithSandBox](../../packages/micro-app2/src/sandbox/with/index.ts) 在宿主 Realm 中构造目标对象与代理。[IframeSandbox](../../packages/micro-app2/src/sandbox/iframe/index.ts) 等待隐藏执行文档更换后再安装补丁。沙盒就绪与资源汇合是两件事。[上一轮执行路径](01-sandbox.md)已逐个拆解代理、包装、原生模块和 DOM。
+默认 [WithSandBox](../../packages/micro-app2/src/sandbox/with/index.ts) 在宿主 Realm 中构造目标对象与代理。[IframeSandbox](../../packages/micro-app2/src/sandbox/iframe/index.ts) 等待隐藏执行文档更换后再安装补丁。沙盒就绪与资源汇合是两件事。[两条执行路径](01-sandbox.md)已逐个拆解代理、包装、原生模块和 DOM。
 
 ## 3. 调度顺序怎样改变
 
@@ -126,6 +180,12 @@ slow.js 执行 → fast.js 执行 → mounted
 | 是否重新包装、执行 | `runScript` 中的 parsedCode、sandboxType 与 parsedFunction | 仍可再次执行旧文本，插件 loader 不一定重跑 |
 
 `actionsForCompletelyDestroy` 调用的 `deleteInlineInfo` 只处理符合内联标识的脚本项。它没有遍历清空所有外部链接和脚本缓存。即使服务器禁止 HTTP 缓存，前端只要没有再次发出请求，服务器就没有机会返回新版。
+
+### 在哪里验证“为什么旧代码又执行了一次”
+
+先看 [地址和 appSpace](../../packages/micro-app2/src/source/scripts.ts#L173-L212) 分别保存什么。再把断点移到 [runScript](../../packages/micro-app2/src/source/scripts.ts#L481-L531)。没有 parsedCode 或者 sandboxType 发生变化，才会在该分支重新绑定作用域并清空旧的 parsedFunction。之后还要判断是否走脚本节点。Function 路径可以[在同一脚本地址下比较其他应用的已解析文本](../../packages/micro-app2/src/source/scripts.ts#L82-L112)。
+
+用三个计数器验证预期。分别数服务器实际收到的请求、转换插件被调用几次、入口第一条业务语句被执行几次。即使第一项与第二项没有增加，第三项也可能增加。命中可执行函数缓存与命中已加载的应用实例，观察点不在同一个地方。
 
 **工程含义。** 版本变化应体现在实际交付的外部资源地址上，包括懒加载分块、样式和样式引用的资产。先检查 Freelog 文件网关最终生成的 URL 是否已包含稳定版本标识。本轮只证明固定地址能触发这种现象，不能断言线上节点已经混版。清空整个共享 Map 还可能影响正在运行的其他应用。
 

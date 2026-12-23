@@ -10,6 +10,11 @@
 | [MicroApp 同名换版](../microapp/04-browser-lab.md) | 25 个场景分别跑 with 和 iframe，定位缓存与迟到脚本 |
 | [MicroApp 与 qiankun 3.1.0](../framework-comparison/03-browser-lab.md) | Chrome 159 与 Edge 139 各 14 个场景，核对 494 项观测，包含已复现的清理问题 |
 | [JavaScript 沙盒与模块图](../framework-comparison/05-js-lab.md) | Chrome 159 与 Edge 139 各 33 个场景，718 项断言。区分沙盒包、整链装载、主题片段与只读源码 |
+| [DOM、CSS 与副作用](../framework-comparison/07-dom-css-lab.md) | Chrome 159 与 Edge 139 各 75 个场景，1,538 项断言。覆盖动态节点、作用域、弹层命中、样式复挂与 React 文档监听 |
+| [事件、观察器与异步归属](../framework-comparison/09-event-lab.md) | Chrome 159 与 Edge 139 各 108 个场景，2,356 项断言。包含真实 React、Vue 运行库、小说与评论插件片段、三轮退出和调试接口登记核对 |
+| [异步执行与资源所有权](../framework-comparison/11-async-lab.md) | Chrome 159 与 Edge 139 各 63 个场景，1,754 项断言。覆盖原生调度、Zone.js 0.15.1、跨 Realm Promise、同代终止、签约桥接和 Markdown 更新 |
+| [qiankun 沙盒原理实验](../qiankun-v3/README.md) | Chrome 159 与 Edge 139 复核经典脚本双应用、标准沙盒直调、代理描述符、7 组播放器、模块语法反例及共享文档实验。各篇分开标明原生模型与框架读数 |
+| [MicroApp 原理与三路沙盒对照](../framework-comparison/13-sandbox-lab.md) | Chrome 159、Edge 139 各 33 项双插件场景，共 1,758 项读数断言，含一项预期静态导入失败。with、iframe、生命周期各章实验另计 |
 
 既有实验记录日期为 2026-12-15，业务代码基线为 `dev` 的 `0447fdff`。复用本地 Node 22.18、Chrome 158、仓库 PC 包与 docs-new 已安装的依赖。下面的实验均独立于生产部署，不要求登录。
 

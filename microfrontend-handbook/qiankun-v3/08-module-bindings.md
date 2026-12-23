@@ -1,6 +1,6 @@
 # 08 ESM 里的裸名字究竟来自哪里
 
-[qiankun 目录](README.md) · [上一篇 · Compartment 与 Membrane](07-compartment-membrane.md) · [下一篇 · 模块图](09-module-graph.md)
+[qiankun 目录](README.md) · [先做双播放器实验](04-esm.md) · [窗口代理](07-compartment-membrane.md) · [下一篇 · 模块图](09-module-graph.md)
 
 下面这三次成员写入都经过同一张全局代理。随后在同一个 ES 模块内读取，为什么有的名字还是旧值，有的变了，还有一个根本找不到？
 

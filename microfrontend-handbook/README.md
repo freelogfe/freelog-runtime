@@ -41,10 +41,14 @@
 
 | 阅读入口 | 适合解决的问题 |
 | --- | --- |
-| [MicroApp · 课程与 10 个专题](microapp/README.md) | 深入 [with 名称查找](microapp/09-with-bindings.md)与 [iframe 的执行环境和事件](microapp/10-iframe-realm.md)，追踪同名换版和卸载 |
-| [qiankun 3.1.0 · 9 个专题](qiankun-v3/README.md) | 从调度、加载走到 [Compartment 与 Membrane](qiankun-v3/07-compartment-membrane.md)、[模块绑定](qiankun-v3/08-module-bindings.md)与[模块图](qiankun-v3/09-module-graph.md) |
+| [MicroApp · 从零推导两套沙盒](microapp/README.md) | [从两个插件抢进度开始](microapp/00-principles.md)，手写 [with](microapp/09-with-bindings.md) 和 [iframe](microapp/10-iframe-realm.md) 模型，再看[源码如何组装](microapp/01-sandbox.md)、[加载](microapp/02-source-and-cache.md)和[回收](microapp/03-instance-and-cleanup.md) |
+| [qiankun 3.1.0 · 沙盒原理与实现](qiankun-v3/README.md) | 从[给两个插件各造一个 window](qiankun-v3/00-principles.md)开始，依次推导 [with 与作用域](qiankun-v3/03-sandbox.md)、[窗口代理](qiankun-v3/07-compartment-membrane.md)、[ESM](qiankun-v3/04-esm.md) 和 [DOM、CSS](qiankun-v3/05-dom-css.md) |
 | [两个框架逐项对照](framework-comparison/README.md) · [14 个场景实测](framework-comparison/03-browser-lab.md) | 用同一份阅读器区分实例、样式、缓存和迟到回调 |
 | [JavaScript 沙盒逐行对照](framework-comparison/04-js-semantics.md) · [33 个场景实测](framework-comparison/05-js-lab.md) | 用小说与播客主题片段验证根节点、共享构造器和闭包归属 |
+| [DOM 与 CSS 沙盒详细对照](framework-comparison/06-dom-css.md) · [75 个场景实测](framework-comparison/07-dom-css-lab.md) | 从 [MicroApp 节点归属](microapp/11-dom-ownership.md)与 [qiankun 插入点](qiankun-v3/10-dom-ownership.md)追到弹层裁切、样式复挂和关窗后的残留 |
+| [事件和副作用详细对照](framework-comparison/08-events-effects.md) · [108 个场景实测](framework-comparison/09-event-lab.md) | 从 [React 根委托](foundations/deep/react-events.md)和 [Vue 元素监听](foundations/deep/vue-events.md)追到观察器、旧 Promise 与跨实例订阅 |
+| [异步上下文与资源所有权](framework-comparison/10-async-ownership.md) · [63 个场景实测](framework-comparison/11-async-lab.md) | 先排[原生微任务](foundations/deep/async-execution.md)，再拆 [Zone.js](foundations/deep/zone-js.md)，定位旧签约续办、插件并发与同代复挂 |
+| [三条沙盒路径的完整对照](framework-comparison/12-sandbox-principles.md) · [双插件实验室](framework-comparison/13-sandbox-lab.md) | 把同一对阅读器和播放器放进 MicroApp with、iframe 和 qiankun 3，分别检查变量、容器、模块状态与销毁 |
 
 ## 第四阶段　接管 Freelog 运行时
 
