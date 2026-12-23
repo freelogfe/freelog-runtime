@@ -15,6 +15,13 @@
 | [异步执行与资源所有权](../framework-comparison/11-async-lab.md) | Chrome 159 与 Edge 139 各 63 个场景，1,754 项断言。覆盖原生调度、Zone.js 0.15.1、跨 Realm Promise、同代终止、签约桥接和 Markdown 更新 |
 | [qiankun 沙盒原理实验](../qiankun-v3/README.md) | Chrome 159 与 Edge 139 复核经典脚本双应用、标准沙盒直调、代理描述符、7 组播放器、模块语法反例及共享文档实验。各篇分开标明原生模型与框架读数 |
 | [MicroApp 原理与三路沙盒对照](../framework-comparison/13-sandbox-lab.md) | Chrome 159、Edge 139 各 33 项双插件场景，共 1,758 项读数断言，含一项预期静态导入失败。with、iframe、生命周期各章实验另计 |
+| [主题路由与插件历史](../framework-comparison/15-routing-lab.md) | Chrome 159 与 Edge 139 各 71 项主场景、340 次稳定采样，合计 3,110 项断言。MicroApp 的 22 + 2 项和 qiankun 的 5 项分章验证另计 |
+| [虚拟 History、Location 与导航守卫](../framework-comparison/17-virtual-history-lab.md) | Chrome 159 与 Edge 139 各 74 项主场景、529 个快照，合计 13,158 条断言。每个浏览器另测 MicroApp 23 项、qiankun 12 项和无沙盒守卫 14 项。 |
+| [原生 ESM、全局引用和片段导航](../framework-comparison/19-native-esm-lab.md) | Chrome 159 与 Edge 139 各 60 组主实验、377 个快照，两份共 20,534 条断言。MicroApp 28 组和 qiankun 15 组按浏览器另计。 |
+| [原生导航、表单和连续返回](../framework-comparison/21-native-navigation-lab.md) | Chrome 159 与 Edge 139 各 156 组主实验、523 个快照、5,083 条断言，另各有提交前重定向 22 组、 MicroApp 95 组与 qiankun 37 组。合计 620 组、17,556 条检查。桌面输入和历史遍历未覆盖 iPhone 侧滑。 |
+| [提交前等待、守卫和并发回滚](../framework-comparison/23-precommit-lab.md) | Chrome 159 与 Edge 139 各 80 组主实验、39 组 MicroApp、18 组 qiankun。Chrome 159 与 Chromium 145 各 15 组帧实验。共 304 组、8,957 条检查。帧采样未覆盖物理显示。 |
+| [沙盒原理与实际 Vite 交付物](../framework-comparison/12-vite-lab.md) | Chrome 159 和 Edge 139 各 17 组受控插件，每份记录 174 项检查。各有 11 组双挂载、3 组缺少 mount、3 组静态导入语法失败。热更新覆盖一个自接收 JS 模块。另用原始 Vue 分享包各跑 4 组、13 项检查。 |
+| [qiankun ESM 与 Vue 阅读器](../qiankun-v3/09-vite-lab.md) | Chrome 159 与 Edge 139 各 9 个双实例页面，每份 287 项检查。另运行正文 with、手写加载器和两次错误改动。受控同源项目，保留预期的循环读取错误。 |
 
 既有实验记录日期为 2026-12-15，业务代码基线为 `dev` 的 `0447fdff`。复用本地 Node 22.18、Chrome 158、仓库 PC 包与 docs-new 已安装的依赖。下面的实验均独立于生产部署，不要求登录。
 

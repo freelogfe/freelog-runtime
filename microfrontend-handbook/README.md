@@ -48,7 +48,14 @@
 | [DOM 与 CSS 沙盒详细对照](framework-comparison/06-dom-css.md) · [75 个场景实测](framework-comparison/07-dom-css-lab.md) | 从 [MicroApp 节点归属](microapp/11-dom-ownership.md)与 [qiankun 插入点](qiankun-v3/10-dom-ownership.md)追到弹层裁切、样式复挂和关窗后的残留 |
 | [事件和副作用详细对照](framework-comparison/08-events-effects.md) · [108 个场景实测](framework-comparison/09-event-lab.md) | 从 [React 根委托](foundations/deep/react-events.md)和 [Vue 元素监听](foundations/deep/vue-events.md)追到观察器、旧 Promise 与跨实例订阅 |
 | [异步上下文与资源所有权](framework-comparison/10-async-ownership.md) · [63 个场景实测](framework-comparison/11-async-lab.md) | 先排[原生微任务](foundations/deep/async-execution.md)，再拆 [Zone.js](foundations/deep/zone-js.md)，定位旧签约续办、插件并发与同代复挂 |
+| [从浏览器查找名字开始](foundations/deep/sandbox-execution.md) · [Vite 开发与生产实验](framework-comparison/12-vite-lab.md) | 为什么窗口属性读 7，裸名却读 90？为什么能执行入口，却拿不到 mount？ |
+| [qiankun 3 怎样重建 ESM 模块图](qiankun-v3/09-module-graph.md) · [Vue 与 Vite 分块实验](qiankun-v3/09-vite-lab.md) | 自己做一个加载器，追踪动态批注和两个阅读器，解释为什么 window 在循环回调中也有暂时性死区 |
 | [三条沙盒路径的完整对照](framework-comparison/12-sandbox-principles.md) · [双插件实验室](framework-comparison/13-sandbox-lab.md) | 把同一对阅读器和播放器放进 MicroApp with、iframe 和 qiankun 3，分别检查变量、容器、模块状态与销毁 |
+| [微前端路由从零推导](foundations/deep/microfrontend-routing.md) · [路由隔离对比](framework-comparison/14-routing.md) | 先实现两条返回路径，再分别读 [MicroApp](microapp/17-routing.md) 和 [qiankun 3](qiankun-v3/16-routing.md)，通过[主题和插件的 71 个场景](framework-comparison/15-routing-lab.md)检查前进、刷新和恢复 |
+| [插件的虚拟 History 和 Location](foundations/deep/virtual-history.md) · [守卫与回滚](foundations/deep/router-guards.md) | 保留旧插件的浏览器路由，在 [MicroApp](microapp/18-virtual-history.md) 和 [qiankun 3](qiankun-v3/17-virtual-history.md) 上验证两份现成构建包，再看[接入对比](framework-comparison/16-virtual-history.md)和[实验记录](framework-comparison/17-virtual-history-lab.md)。 |
+| [从 import 推导原生模块的运行环境](foundations/deep/native-esm.md) · [原生 ESM 路由隔离对比](framework-comparison/18-native-esm.md) | 分别检查 [MicroApp](microapp/19-native-esm.md) 和 [qiankun 3](qiankun-v3/18-native-esm.md) 的加载链，再用[真实模块和路由实验](framework-comparison/19-native-esm-lab.md)验证静态依赖、动态分块、缓存和真实链接。 |
+| [从一次普通点击推导浏览器导航](foundations/deep/native-navigation.md) · [Navigation API 对照](framework-comparison/20-native-navigation.md) | 分别看 [MicroApp 的真实文档](microapp/20-native-navigation.md) 和 [qiankun 3 的应用调度](qiankun-v3/19-native-navigation.md)，用[主题和插件实验](framework-comparison/21-native-navigation-lab.md)检查表单、刷新、跨文档和连续返回。 |
+| [从四份读数推导原子提交](foundations/deep/precommit.md) · [路由器与浏览器提交时序对照](framework-comparison/22-precommit.md) | 在 [MicroApp](microapp/21-precommit.md) 和 [qiankun 3](qiankun-v3/20-precommit.md) 中追踪守卫、重入与取消，通过[逐事件和逐帧实验](framework-comparison/23-precommit-lab.md)区分地址、DOM 和历史何时可见。 |
 
 ## 第四阶段　接管 Freelog 运行时
 

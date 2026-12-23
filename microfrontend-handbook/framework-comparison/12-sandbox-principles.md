@@ -1,226 +1,421 @@
-# 12 同一份插件，MicroApp with、iframe 与 qiankun 3 究竟隔开了什么
+# 12 同一行代码，为什么在 MicroApp 和 qiankun 里读出三个答案
 
-[对照目录](README.md) · [MicroApp 原理](../microapp/00-principles.md) · [qiankun 原理](../qiankun-v3/00-principles.md) · [复核本轮实验](13-sandbox-lab.md)
+[手册的沙盒起点](../foundations/deep/sandbox-execution.md) · [单独推导 MicroApp](../microapp/00-principles.md) · [单独推导 qiankun 3](../qiankun-v3/00-principles.md) · [Vite 实验](12-vite-lab.md) · [经典双插件实验](13-sandbox-lab.md)
 
-阅读器 A 读到第 7 章，播放器 B 播到第 42 秒，宿主书架的位置是 90。两个插件分别显示自己的进度，关闭阅读器后播放器应该还能用。
+**qiankun 只用 with 吗？** 本课使用的 qiankun 3.1.0 标准沙盒有两种执行办法。经典脚本用函数和 with 改变名字查找，用代理控制窗口属性。ES 模块不能放到 with 里，于是它在加载阶段为每个应用重建可独立执行的模块图，再给每个需要的模块提供一组局部绑定。浏览器仍然负责真正的模块链接和求值。两条路径都可以用到同一个应用的窗口代理。
 
-这篇课的目标是让你**只看一段业务代码，就能预测它先碰到哪种隔离机制、哪一步可能越出那层机制**。先关掉源码编辑器，把纸分成三列，分别记下阅读器、播放器和宿主的读数。
+**MicroApp 呢？** 仓库中的 micro-app2 默认把经典脚本放进宿主里的函数，配合 with 和窗口代理。选择 iframe 后，代码可以在另一个窗口的执行环境中运行。经典脚本仍有少量参数替换，外部原生模块则由子文档加载。显示给用户的节点仍可能挂到宿主页面。
 
-## 1. 从同一段业务代码开始
+如果你只能记住这两段描述，还不能判断一个插件到底会不会串数据。下面从一个能重复得到的故障倒推两套设计。正文不用打开框架源码。
+
+## 1. 先遇到一个猜不对的结果
+
+书架宿主已有 `window.progress55 = 90`。阅读器 A 表示第 7 章，播放器 B 表示第 42 秒，分别在自己的挂载代码里写 `window.progress55 = 7` 和 `window.progress55 = 42`。他们刚好用了同一个工具模块。
 
 ```js
-// A 的入口，B 把 7 换成 42
-window.progress55 = 7
-const read = () => [progress55, window.progress55]
-
-// 挂载阶段
-const output = document.createElement('span')
-document.querySelector('.spot').appendChild(output)
+// clock.js
+let progress = 0
+export const tick = () => ++progress
+export const measure = () => [
+  progress,
+  window.progress55,
+  typeof progress55 === 'undefined' ? null : progress55
+]
 ```
 
-三条路径有四项共同工作。创建函数时决定名字从哪里找，读写时确定对象，挂载时确定目标树，退出时结束本次使用。它们把工作分在了不同位置。
+两个应用挂载完成后，只在 A 调用一次 tick，再分别调用 measure。前两项看起来很好猜。第三项为什么还要读一遍？
 
-| 问题 | MicroApp with | MicroApp iframe | qiankun 3.1.0 标准沙盒 |
-| --- | --- | --- | --- |
-| 业务 JS 由哪个环境执行 | 宿主 Realm | 隐藏同源窗口的 Realm | 宿主 Realm |
-| 普通经典脚本的起点 | with 包住业务函数，常用名称传参 | 子窗口中执行包装函数，给 window 等少量名字传参 | 包装函数里面放 with 和局部解构 |
-| 谁响应普通裸名字 | 本地对象 T 有机会先回答 | 子窗口的全局环境，另考虑局部绑定 | 代理 P 的 has 可以同时看到本地和宿主 |
-| 谁响应 `window.x` | 应用窗口代理 | 经典脚本使用代理，原生模块另走子窗口环境 | 对应实例的全局视图 |
-| 状态若在某个被导入的模块内 | 本地默认路径不能原样处理所测静态 import | 由子文档的原生模块加载机制管理 | 各实例借助模块图转换获得独立模块身份 |
-| 本例可见节点最终放在哪 | 宿主应用容器 | 宿主应用容器 | 宿主文档，具体容器取决于实际插入目标 |
+| 同一份业务源代码 | A 的三个值 | B 的三个值 | 宿主 |
+| --- | --- | --- | ---: |
+| 同一页直接导入两个 Vite 模块入口 | [1, 42, 42] | [1, 42, 42] | 42 |
+| MicroApp with，Vite 开发入口 | 脚本解析失败 | 未启动 | 不据此判断 |
+| MicroApp iframe，Vite 开发入口 | [1, 7, 7] | [0, 42, 42] | 90 |
+| qiankun 3，Vite 开发入口 | **[1, 7, 90]** | **[0, 42, 90]** | 90 |
+| qiankun 3，同一源码分别打成经典 IIFE | **[1, 7, 7]** | **[0, 42, 42]** | 90 |
 
-下文使用 H 表示宿主，T 表示某应用保存本地属性的对象，P 表示该应用拿到的代理。两套框架中的 P、T 是各自的对象，仅借用相同字母方便作图。以下声明与赋值的对照只针对测试用的普通键，不适用于 location、top、保留名和兼容名单。
+表中项目是为隔离变量专门制作的一对小插件，使用真实 Vite 5.4.3 和真实框架加载。业务源文件相同，开发入口与 IIFE 的打包方式和生命周期交付方式不同。[实验输入、构建方法与原始对照](12-vite-lab.md)另外成篇。
 
-## 2. 用纸笔执行一次 with，先看括号在哪里
+要解释表格，必须分开做三道题。
 
-把两边的生成物缩减到一句读写所需的层次。左侧的 T 和 P 是两份不同身份的对象。右侧 with 的对象就是 P。
+1. `progress` 是 clock.js 里声明的变量。两个应用到底执行了几份 clock？
+2. `window.progress55` 先解析 window，再读取该对象的属性。每次调用拿到哪个对象？
+3. `progress55` 没写 window。名字在当前模块里没有声明时，下一层环境是谁？
+
+**这三问没有任何一问能由“打开了沙盒”直接回答。** 我们先去掉模块，只解决第三问和第二问，再把第一问加回来。
+
+先把下面这张图当成路线图。沿着一条线，始终追问两件事，谁给这段代码建立执行环境，谁给下一份依赖建立执行环境。
+
+```mermaid
+flowchart TD
+  A["交付的 JS 要按什么语法解析"] --> B["经典脚本"]
+  A --> C["原生 ES 模块"]
+  B --> D["MicroApp with · 宿主创建函数"]
+  B --> E["MicroApp iframe · 子窗口创建函数"]
+  B --> F["qiankun · 宿主创建函数"]
+  D --> G["应用对象参与裸名查找，函数参数传入代理"]
+  E --> H["全局环境属于子窗口，部分名字来自参数"]
+  F --> I["代理参与裸名查找，块内绑定窗口视图"]
+  C --> J["MicroApp iframe"]
+  C --> K["qiankun 模块引擎"]
+  C --> L["本地 MicroApp with"]
+  J --> M["每个子文档有自己的模块映射表"]
+  K --> N["每个应用生成不同的模块地址，并注入选中的局部名字"]
+  L --> O["若送入普通函数编译，静态 import 或 import.meta 解析失败"]
+```
+
+图里最容易漏掉的是从左边跳到右边的情况。经典入口里也能调用 `import()`。入口函数受 with 影响，后来加载的模块却有自己的词法环境。第 4 节会解释为什么要沿着依赖再走一次。
+
+## 2. 回到经典脚本，自己设计两种 with
+
+### 2.1 给两个应用各发一个对象，够不够
+
+```js
+function mount(window) {
+  window.progress55 = 7
+  return () => window.progress55
+}
+const a = {}
+const read = mount(a)
+```
+
+上面能工作。mount 内部参数就叫 window，函数先找到它。现在把写入改成 `progress55 = 7`。引擎查找的是另一个名字，根本没有读过 window。就算把 a 换成拥有十个拦截器的 Proxy，这个过程也不会自动经过它。
+
+要支持已经写好的老脚本，需要多做一步。让自由标识符在向外找到 host 之前，先询问一个与本应用相关的对象。非严格经典脚本可以用 with 插入这样一层。
+
+下文用 H 指宿主真实窗口，T 指某个应用保存属性的对象，P 指面向代码的代理。A 和 B 分别有自己的 T、P。只讨论 progress55 这种普通可写键。location、top 和框架保留名有额外规则。
+
+### 2.2 关键选择是 with 里面放谁
+
+想象宿主已经有 90，应用对象 T 还是空的。应用希望“没写过的属性能读宿主，写入只改自己”。这对应三个独立决定。
+
+| 代理操作 | 它回答的问题 | 一种可能的策略 |
+| --- | --- | --- |
+| has | 这个名字要不要在这一层停下来 | 自己或宿主有该普通键就接手 |
+| get | 既然来读属性，从哪取值 | 自己优先，再读宿主 |
+| set | 既然来写属性，写在哪 | 写自己的 T |
+
+注意，引擎只会询问放进 with 的那个对象。下面两个精简模型保留了真实框架对这道题最重要的嵌套关系，省去缓存名单和框架私有字段。
 
 ```text
-MicroApp with                             qiankun 经典脚本
+MicroApp 经典 with                     qiankun 3 经典脚本
 
-with (T) {                                (function () {
-  (function (window, Date, ...) {            with (this) {
-    业务代码                                   const {window, Date, ...} = this
-  }).call(P, window, Date, ...)               业务代码
-}                                           }
-                                          }).call(P)
+with (T) {                             (function () {
+  (function (window) {                   with (this) {
+    业务脚本                                 const {window} = this
+  }).call(P, P)                            业务脚本
+}                                        }
+                                       }).call(P)
 ```
 
-这张图是省略细节的结构图。实际文本可查 [MicroApp bindScope](../../packages/micro-app2/src/source/scripts.ts#L670-L685) 和 [qiankun prepareClassicScript](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/compartment/index.ts#L319-L330)。
+左侧先进入 T 的对象环境，再创建业务函数。函数里的参数和局部声明更近。右侧先进入普通函数，再在里面加入 P 的对象环境。业务块里还有一份解构出的局部 window，典型情况下它指向 P。
 
-### 第一个差别　谁能看见宿主已有的键
+现在逐条执行 `progress55 = 7`。这是无声明的普通非严格赋值。
 
-让宿主先执行 `window.progress55 = 90`。把两边业务改成**无声明的简单赋值**，A 先写 7，B 后写 42。每份脚本保留一个读函数。最后三列分别是两边读函数给出的 `[裸名字, window 属性]` 和宿主自己读到的数。
+**左侧。** 函数内没有同名声明。T 上也没有这个键。名字继续向外，到宿主找到原来的 90，于是宿主变成 7。P 的 get 即使能读到宿主的值，在这条写入中也没有机会做决定。
 
-| 运行方式 | A 读数 | B 读数 | 宿主 |
+**右侧。** 块内没有这个同名声明。with 询问 P 的 has，P 发现宿主已有这个键，决定自己接住。执行赋值时交给 P 的 set，把 7 写入自己的 T。宿主仍是 90。
+
+再让播放器写 42。A 的闭包仍按当初保存的环境查找，读到的值却可能变化。闭包保留的是查找路径和绑定，不能让可变值自动停留在某一刻。
+
+| 只改变一个条件 | A 回读 [裸名, 属性] | B 回读 | 宿主 | 必须解释的原因 |
+| --- | --- | --- | --- | --- |
+| MicroApp 默认 with | [42,42] | [42,42] | 42 | 两次都跳过空的 T |
+| MicroApp 给 T 预置同名键 | [7,7] | [42,42] | 90 | 值是 undefined 也算键存在，裸名在每个 T 停下 |
+| qiankun 经典脚本 | [7,7] | [42,42] | 90 | P 能代表宿主已有的普通键接收赋值 |
+| 两种实现都改用 window.progress55 | [7,7] | [42,42] | 90 | window 已明确指向各自的代理 |
+
+### 2.3 一个能检查你是否真的理解 has 的反例
+
+删掉宿主初始化。qiankun 经典脚本的 A、B 各自显示 7 和 42。猜一下宿主有没有新增属性。
+
+答案是 **宿主留下 7**。A 第一次写时，H、T 都没有这个名字，P 没接住。非严格简单赋值令外层真实全局出现该键。B 开始时条件已经改变，它的代理能看见这个名字，于是把 42 存进 B 自己的 T。A 后来仍能读到宿主的 7。
+
+因此仅测试两个插件显示正确会漏掉一次外部写入。也不能粗暴地把 has 改成总返回 true。这样会把原本应当从外层取得的名字也接走，连宿主传入的辅助变量、未知标识符的报错方式都可能发生变化。
+
+### 2.4 如果开发者写的是 var，结论为什么又变了
+
+恢复宿主 90。用 `var progress55 = 7` 替代无声明写入。先把“声明在哪”和“执行等号时写到哪”分开。
+
+- MicroApp 内层函数提供 var 绑定，执行初始化时先找到这个绑定。局部是 7，window 对象并未获得这个键，默认策略向宿主读到 90。
+- qiankun 的 var 也属于函数。可是初始化表达式在 with 的内部执行，寻找写入目标时先遇到 P。H 已有同名键，P 接住后把 7 放到本地。这个例子中裸名和属性都读到 7。换成块内 let，块级绑定更近，不能套用这个预测。
+- MicroApp iframe 经典脚本也有函数包装。局部 var 不会自动变成子窗口属性。父窗口的 90 也不会自动进入子窗口。
+
+| var 版本 | A | B | H |
 | --- | --- | --- | ---: |
-| MicroApp 默认 with | **[42, 42]** | [42, 42] | **42** |
-| MicroApp with，预设 scopeProperties | [7, 7] | [42, 42] | 90 |
-| MicroApp iframe | [7, 7] | [42, 42] | 90 |
-| qiankun 经典脚本 | [7, 7] | [42, 42] | 90 |
+| MicroApp 默认 with | [7,90] | [42,90] | 90 |
+| MicroApp 预置键 | [7,空] | [42,空] | 90 |
+| MicroApp iframe 经典入口 | [7,空] | [42,空] | 90 |
+| qiankun 经典入口 | [7,7] | [42,42] | 90 |
 
-逐行手算。
+“空”是测量程序统一表示的 null 或 undefined。以上经典实验和开头的 ESM 三元组使用不同读数格式。
 
-1. **默认 with**。内层函数没有名为 progress55 的参数或局部声明。with 问 T。T 里也没有。即使 P 的 get 本来能从 H 读到这个键，此次裸查找也没走 P。外层最终在 H 找到了 90，A 改成 7，B 又改成 42。
-2. **预置名称**。[setScopeProperties](../../packages/micro-app2/src/sandbox/with/index.ts#L529-L537) 在执行前给 T 放了同名键，即使其值为 undefined，属性依然存在。A、B 各自在自己的 T 停下。裸写可以不经过 P.set。
-3. **iframe**。应用代码在各自子窗口求值。普通进度键由各自全局环境承接。父文档是否已经写了 90，不会让它成为子文档同名的普通全局属性。
-4. **qiankun**。P 看到 H 已有这个键，[has 接手](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/membrane/index.ts#L261-L267)，[set 在本地落值](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/membrane/index.ts#L157-L204)。A、B 看到的是各自的 7 和 42。
+### 2.5 读到同一个函数，还差一次调用
 
-**现在只删掉宿主的初始化。** 默认 with 两边仍读 42，宿主也变成 42。qiankun 却变成 A 读 7、B 读 42、宿主读 **7**。A 写时 H、T 均无该键，普通非严格简单赋值落到宿主。B 写时 H 已有 A 创建的键，B 的 P 于是接手。只检查两个插件的界面会漏掉宿主已经改变这件事。
+假设 f 是返回 this 的严格普通函数。`window.f()` 的接收者取决于 window。先写 `const g = window.f` 再调用 `g()`，普通局部变量调用的 this 是 undefined。裸 `f()` 如果由 with 对象环境提供，那个对象可以成为接收者。左边可能是 T，右边可能是 P。浏览器原生方法还可能要求特定的真实接收者。因此框架会对部分方法做额外绑定。不能看到一次 get 就认为函数行为已经完全一致。
 
-### 第二个差别　var 在对象环境的哪一边
+## 3. 换成 iframe，究竟换掉了什么
 
-恢复宿主初值 90。把两边的简单赋值改成 `var progress55 = 7` 和 `var progress55 = 42`，先别看表，画出变量声明所在的函数边界。
+经典 with 必须逐个决定哪些名字能接手。另一种想法是让浏览器为每个应用创建一套真正的全局环境。把同源 iframe 当作代码执行的窗口，再让两份业务分别在那里创建函数。
 
-| 运行方式 | A 读数 | B 读数 | 宿主 |
-| --- | --- | --- | ---: |
-| MicroApp 默认 with | [7, 90] | [42, 90] | 90 |
-| MicroApp with，预设名称 | [7, 空] | [42, 空] | 90 |
-| MicroApp iframe | [7, 空] | [42, 空] | 90 |
-| qiankun 经典脚本 | [7, 7] | [42, 42] | 90 |
+```text
+宿主 H        Array_H        DOM 中有 main、aside
+  ├─ 子窗口 A  Array_A        在 A 创建的函数保持 A 的环境
+  └─ 子窗口 B  Array_B        在 B 创建的函数保持 B 的环境
+```
 
-“空”表示探针把 null 或 undefined 统一记作空。此处没有对原型上的其他属性做测试。
+三个 Array 构造器可以互不相同。把 A 的函数传到宿主，再由宿主调用，函数体里的自由名字仍按 A 的创建环境解析。反过来，把 H 创建的 SDK 函数塞进 A，也不会让它重生为 A 创建的函数。
 
-MicroApp 的过程很短。业务自己的函数先提供了局部 var，读取它时无须到外面的 with。显式窗口读取则要看 P 能否向宿主回退。iframe 也有自己的经典函数包装，拥有另一个 Realm 并不意味着函数内的 var 就一定变成它的全局属性。
+MicroApp 还有第二项需求，要让应用像页面的一部分参与排版。它为此把执行位置和展示位置拆开。框架可以在子窗口创建代码，让代理提供应用所需的 location、window 等，再把可见节点接入宿主容器。由此得出一个看似矛盾的预测，按钮回调里的 Array 属于子窗口，按钮却能在宿主 DOM 树里被找到。
 
-qiankun 需要拆成两个时刻。创建包装函数时建立 var 绑定，**执行初始化表达式时再解析写入目标**。后一步先遇到 with(P)，宿主恰好有该键，于是命中 P。改成 let 后，块级绑定会先于 with。对照[可运行的两种嵌套模型](../qiankun-v3/03-sandbox.md)和[MicroApp 手写版本](../microapp/09-with-bindings.md)。
+| 经典入口中的观察 | MicroApp with | MicroApp iframe | qiankun 3 |
+| --- | --- | --- | --- |
+| Array 与宿主相同 | 是 | 否 | 是 |
+| 业务拿到的 document 与宿主严格相同 | 否 | 否 | 否 |
+| 业务节点直接调用 getRootNode 得到宿主 document | 是 | 否 | 是 |
+| 宿主预先保存原生方法，再对该节点调用得到宿主 document | 是 | 是 | 是 |
 
-### 第三个差别　为何一次函数调用也受嵌套方式影响
+最后两行的差异来自框架对元素访问的补丁。调试时应该分别记录函数创建位置、属性访问返回值与实际容器。换独立窗口能分开许多内建对象，但同源代码可以互传引用，不能据此宣称获得了对恶意插件的安全隔离。
 
-定义一个普通的严格函数返回 this。分别用 `window.f()`、裸 `f()`、`const g = window.f` 后 `g()` 调用。要问的首先是，读到的是成员引用、来自 with 的引用，还是局部变量。
+## 4. 现在把 clock.js 拆出来，亲手推导 ESM 方案
 
-- 成员调用通常带上基对象 P。局部别名调用这个严格函数时 this 是 undefined。
-- 裸调用如果被 with 的对象环境接手，[WithBaseObject](https://tc39.es/ecma262/#sec-object-environment-records-withbaseobject) 可以提供调用接收者。MicroApp 中可能是 T，qiankun 中可能是 P。函数本体相同，这两个对象仍然不相等。
-- iframe 的裸调用另看子窗口的全局绑定。不能只凭 `this !== window` 就推测它也经过了 with。
+### 4.1 哪些条件一换，经典方案就不成立
 
-调用对照来自[经典脚本课](../qiankun-v3/03-sandbox.md)与本轮 [with 专项](../microapp/09-with-bindings.md)。原生 DOM 函数还可能被框架绑定到真实接收者，不能把这个普通业务函数的结果泛化给 fetch 等 API。
-
-## 3. 全改成 window.progress55，是否就完成了隔离
-
-改成显式写，三条路径都得到 A 为 7、B 为 42、宿主为 90。在 MicroApp 默认 with 中，显式写通过 P 在 T 上建立属性，后续裸读也能从 T 取值。把单个属性的成功推广到对象会得到错误结论。
-
-### 对照一　宿主主动交给两个插件同一个对象
+原来的经典脚本中，编译器可以把工具函数打在业务函数的同一个函数体里。现在把它改成文件间的静态依赖和点击后才加载的歌词。
 
 ```js
-// 由宿主决定交给谁。MicroApp 走 data，qiankun 走 props。
-const bus = { position: 90 }
-const readerInput = { bus }
-const playerInput = { bus }
-readerInput.bus.position = 7
-playerInput.bus.position = 42
+// reader/entry.js，player 的入口引用相同的两个文件
+import { tick, measure } from '../lib/clock.js'
+export const showLyrics = async () => (await import('../lib/lyrics.js')).line()
 ```
 
-两种输入对象彼此独立，但内部的 bus 引用仍然相同。真实框架组都实测了严格相等和最终读数。下列三项是 A、B、宿主各自读出的 bus.position。
+```js
+// lib/lyrics.js
+import { measure } from './clock.js'
+export const line = () => measure()
+```
 
-| 宿主交付策略 | MicroApp with | MicroApp iframe | qiankun |
+如果仍打算给整个入口加上一对 with 和函数括号，第一步就会失败。静态 import 声明不允许出现在普通函数体内。换成真正的模块解析也不允许用 with，因为模块代码自动采用严格模式。这是两处独立的语法约束。
+
+也许可以在包装函数中调用 import(url)。这个调用合法。可是它只把“加载哪个模块”的请求交给浏览器。目标模块在实例化时有自己的环境，无法从调用者继承那个局部 window 参数。[浏览器实验三](../foundations/deep/sandbox-execution.md)直接跑出了这个结果。
+
+### 4.2 只给入口追加应用名，为什么会失败
+
+```text
+/reader/entry.js?app=A  ── ../lib/clock.js ──→ /lib/clock.js
+/player/entry.js?app=B  ── ../lib/clock.js ──→ /lib/clock.js
+```
+
+自己用 `new URL('../lib/clock.js', 'https://demo.test/reader/entry.js?app=A')` 算一次。相对路径解析不会把入口的查询参数自动复制给依赖。同一文档、同一解析后 URL、同一模块类型，浏览器复用同一份模块记录。两个入口都握着同一个 tick，A 加一后 B 自然也读到 1。
+
+如果给每条 import 都随机加参数又会怎样？A 的控制条和 A 的歌词可能导入两份 clock。一边显示 1，另一边仍是 0。正确的要求同时包含共享和分离。
+
+```text
+同一实例内      A 的控制条 ──→ clock_A ←── A 的歌词
+另一实例内      B 的控制条 ──→ clock_B ←── B 的歌词
+实例之间        clock_A 和 clock_B 不是同一份可变状态
+```
+
+这就是为什么需要一张由实例管理的模块图。图中的点是需要执行的模块，线是导入关系。它让第二个导入者知道应该复用哪一个点，也让另一个应用知道不能复用哪一个点。
+
+### 4.3 两个独立问题，四种可能结果
+
+假设只看 measure 的前两项，第一项来自模块里的 progress，第二项来自 window 属性。在纸上分别开关这两种隔离。
+
+| 模块内计数 | 窗口属性 | A 预期 | B 预期 | 示例 |
+| --- | --- | --- | --- | --- |
+| 共享 | 共享 | [1,42] | [1,42] | 同一文档直接 import |
+| 各自独立 | 共享 | [1,42] | [0,42] | 每个应用拥有模块副本，副本仍访问宿主 window |
+| 共享 | 各自独立 | [1,7] | [1,42] | 共用计数服务，各入口自己读取本地窗口 |
+| 各自独立 | 各自独立 | [1,7] | [0,42] | 满足前两项要求 |
+
+中间两行是控制变量的设计推演。第三行特意让入口自己读窗口。如果共用的 measure 函数内部固化了一份 window 引用，调用它的两个入口不会各自替它换掉 window。预测结果时必须先确定读取发生在哪个文件。
+
+### 4.4 MicroApp 选择让浏览器天然分开两张图
+
+在 iframe 模式下加载本次外部模块，两个子文档分别具有自己的模块映射。URL 可以完全相同，A 文档和 B 文档各自建立 clock 记录。A 在稍后加载歌词时，歌词仍能找到 A 文档此前加载过的 clock。
+
+```text
+子文档 A 内部   /lib/clock.js → 记录 A → progress_A
+子文档 B 内部   /lib/clock.js → 记录 B → progress_B
+```
+
+真实模块的全局环境也各属子窗口，因而 A 的 window.progress55 和裸名 progress55 都读到 7。经典入口里的代理 location 等参数未必存在于原生模块里，路由和 SDK 入口仍要另验。
+
+默认 with 路径在当前仓库分支中没有为这个模块入口保留相同的原生执行方式。Vite 开发输出与生产分块中仍有静态 import，交给函数编译器时会报语法错误。把同一份源代码打成没有静态依赖的经典 IIFE 后可以运行。改变结果的条件是交付形态。
+
+### 4.5 qiankun 选择在同一文档里重建两张图
+
+沿用宿主的模块加载器，意味着必须给两份 clock 分配不同的执行身份。先不读任何框架代码，自己设计一个最小转换器。
+
+**第一步，保存原始地址。** 入口来自 /reader/entry.js，依赖写的是 ../lib/clock.js。先按原始地址解析出 /lib/clock.js。稍后生成的 Blob 地址不能当成原目录继续拼 ../lib。
+
+**第二步，为当前应用准备窗口视图。** 给 A 建立一个辅助模块，向需要它的模块导出 A 的全局视图和动态加载函数。这里的“视图”是普通 JS 可以引用的对象。浏览器并没有为 qiankun 新建一扇窗口。
+
+**第三步，给依赖建立自己的绑定。** 实验器记录了新建的 JavaScript Blob。下面来自 q-dev 的 clock 模块，省略与本题无关的辅助导入，地址用短编号代替。
+
+```js
+// A 的 clock，本次记录为 blob:3。只为阅读展示，短编号不能直接请求。
+import { __qk_view } from 'blob:2'
+const { window } = __qk_view
+let progress = 0
+export const tick = () => ++progress
+export const measure = () => [
+  progress, window.progress55,
+  typeof progress55 === 'undefined' ? null : progress55
+]
+```
+
+先看最关键的一行 `const { window } = __qk_view`。这等价于从应用视图上取出一个对象引用，给模块创建一个同名局部变量。之后引擎执行 window.progress55，查找 window 时在当前模块就停下了。这个引用是求值时取出的，属性值仍在每次调用时从对象上读取。
+
+**第四步，把入口的导入边接到正确的点。** A 的入口和 B 的入口使用不同的辅助模块，静态导入也指向不同的 clock。下图的短编号来自 Chrome 那次记录，生成顺序本身不是 API。
+
+```text
+原始地址      /lib/clock.js
+                   │ 获取源码
+        ┌──────────┴──────────┐
+        │                     │
+A 入口 blob:6            B 入口 blob:12
+        │ 静态 import         │ 静态 import
+A 时钟 blob:3            B 时钟 blob:9
+        │ 引入视图            │ 引入视图
+A 辅助 blob:2            B 辅助 blob:8
+```
+
+浏览器对两个不同的 Blob URL 建立两份模块记录，每份都有自己的 progress。相同实例里的再次导入仍应复用已经分配的同一记录。这解释了为什么网络只收到一次 clock 请求，A.tick 仍然可以不等于 B.tick。
+
+**第五步，处理点击后才知道的依赖。** 如果把原始 import('./lyrics.js') 留给 Blob，解析基址可能已经不对。即使改成一个正确的服务器绝对 URL，直接导入未经转换的原始模块也可能重新共享状态。实验中的普通动态导入被改成类似下面的形式。
+
+```js
+const lyrics = await __qk_dynamic_import('/lib/lyrics.js', __qk_import_meta.url)
+```
+
+该辅助函数知道当前实例和导入者的原始 URL。它把新模块加入本实例的图，再让歌词的静态依赖复用已有 clock。import.meta.url 在这套转换里提供的是原始业务地址。两份模块都报告 /lib/clock.js，执行身份却不同。**资源定位地址和浏览器实际执行用的地址在这里分开了。**
+
+**第六步，解决“先生成谁”的问题。** 无环图可以先生成 clock 的 Blob，再把它的 URL 写进入口。如果 X 导入 Y、Y 又导入 X，两边都想先拿到对方的最终地址。这时可以先给还没有真实 URL 的边一个稳定的合成名字，之后再用 import map 指向对应 Blob。当前版本对普通无环静态 JS 边直接连接 Blob，对需要的环内边和部分带类型静态导入才额外用映射。不能把所有场景都画成同一种 import map 流程。
+
+执行到这里仍由浏览器链接模块、维护 import/export 实时绑定和求值次序。框架主要改变交给浏览器的模块文本、依赖指向和全局名字的来源。手写模型与循环依赖细节分别见 [qiankun 设计课](../qiankun-v3/00-principles.md)和[模块图专题](../qiankun-v3/09-module-graph.md)。
+
+这也解释了两种选择各自的代价。子文档天然给出另一套全局对象和模块映射表，代价是要跨窗口处理对象身份、DOM、事件与导航。留在同一窗口更容易共享构造器和页面，但要自己管理每条导入边、地址基准、模块复用和全局名字。采用 Blob 的方案还依赖页面允许加载这类脚本，跨源模块需要正确的 CORS 和 MIME 响应。若部署环境不允许，就要在方案选择时计入这项约束。见 [qiankun 同版本的部署边界](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/docs/concepts/esm-sandbox.md#compatibility-and-diagnostics)。
+
+## 5. 回到开篇，为什么第三个数是 90
+
+现在请用刚才的 clock 代码找 `progress55` 这个名字的声明位置。
+
+- `let progress = 0` 是另一个名字，不能回答。
+- `const { window } = __qk_view` 只声明了 window，没有声明 progress55。
+- 点号右侧的 progress55 是属性名，不会创建任何变量。
+- 本轮没有把普通业务键 progress55 加入 qiankun 的 ESM 全局绑定配置。模块继续向真实全局环境查找，那里正好有宿主的 90。
+
+所以 A 得到 [1,7,90]。为了排除“90 是启动时复制的快照”这个解释，我们在两边挂载以后，只让宿主把自己的 90 改为 91。
+
+| 路径 | 改动前 A | 改动后 A | 证明了什么 |
 | --- | --- | --- | --- |
-| 原样共享 bus | 42 / 42 / 42 | 42 / 42 / 42 | 42 / 42 / 42 |
-| 每位各得一份 `{ ...bus }` | 7 / 42 / 90 | 7 / 42 / 90 | 7 / 42 / 90 |
+| qiankun 3 的 ESM | [1,7,90] | **[1,7,91]** | 模块局部的 window 指向应用，普通裸名仍能看到宿主变化 |
+| qiankun 3 的经典 IIFE | [1,7,7] | [1,7,7] | 经典路径的 with 能接手本例已经存在的键 |
+| MicroApp iframe 的 ESM | [1,7,7] | [1,7,7] | 两个名字在本例都读子窗口 |
+| 直接导入 | [1,42,42] | [1,91,91] | 主页面的两个入口共用宿主全局 |
 
-只复制一层就够用，是因为实验里的 position 是数字。配置项里如果还有可变对象，仍需逐项决定是共享、复制，还是只发给插件一个受控函数。把同源 iframe 换成另一种 JS 沙盒也不能替平台做这个决定。
+这也解释了为什么不能把 qiankun 经典脚本对裸名字的结论复制到 ESM。经典 with 可以在每次解析名字时询问对象。模块方案需要在链接和执行前安排好局部绑定。它会筛选候选名字、排除导入冲突，还会对部分特性标志登记刷新。它没有一个“任意不存在的自由名字都交给 Proxy”的语言钩子。
 
-### 对照二　到底谁拥有 Array 和 DOM
+最后想一个相反的错误。如果对每个模块无条件插入 `const { window } = view`，而第三方库本来就写了 `const window = fakeWindow`，同一模块会出现重复声明。字符串替换还可能破坏参数、属性或注释。读[全局绑定专题](../qiankun-v3/08-module-bindings.md)时，先把同名冲突当成必须解决的语言问题，再看实现如何排除名字。
 
-应用创建 span，宿主记录收到的 Array、节点和容器。浏览器原生 getRootNode 在引擎启动前保存。测试没有开启 Shadow DOM。
+## 6. Vite 在这里到底做了什么
 
-| 观测 | MicroApp with | MicroApp iframe | qiankun 经典脚本 |
-| --- | --- | --- | --- |
-| 应用 Array 与宿主相等 | 是 | 否 | 是 |
-| 应用拿到的 document 与宿主严格相等 | 否 | 否 | 否 |
-| 在该节点直接调用 getRootNode 得到宿主 document | 是 | 否 | 是 |
-| 宿主用保留的原方法调用，得到宿主 document | 是 | 是 | 是 |
+**ESM 是模块系统。Vite 是生成和提供代码的工具。** 判断兼容性要在两个阶段分别问问题。
 
-**对象身份不等和物理位置不同是两个判断。** [iframe 的元素补丁](../../packages/micro-app2/src/sandbox/iframe/element.ts#L165-L188) 会让业务看到自己的执行文档。展示位置需要宿主实查容器。两种 MicroApp 模式交换先后混合挂载也做了对照，每个插件的构造器身份仍跟随自身执行环境。
+开发时，浏览器拿到 Vite 转换后的模块。样式也可能先变成 JS，再由开发客户端辅助函数把 style 插入文档。生产构建时，多个文件可以合并成一个 chunk，模块导出可以被裁掉，CSS 可以单独提取。选用库模式后，交付物还可以是没有静态 import 的经典脚本。
 
-## 4. 一个实际故障，播放器的数字正确，关闭阅读器却连按钮一起消失
+以下四句话看似都叫“支持 Vite”，实际需要四种证据。
 
-宿主是 main 和 aside，两个应用的 HTML 都有 `<div class="spot"></div>`。每个应用各创建一个 span，以下称它为进度标签。业务代码只做最普通的查找和插入。
+| 用户说的支持 | 要验证什么 | 本次找到的反例 |
+| --- | --- | --- |
+| 能加载 | 浏览器能按交付物的语法执行入口 | 默认 with 编译保留静态 import 的产物时已失败 |
+| 能挂载 | 宿主能找到业务生命周期 | qiankun 能执行默认 HTML 构建入口，但入口导出为空，找不到 mount |
+| 能隔离 | 两个实例共享与独立的对象符合预期 | qiankun 模块里 window 与普通业务裸名可指向不同环境 |
+| 能热更新 | 开发客户端实际接收更新并重新求值 | qiankun 内初始样式已经生效，本次却没有 HMR 连接 |
+
+官方 Vite 插件与运行时模块引擎也负责不同工作。插件在构建时保留并重新导出业务生命周期，标记入口。模块引擎在运行时决定每个 import 如何连接、每个 window 从哪里来。把入口标记手工补到一个导出已经消失的文件上，无法让函数重新出现。
+
+在 Freelog 真实 Vue 分享插件上，两条路径还给出了不同阶段的失败。它只用一个 JS 文件，但图片仍依赖 `import.meta.url`。MicroApp with 在这里遇到语法错误，iframe 显示了真实面板并响应关闭。qiankun 则到了查找生命周期这一步。该包把两个钩子写在窗口上，直接 import 却得到空的导出列表。此时再调整窗口代理，仍然改变不了模块的对外接口。
+
+继续看[真实 Vite 的输入、产物、加载和热更新对照](12-vite-lab.md)。其中有两组只增删 entry 属性的实验，以及从实际 Blob 提取的改写片段。
+
+## 7. 三种 JS 路径都成功了，为什么插件还会互相影响
+
+### 7.1 引用可以跨过窗口边界
+
+```js
+const bus = { position: 90 }
+const a = { bus }
+const b = { bus }
+a.bus.position = 7
+b.bus.position = 42
+```
+
+a 和 b 不同，a.bus 和 b.bus 却是同一个对象。最后一行的写入发生在 bus 上。无论 window 来自参数、with 还是不同子窗口，宿主主动交付的引用都没有被这些机制自动复制。经典双插件实验中，通过 MicroApp data 或 qiankun props 传递同一个 bus，三条路径都让 A、B、H 读到 42。分别交付 `{ ...bus }` 后才得到 7、42、90。本例只有一个数字字段，嵌套的可变对象仍需单独检查。
+
+### 7.2 为什么关闭阅读器，播放器的按钮也消失了
+
+宿主有 main 和 aside，分别承载 A 和 B。两个应用都有一个 class 为 spot 的元素。两个脚本都执行下列代码。
 
 ```js
 const spot = document.querySelector('.spot')
 spot.appendChild(output)
 ```
 
-| 条件 | A 的进度标签 | B 的进度标签 | 完整关闭 A 后 B 标签仍连接 |
+先问 `document` 指向谁，再问代理给出的 querySelector 从哪一棵树开始搜索。代理可以把某些方法限定到容器，也可以只处理 head、body 等特殊情况，普通选择器仍在整份文档里查找。
+
+| 现场查询 | A 进度标签 | B 进度标签 | 关闭 A 后 B 的标签 |
 | --- | --- | --- | --- |
-| MicroApp with，现场查询 | main | aside | 是 |
-| MicroApp iframe，现场查询 | main | aside | 是 |
-| qiankun，现场查询 | main | **main** | **否** |
-| 三种路径都从自己的明确容器查找 | main | aside | 是 |
+| MicroApp with | main | aside | 仍连接 |
+| MicroApp iframe | main | aside | 仍连接 |
+| qiankun 3 标准沙盒 | main | main | 随 A 移除 |
+| 三者都从明确容器查找 | main | aside | 仍连接 |
 
-先排掉一个误判。B 的读取函数仍能返回 42。它没有因此变成 A 的函数，也没有因此被卸载。出错发生在两份节点被放进同一棵将被移除的子树时。
+qiankun 组里 B 的函数照样能读出 42。丢失的是插入 A 子树的 DOM 节点。将查询改成从明确容器开始就足以修复本例。这个预测也适用于选择 Vue Teleport、React Portal 的目标。CSS 前缀能改变哪些选择器命中元素，不能把已经放错的节点移回 B。动态创建、缓存方法和跨应用重入另见 [DOM 与 CSS 沙盒对照](06-dom-css.md)。
 
-- MicroApp with 在现场取得文档方法时设置临时归属，再走[宿主查询补丁](../../packages/micro-app2/src/source/patch.ts#L702-L733)。iframe 的[文档查询方法](../../packages/micro-app2/src/sandbox/iframe/document.ts#L117-L153)携带应用名。在这次调用中分别找到了自己的节点。缓存方法、跨应用重入和共享 body 需要另测，[前一组实验证明它们有不同结果](../microapp/15-async-context.md)。
-- qiankun 的[标准文档包装](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/patchers/dynamicAppend/forStandardSandbox.ts#L225-L245)对准确的 head、body 查询有特殊处理。普通 .spot 选择器转给真实文档，首先匹配 main 中的 .spot。代理存在，普通查询的起点仍是整份文档。
-- 受控组直接用明确根元素查询。qiankun 从 mount 的 container 取得，MicroApp 在测试 data 中显式传入各自宿主元素。结果表明**给出起点**可以解决这个具体问题。若把已查错的元素继续传给 Vue Teleport 或 React Portal，组件库只会使用它拿到的目标。
+### 7.3 为什么保留着的旧函数有时还能读到值
 
-样式还要独立推演。MicroApp 本地默认的[选择器前缀](../../packages/micro-app2/src/sandbox/scoped_css.ts#L483)限制部分子应用样式命中范围。qiankun 这版 [styleIsolation 默认关闭](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/sandbox/index.ts#L249-L265)，开启后可用 [CSS @scope 等转换](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/assets-transpilers/style.ts#L134-L164)。本节验证的是元素实际落点，CSS 隔离不会把放错位置的节点自动搬回去。详见[两边样式与弹层实测](06-dom-css.md)。
+宿主故意保存 A 的读函数，完整关闭 A，再次调用。先画出该函数保存的环境和会重新读取的对象。
 
-## 5. 把插件换成 Vite 输出的模块，为什么要另做一套判断
+| A 之前怎么写 | 运行中 [裸名, 属性] | 完整退出后 | 推导 |
+| --- | --- | --- | --- |
+| MicroApp 默认 with，成员写 | [7,7] | [90,90] | 代理登记过的本地键被清除，读回宿主 |
+| 预置键的 with，裸写 | [7,7] | [7,7] | 写入直接命中 T，没有经过同一条代理登记链 |
+| 预置键的 with，成员写 | [7,7] | [90,空] | T 上的键被删，裸名继续向外，显式代理仍限制该键回退 |
+| iframe 经典入口，成员写 | [7,7] | [7,7] | 外部保留的闭包仍有到旧环境的引用 |
+| qiankun 经典入口，成员写 | [7,7] | TypeError | 旧函数访问已撤销的视图 |
 
-让 reader 和 player 的入口地址不同，两边却静态导入同一个 `/lib/clock.js`。歌词模块通过动态 import 加载，再导入同一个 clock。时钟保留在模块顶层，窗口上保留每个应用的编号 7 或 42。
+为什么“关闭窗口”还不足以消灭一切？只要宿主仍握有某个函数，函数可达的状态就可能继续存在。为什么 TypeError 也不能证明一切都被撤销？如果旧函数先前已经保存了另一个对象的方法，调用它时可能根本不再读窗口视图。
 
-```js
-// /lib/clock.js
-let progress = 0
-export const tick = () => ++progress
-export const measure = () => [progress, window.progress55]
-```
+实验只比较这些特定引用和完整退出。普通卸载、KeepAlive、UMD 重挂与整代 unload 的边界不同。内存是否泄漏需要追踪长期可达路径，不能只凭一次回读得出结论。
 
-只让 A 走一拍。正确结果应该是 A 读到 [1,7]，B 读到 [0,42]。还必须保证每一位看到的歌词与自己的控制条相同。
+## 8. 最后把两套框架放到一起
 
-| 原样模块输入 | A 控制条 | B 控制条 | A、B 歌词 | 时钟文件请求 | 业务 Array 等于宿主 |
-| --- | --- | --- | --- | ---: | --- |
-| 同一宿主文档直接 import | [1,42] | [1,42] | [1,42] / [1,42] | 1 | 是 |
-| MicroApp 默认 with | 入口解析失败 | 未继续启动 | 未执行 | 0 | 无读数 |
-| MicroApp iframe | [1,7] | [0,42] | [1,7] / [0,42] | 2 | 否 |
-| qiankun 3 | [1,7] | [0,42] | [1,7] / [0,42] | 1 | 是 |
+| 设计决策 | MicroApp with | MicroApp iframe | qiankun 3 标准沙盒 |
+| --- | --- | --- | --- |
+| 用哪一套内建对象 | 宿主 Realm | 子窗口 Realm | 宿主 Realm |
+| 经典代码怎样找到 window | 内层函数参数 | 子窗口包装函数参数 | with 中的局部解构 |
+| 经典代码怎样接住普通自由名字 | with 询问应用对象 T | 子窗口全局环境，另有少量参数 | with 询问全局视图 P |
+| 当前外部原生 ESM | 本地默认路径不能执行所测静态 import | 浏览器按子文档加载 | 每个应用生成自己的可链接模块图 |
+| 同一依赖何时共享 | 取决于经典打包和人为共享的外部依赖 | 同一子文档的模块映射内复用 | 同一实例模块图内复用，另核对沙盒复用与卸载代次 |
+| 应当优先排查什么 | 裸写去向、预置键、函数包装和异步分块 | 真实窗口、跨窗口对象、展示树和默认行为 | 经典与模块路径、全局绑定、依赖地址、生命周期导出 |
+| 共同边界 | 宿主直接交付的对象、外部引用、普通 DOM 和异步副作用仍需管理 | 同左，同源关系还允许窗口互访 | 同左，还需验证共享内建原型 |
 
-理解四行结果，要画两条轴。
+**带回 Freelog。** 收到“某个主题是 Vite 写的，能不能加载”时，先取它实际发布的 HTML 和入口。找到 script 的类型、入口对外提供的生命周期、最早的静态依赖和首次交互触发的动态分块。用两个实例验证本例的三个读数，再销毁一个检查另一个。只拿一份开发地址跑到首屏还不足以回答这个问题。
 
-```text
-                            谁保存模块内的 progress       谁给出 window.progress55
-同文档原生 import             同一模块实例                   同一宿主窗口
-MicroApp iframe              各子文档的模块实例             各子窗口
-qiankun 3                    各实例转换后的模块图           各应用的全局视图
-```
+### 现在才需要源码
 
-1. 同文档的两个入口仍可导入同一份模块记录。只给入口文件换 URL，不足以隔离共享依赖。
-2. MicroApp [isTypeModule](../../packages/micro-app2/src/source/scripts.ts#L43-L46) 要求模块标记成立，且关闭沙盒或选择 iframe。默认 with 对本次入口走到 Function，未经转换的静态 import 不能在此语法位置解析。失败发生在 clock 请求之前。构建为经典脚本的交付物属于另一项测试。
-3. iframe 下浏览器在不同文档的加载环境中处理模块。两个入口的 tick 函数不相同，A 的进度没有写到 B。[浏览器的模块映射](https://html.spec.whatwg.org/multipage/webappapis.html#module-map)与 HTTP 缓存是不同层次。此处设置了 no-store，记录的是这次服务器实际收到的请求。
-4. qiankun 分开了获取资源与交给浏览器执行的模块身份。[识别并改写依赖](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/rewrite.ts#L97-L204)、[每份引擎自己的模块记录](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/engine.ts#L820-L867)、[发布模块图](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/engine.ts#L1164-L1217)和[全局绑定](../qiankun-v3/08-module-bindings.md)共同起作用。只请求一次的依赖最终产生了两份不同 tick。漏掉懒加载边会怎样，可在[双播放器实验](../qiankun-v3/04-esm.md)单独验证。
+以下每行都是上文已经推演过的一个判断。先写下你预期它会做什么，再打开对应位置核对。
 
-## 6. 页面关闭后，哪个动作真正失效
-
-这一组实验让宿主故意保存 A 的读函数。完整关闭它，保留 B，再调用旧函数。要把**仍能调用**与**读到了原来的数据**分开。
-
-| A 之前的写法 | A 存活时 | A 完整退出后，旧读函数的结果 |
+| 要验证的判断 | MicroApp | qiankun 3.1.0 |
 | --- | --- | --- |
-| 默认 with，成员写 | [7,7] | [90,90] |
-| 预置键的 with，裸写 | [7,7] | [7,7] |
-| 预置键的 with，成员写 | [7,7] | [90,空] |
-| iframe，成员写 | [7,7] | [7,7] |
-| qiankun，成员写 | [7,7] | TypeError |
+| 经典脚本的函数与 with 谁在外层 | [包装位置](../../packages/micro-app2/src/source/scripts.ts#L670-L685) | [prepareClassicScript](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/compartment/index.ts#L319-L330) |
+| 哪些名字被接住，写入是否登记 | [预置键](../../packages/micro-app2/src/sandbox/with/index.ts#L529-L537) · [读写](../../packages/micro-app2/src/sandbox/with/window.ts#L90-L130) | [写入目标](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/membrane/index.ts#L157-L204) · [has](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/membrane/index.ts#L261-L267) |
+| 模块如何得到独立环境和身份 | [模块条件](../../packages/micro-app2/src/source/scripts.ts#L43-L46) · [脚本元素](../../packages/micro-app2/src/source/scripts.ts#L621-L650) | [分析依赖](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/rewrite.ts#L97-L204) · [模块头部](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/rewrite.ts#L319-L355) · [链接并执行](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/engine.ts#L1164-L1217) |
+| 为什么同样的查询去了不同树 | [宿主补丁](../../packages/micro-app2/src/source/patch.ts#L702-L733) · [iframe 查询](../../packages/micro-app2/src/sandbox/iframe/document.ts#L117-L153) · [元素视图](../../packages/micro-app2/src/sandbox/iframe/element.ts#L165-L188) | [标准文档处理](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/patchers/dynamicAppend/forStandardSandbox.ts#L225-L245) |
+| 关闭后旧代码再读会发生什么 | [销毁登记的键](../../packages/micro-app2/src/sandbox/with/index.ts#L207-L223) · [实例与重挂](../microapp/03-instance-and-cleanup.md) | [释放 Compartment](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/compartment/index.ts#L268-L295) · [实例与资源代次](../qiankun-v3/15-resource-ownership.md) |
 
-**第三行是最好的自测题。** 预置键的裸写可直接修改 T。显式成员写则会走 P，进入 [injectedKeys 登记](../../packages/micro-app2/src/sandbox/with/window.ts#L105-L130)。[销毁时删除登记过的键](../../packages/micro-app2/src/sandbox/with/index.ts#L207-L223)。T 失去键，裸读继续走到宿主 90。但 P 仍知道它是指定的局部键，[get 不再回退](../../packages/micro-app2/src/sandbox/with/window.ts#L90-L104)，所以右边读空。两种写法在打开时完全一致，清理时才分叉。
+本课以本地 MicroApp 分支与 qiankun v3.1.0、提交 `0a4121c` 为准。旧版资料中的 [qiankun 2.10.16 沙盒选择](https://github.com/umijs/qiankun/blob/v2.10.16/src/sandbox/index.ts#L42-L48)与 [脚本执行入口](https://github.com/umijs/qiankun/blob/v2.10.16/src/loader.ts#L246-L247)不能直接说明这版模块引擎的行为。
 
-iframe 的 7 来自被刻意保留的旧闭包。不能因此断言文档仍连接、计时器仍在运行或发生了堆泄漏。qiankun 的 TypeError 表明旧代码已开始执行，在重新访问撤销过的视图时发生异常，不代表所有已保存能力都被撤回。比较之前的[异步授权实验](10-async-ownership.md)，旧回调还能进入独立保存的宿主函数。
-
-**普通退出更要区分状态。** MicroApp 保活重显走 aftershow，UMD 复挂可能沿用原来的闭包，销毁与再次调用 unmount 的行为还受当前状态影响。qiankun 的手动加载可以复用同一代，全代 unload 的影响可能超过一次挂载。按这两个问题选择后续材料。
-
-- [哪个节点在隐藏、普通卸载和销毁后仍然连接，谁接收新数据](../microapp/03-instance-and-cleanup.md)
-- [同名双开时，旧句柄到底能终止谁](../qiankun-v3/15-resource-ownership.md)
-
-## 7. 带回 Freelog，如何判断应在哪一层解决问题
-
-| 真实需求 | 第一手证据 | 决策 |
-| --- | --- | --- |
-| 老插件依赖裸写，宿主已有同名属性 | 同时记录 H、A、B 的值，比较 T 上的键是否预置 | 已知普通键可以验证 scopeProperties。能改业务时改为明确的局部状态或显式应用接口 |
-| 交付物包含原生静态 import 和懒加载 | 先看最终 HTML 与 JS，再看 clock 和歌词来自哪个模块实例 | 保持现有本地 MicroApp 时，先验证同源 iframe 路径。评估 qiankun 时另测依赖重写、动态导入和部署策略 |
-| 第三方组件改写内建原型 | 检验构造器身份以及传入的对象究竟从哪边创建 | iframe 提供不同的内建对象，但跨窗口引用仍要单独约束。[播客片段](04-js-semantics.md)给出了反例 |
-| 弹窗查到别的插件，或关 A 时 B 也消失 | 两个容器分别 contains，读实际父节点和样式匹配 | 优先传入确定的根和浮层目标，再处理选择器与裁切 |
-| 签约、登录后旧页面继续动作 | 记录哪次挂载拿到哪一个回调，恢复后最后操作的对象是谁 | 保留原有 Promise 结算语义。在平台掌握的资源入口与最终提交点核对有效身份 |
-
-最后做一道综合题。两个插件都能独立读到进度，是否已经证明沙盒可用？至少还要让它们分别读同一份依赖、使用相同选择器、收到宿主主动交付的对象，再销毁一个，观察另一个。每一项都能暴露前面实验无法证明的边界。
-
-[查看完整输入、复现步骤与观测限制 →](13-sandbox-lab.md) · [返回 MicroApp](../microapp/README.md) · [返回 qiankun](../qiankun-v3/README.md)
+[下一篇 · 亲手把 Vite 开发入口换成生产产物](12-vite-lab.md) · [复核经典脚本、DOM 与销毁读数](13-sandbox-lab.md) · [回目录](README.md)

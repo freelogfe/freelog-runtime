@@ -33,6 +33,8 @@ MicroApp iframe 的经典包装还带来一个可观测差异。本次经典脚�
 
 ## 2. Vite 产物从哪里开始走不同路径
 
+先猜两个问题。把入口放进带 window 参数的函数，它静态导入的依赖能拿到这个参数吗？入口执行了这个依赖，就能从入口再次导出依赖里的 mount 吗？模块有自己的词法环境，副作用导入也不会转交导出。这两条规则分别决定了沙盒怎么处理模块、构建器怎么保留生命周期。参见[逐步推导](12-sandbox-principles.md)与[两组只改 HTML 属性的实验](12-vite-lab.md)。
+
 ```mermaid
 flowchart TD
   I["同一份 HTML 中的 module script"] --> M["MicroApp 判断 isTypeModule"]

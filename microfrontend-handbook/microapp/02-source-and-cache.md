@@ -154,6 +154,8 @@ slow.js 执行 → fast.js 执行 → mounted
 
 这组证据限于实验中的经典外链脚本。原生模块还涉及浏览器模块图及 load 回调，不能将同一时序外推到 Vite 的所有产物。
 
+要检验模块是否共享，先让 A 和 B 从同一个地址导入 tick，只让 A 调一次，再比较两边的函数身份和计数。请求一次也可以得到两份状态，两个入口报告相同地址也可以来自两份模块映射表。参见 [Vite 开发和构建双插件实验](../framework-comparison/12-vite-lab.md)。
+
 ## 4. 一级、二级、三级预加载究竟提前了哪一步
 
 [上游预加载说明](https://github.com/jd-opensource/micro-app/blob/v1.0.0-rc.8/docs/zh-cn/prefetch.md)对应本地 [prefetch.ts](../../packages/micro-app2/src/prefetch.ts)。看见网络请求不能区分三级策略，所以实验在脚本 loader、业务入口、实际插槽和宿主 mounted 分别计数。

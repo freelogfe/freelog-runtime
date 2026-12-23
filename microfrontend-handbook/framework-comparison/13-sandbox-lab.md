@@ -1,6 +1,6 @@
 # 13 双插件实验室，怎样验证同一个名字落在了哪里
 
-[上一章 · 三种执行路径](12-sandbox-principles.md) · [MicroApp 课程](../microapp/README.md) · [qiankun 3 课程](../qiankun-v3/README.md)
+[上一章 · 三种执行路径](12-sandbox-principles.md) · [Vite 交付物与热更新](12-vite-lab.md) · [MicroApp 课程](../microapp/README.md) · [qiankun 3 课程](../qiankun-v3/README.md)
 
 阅读器 A 先写 7，播放器 B 后写 42，宿主 H 原有 90。**最有用的一次测量发生在 B 写入之后，再让 A 读一次。** 如果只记录各自刚写完的瞬间，三条路径都可能交出正确答案。
 

@@ -6,7 +6,7 @@
 
 **先解决这道题，再打开框架。** 你将自己搭出两套最小模型，再带着预测读本地 `packages/micro-app2`，最后把相同脚本交给 qiankun 3 验证。
 
-[从零开始 · 两个插件共用一页，怎样各自记住进度 →](00-principles.md)
+[浏览器基础](../foundations/deep/sandbox-execution.md) · [从零开始 · 两个插件共用一页，怎样各自记住进度 →](00-principles.md) · [Vite 对照实验](../framework-comparison/12-vite-lab.md)
 
 配套的 `microapp-principles.html` 可以离线打开。第 1、2 页运行精简模型，第 3、4 页回放框架观测。实验包独立提供，手头只有仓库也可以直接运行下文的原生示例。
 
@@ -40,6 +40,11 @@ iframe 路线   另建子窗口的执行环境 → 在子文档里创建函数 �
 | 右侧的菜单为什么插到了左侧 | [11 节点创建、查询与插入](11-dom-ownership.md) | [12 选择器、动态 CSS 和卸载](12-css-lifecycle.md) |
 | 同一按键为何触发两次 | [13 监听的目标与身份](13-event-listeners.md) | [14 观察器、定时器和迟到的回调](14-async-effects.md) |
 | 同名插件重建，旧操作为什么仍能继续 | [15 异步上下文与事件队列](15-async-context.md) | [16 资源归属、签约与前端库](16-resource-ownership.md) |
+| 插件切页后，为什么要多按一次后退 | [先手写两种历史适配器](../foundations/deep/microfrontend-routing.md) | [17 路由模式、恢复和局部返回](17-routing.md) · [与 qiankun 对照](../framework-comparison/14-routing.md) |
+| 旧插件坚持用 createWebHistory，怎么接管后退 | [虚拟历史实现](../foundations/deep/virtual-history.md) · [导航守卫](../foundations/deep/router-guards.md) | [18 经典脚本与 iframe 原生模块](18-virtual-history.md) · [对照实验](../framework-comparison/17-virtual-history-lab.md) |
+| 插件的异步分块为何读到了宿主窗口 | [模块图与全局环境](../foundations/deep/native-esm.md) | [19 原生 ESM 的三条路径](19-native-esm.md) · [方案对照](../framework-comparison/18-native-esm.md) |
+| iframe 里的插件为何刷新了主题 | [浏览器原生导航](../foundations/deep/native-navigation.md) | [20 链接与表单的真实归属](20-native-navigation.md) · [方案对照](../framework-comparison/20-native-navigation.md) |
+| 地址和画面都对，为什么框架记录还在上一页 | [原子提交](../foundations/deep/precommit.md) | [21 守卫、重入与中断](21-precommit.md) · [提交机制对照](../framework-comparison/22-precommit.md) |
 
 ## 第三遍　把同一份业务代码交给 qiankun 3
 
