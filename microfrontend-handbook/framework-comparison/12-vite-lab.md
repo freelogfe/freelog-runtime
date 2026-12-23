@@ -1,8 +1,8 @@
 # 12 实验　同一份 Vite 项目，为什么开发能挂载，发布就找不到 mount
 
-[回到两套沙盒的原理对照](12-sandbox-principles.md) · [MicroApp 推导](../microapp/00-principles.md) · [qiankun 推导](../qiankun-v3/00-principles.md) · [构建工具基础](../foundations/deep/vite.md)
+[回到两套沙盒的原理对照](12-sandbox-principles.md) · [MicroApp 推导](../microapp/00-principles.md) · [qiankun 推导](../qiankun-v3/01-architecture/01-micro-frontends.md) · [构建工具基础](../foundations/deep/vite.md)
 
-继续深入 qiankun 的 ESM，可跟着[手写模块加载器](../qiankun-v3/09-module-graph.md)再走一遍依赖图，在[真实 Vue 项目](../qiankun-v3/09-vite-lab.md)观察循环导入怎样影响局部 window 的初始化。
+继续深入 qiankun 的 ESM，可跟着[手写模块加载器](../qiankun-v3/05-build/04-script-runners.md)再走一遍依赖图，在[Vue 组件接入实验](../qiankun-v3/05-build/07-integration.md)观察循环导入怎样影响局部 window 的初始化。
 
 你在维护一个能独立打开的应用。它还有三个导出的函数，方便宿主接管启动和卸载。接入 qiankun 时碰到四件事。
 

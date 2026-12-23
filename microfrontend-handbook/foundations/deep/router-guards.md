@@ -1,6 +1,6 @@
 # 导航守卫与历史补偿，为什么拒绝一次后退有三种结局
 
-[先手写插件历史](virtual-history.md) · [MicroApp 接线](../../microapp/18-virtual-history.md) · [qiankun 3 接线](../../qiankun-v3/17-virtual-history.md) · [横向对照](../../framework-comparison/16-virtual-history.md) · [主实验](../../framework-comparison/17-virtual-history-lab.md)
+[先手写插件历史](virtual-history.md) · [MicroApp 接线](../../microapp/18-virtual-history.md) · [历史接入](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [横向对照](../../framework-comparison/16-virtual-history.md) · [主实验](../../framework-comparison/17-virtual-history-lab.md)
 
 想象一个独立的编辑插件，里面有四个地址 A、B、C、D。用户从 A 走到 D，再退到 C。C 有一份未保存的草稿。用户想一次退两步回 A，看到提示后选择“继续编辑”。
 
@@ -329,4 +329,4 @@ changes   history.listen 或 Vue 的 afterEach 记录
 results   实验器收集的主动 push 成功或失败结果
 ```
 
-[回到虚拟历史原理](virtual-history.md) · [MicroApp](../../microapp/18-virtual-history.md) · [qiankun 3](../../qiankun-v3/17-virtual-history.md) · [详细对比](../../framework-comparison/16-virtual-history.md) · [框架实验](../../framework-comparison/17-virtual-history-lab.md)
+[回到虚拟历史原理](virtual-history.md) · [MicroApp](../../microapp/18-virtual-history.md) · [qiankun 3](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [详细对比](../../framework-comparison/16-virtual-history.md) · [框架实验](../../framework-comparison/17-virtual-history-lab.md)

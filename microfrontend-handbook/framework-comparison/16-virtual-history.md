@@ -1,6 +1,6 @@
 # 16 旧插件继续用浏览器路由，MicroApp 和 qiankun 3 能接管到哪里
 
-[从零实现](../foundations/deep/virtual-history.md) · [守卫原理](../foundations/deep/router-guards.md) · [MicroApp 实现篇](../microapp/18-virtual-history.md) · [qiankun 3 实现篇](../qiankun-v3/17-virtual-history.md) · [逐项复核](17-virtual-history-lab.md)
+[从零实现](../foundations/deep/virtual-history.md) · [守卫原理](../foundations/deep/router-guards.md) · [MicroApp 实现篇](../microapp/18-virtual-history.md) · [插件历史原理](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [逐项复核](17-virtual-history-lab.md)
 
 **建议给 Freelog 增加按插件实例分配的虚拟历史。** 现成的 Vue 与 React 浏览器路由可以继续使用自己的匹配、前进、后退和守卫。前提是运行时在路由库第一次读取浏览器对象之前，交付一致的局部地址、条目、游标和通知通道。只要还有原生文档导航入口，便不能承诺任意第三方程序都与浏览器历史隔绝。
 
@@ -105,7 +105,7 @@ function makeClassic(body) {
 
 给插件换掉 history 和 location 后，它可以写本地地址，监听器仍可能挂在真实窗口。用户在公开页面后退，插件收到一份完全无关的 state。反过来，本地 go 发出的通知又到不了插件。
 
-[分章对照](../qiankun-v3/17-virtual-history.md)把注册点拆成三处。只在 bootstrap 处理，后注册的监听可能落回内建窗口方法。只在 mount 处理，早期保存的方法可能已经被模块闭包捕获。把 bootstrap、mount 都接上后，所测经典脚本与 ESM 的三处监听均收到本地通知，宿主误收为零。主实验进一步让真实路由库使用这两个阶段，包括正常挂载与卸载。
+[分章对照](../qiankun-v3/04-techniques/10-navigation.md)把注册点拆成三处。只在 bootstrap 处理，后注册的监听可能落回内建窗口方法。只在 mount 处理，早期保存的方法可能已经被模块闭包捕获。把 bootstrap、mount 都接上后，所测经典脚本与 ESM 的三处监听均收到本地通知，宿主误收为零。主实验进一步让真实路由库使用这两个阶段，包括正常挂载与卸载。
 
 ```js
 // 接入形状。install 应保存当期方法，为非路由事件委托，并按框架契约返回释放函数。

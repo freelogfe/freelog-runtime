@@ -84,7 +84,7 @@
 
 - 所有组 A1 的 then 与 await 均执行到 `publish`，都得到 denied。B1 和 A2 提交到各自对象。原生共享窗口下连 B1 的窗口标记也读为 A2，其自身的提交仍然正确。所有 guard 的第一次响应都是 B1、A2。
 - guard 没有跳过旧回调，阻止的是 A1 申请新监听。登记正常返回不能证明在宿主窗口登记成功。两次派发只观测调用，不等于检测所有保留引用。
-- q-twins 让左右采用相同应用名和入口，不同容器用 props 中的 slot 区分。q-warm 和 q-twins 最后 A2、B1 的状态分别为 NOT_LOADED、MOUNTED，因此 A2 回调属于残留。q-cold 两边均为 MOUNTED，第二次 A2 回调符合预期。两行表面完全一样，要读 `snap.afterOld` 才能判断。详见 [Generation 和清理数组](../qiankun-v3/15-resource-ownership.md)。
+- q-twins 让左右采用相同应用名和入口，不同容器用 props 中的 slot 区分。q-warm 和 q-twins 最后 A2、B1 的状态分别为 NOT_LOADED、MOUNTED，因此 A2 回调属于残留。q-cold 两边均为 MOUNTED，第二次 A2 回调符合预期。两行表面完全一样，要读 `snap.afterOld` 才能判断。详见 [实例复用与清理顺序](../qiankun-v3/07-source/11-effects-and-review.md)。
 - 对于 MicroApp，当前窗口标记、代理存活、旧资源是否参加宿主派发分开看。[完整销毁和重建](../microapp/16-resource-ownership.md)给出了释放入口和补登记路径。
 
 ### q-pending 用两道闸门区分等待范围

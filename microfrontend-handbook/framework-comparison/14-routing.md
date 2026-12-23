@@ -1,6 +1,6 @@
 # 14 主题拥有公开地址，插件如何独立返回
 
-[原生历史推导](../foundations/deep/microfrontend-routing.md) · [MicroApp](../microapp/17-routing.md) · [qiankun 3](../qiankun-v3/16-routing.md) · [实验记录与复核](15-routing-lab.md)
+[原生历史推导](../foundations/deep/microfrontend-routing.md) · [MicroApp](../microapp/17-routing.md) · [qiankun 3](../qiankun-v3/07-source/02-single-spa.md) · [实验记录与复核](15-routing-lab.md)
 
 打开小说详情，调出插件，点进两层面板。此时**浏览器后退一次要回首页，插件的上一步只退面板**。再问一个更严格的问题，用户先从详情退回首页，然后在插件里操作，按浏览器前进还能回到详情吗？
 

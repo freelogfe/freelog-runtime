@@ -1,6 +1,6 @@
 # 23 从一次插件跳转还原浏览器、守卫和渲染时序
 
-[浏览器原理](../foundations/deep/precommit.md) · [MicroApp 39 组](../microapp/21-precommit.md) · [qiankun 3 的 18 组](../qiankun-v3/20-precommit.md) · [接入与对照](22-precommit.md)
+[浏览器原理](../foundations/deep/precommit.md) · [MicroApp 39 组](../microapp/21-precommit.md) · [qiankun 3 的 18 组](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [接入与对照](22-precommit.md)
 
 本轮配套 `precommit.html` 和 `precommit.zip`。前者离线重放主实验和帧实验。后者包含运行脚本、逐事件记录、两套框架的独立实验和验证程序。以下给出无需打开工具也能复核的读数。L 表示列表，A 为详情 60，B 为详情 61。H 和 D 分别表示外层小说首页和作品 77。
 

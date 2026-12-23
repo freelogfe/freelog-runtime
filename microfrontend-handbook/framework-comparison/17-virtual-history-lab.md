@@ -1,6 +1,6 @@
 # 17 怎么证明旧插件没有动过浏览器历史
 
-[手写虚拟历史](../foundations/deep/virtual-history.md) · [普通浏览器的守卫基线](../foundations/deep/router-guards.md) · [MicroApp](../microapp/18-virtual-history.md) · [qiankun 3](../qiankun-v3/17-virtual-history.md) · [结论和架构](16-virtual-history.md)
+[手写虚拟历史](../foundations/deep/virtual-history.md) · [普通浏览器的守卫基线](../foundations/deep/router-guards.md) · [MicroApp](../microapp/18-virtual-history.md) · [qiankun 3](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [结论和架构](16-virtual-history.md)
 
 先想一个反例。主题从首页 H 进入作品 D，再后退到 H，这时 D 还在前进方向。如果插件偷偷 push 了一个同址条目，地址栏仍是 H，历史长度也可能不变。现在点浏览器前进，已经找不到 D 了。
 
@@ -90,7 +90,7 @@ main.3aa66c27.chunk.js           f4e0ceb5ba09876e28bee7b567b8b0ce41820294fdaa286
 | screen | reactdist | 点击书架后的页面与局部、公共回放 |
 | contract | probe | 相对地址、拷贝、跨源与克隆异常、hash 事件、文档入口和重载请求 |
 
-每种接入共 24 组。另有 with、frame 各一组未接入局部历史的 original 负对照。Chrome 159.0.8154.113、Edge 139.0.3405.102 **各 74 组、529 份快照、6,579 条断言**，合计 13,158 条。通过包含按预期复现的问题。补充实验每浏览器另计 [MicroApp 23 组](../microapp/18-virtual-history.md)、[qiankun 12 组](../qiankun-v3/17-virtual-history.md)、[普通页面守卫 14 组](../foundations/deep/router-guards.md)。
+每种接入共 24 组。另有 with、frame 各一组未接入局部历史的 original 负对照。Chrome 159.0.8154.113、Edge 139.0.3405.102 **各 74 组、529 份快照、6,579 条断言**，合计 13,158 条。通过包含按预期复现的问题。补充实验每浏览器另计 [MicroApp 23 组](../microapp/18-virtual-history.md)、[qiankun 12 组](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3)、[普通页面守卫 14 组](../foundations/deep/router-guards.md)。
 
 ## 4. 复核证据，顺着一次失败找原因
 

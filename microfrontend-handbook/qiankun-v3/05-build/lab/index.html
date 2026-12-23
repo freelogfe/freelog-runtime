@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双栏阅读器 · E 篇实验</title>
+<style>
+  body{font:16px/1.7 system-ui;color:#203831;background:#f4f6f3;margin:0}
+  .shell{max-width:1040px;margin:5vh auto;padding:16px}
+  h1,h2,p{margin:8px 0}h1{font-size:clamp(24px,4vw,36px)}
+  .controls,.rows{display:flex;gap:10px;flex-wrap:wrap}
+  .row{flex:1 1 340px;min-width:0;background:white;border:1px solid #ccdcd5;border-radius:16px;padding:18px}
+  .controls button,.controls a,.actions button{padding:8px 12px;border:1px solid #bcd2cd;color:#105648;border-radius:6px;font:inherit;background:white;cursor:pointer;text-decoration:none}
+  .controls button:hover,.controls a:hover,.actions button:hover{background:#d9eee6}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;margin-block:10px}
+  .rows{margin-block:18px} #log{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 monospace}
+  .widgets{margin-top:15px} .annotation{margin:8px 0}
+  .reader-value{font-size:28px} .controls .on{background:#15574c;color:white}
+</style>
+<div class="shell">
+  <small>E1 — E7　/　可信本地样例</small>
+  <h1>同一本书，两个阅读位置</h1>
+  <p>宿主页码 <b class="reader-value" id="host">90</b>　·　左栏从第 7 页开始，右栏从第 42 页开始。</p>
+  <div class="controls">
+    <a href="?mode=source">源码模块</a><a href="?mode=esm">Vite ESM</a>
+    <a href="?mode=classic">Vite Classic</a>
+    <a href="?mode=esm&ui=vue">Vue 双开</a><a href="?mode=esm&ui=react">React 双开</a>
+    <a href="?mode=esm&ui=both">Vue 与 React</a>
+  </div>
+  <div class="rows"></div>
+  <p>先点“等第 99 页”，然后关闭并重开这一栏，再放行旧请求。新一栏应保持初始页码。</p>
+  <div class="controls"><button id="release">放行最早的请求</button></div>
+  <pre id="log" role="status"></pre>
+</div>
+<script type="module" src="/main.mjs"></script></html>

@@ -2,7 +2,7 @@
 
 [手册首页](../README.md) · [只读 MicroApp](../microapp/README.md) · [只读 qiankun](../qiankun-v3/README.md)
 
-先用[四个浏览器实验](../foundations/deep/sandbox-execution.md)分清名字、属性、模块和窗口。再从同一场进度冲突推导 [MicroApp](../microapp/00-principles.md) 和 [qiankun 3](../qiankun-v3/00-principles.md)。最后[预测三种沙盒的读数](12-sandbox-principles.md)，[换成 Vite 实际产物复核](12-vite-lab.md)。
+先用[四个浏览器实验](../foundations/deep/sandbox-execution.md)分清名字、属性、模块和窗口。再从同一场进度冲突推导 [MicroApp](../microapp/00-principles.md) 和 [qiankun 3](../qiankun-v3/01-architecture/01-micro-frontends.md)。最后[预测三种沙盒的读数](12-sandbox-principles.md)，[换成 Vite 实际产物复核](12-vite-lab.md)。
 
 **关掉阅读器再打开，谁负责决定哪些东西可以沿用？** 这个问题比单独比较 Proxy 和 iframe 更能解释两套框架的差异。
 

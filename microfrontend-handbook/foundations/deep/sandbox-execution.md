@@ -1,6 +1,6 @@
 # 给浏览器一行代码，它怎么知道该用谁的 window
 
-[MicroApp 原理课](../../microapp/00-principles.md) · [qiankun 3 原理课](../../qiankun-v3/00-principles.md) · [把两个框架放到同一张图上](../../framework-comparison/12-sandbox-principles.md)
+[MicroApp 原理课](../../microapp/00-principles.md) · [qiankun 3 原理课](../../qiankun-v3/01-architecture/01-micro-frontends.md) · [把两个框架放到同一张图上](../../framework-comparison/12-sandbox-principles.md)
 
 先只用浏览器。你需要能回答一个很具体的问题。
 
@@ -198,7 +198,7 @@ Vite 是开发服务器与构建工具，ESM 是语言和宿主共同实现的�
 4. 模块运行后，谁把 mount 交给宿主？构建结果里还保留着导出吗？
 5. 如果 CSS 已经显示，是否也真的收到了 Vite 的热更新？关闭 A 后 B 的节点还在吗？
 
-顺序阅读 [MicroApp 的设计推导](../../microapp/00-principles.md)、[qiankun 3 的设计推导](../../qiankun-v3/00-principles.md)、[同题逐步推演](../../framework-comparison/12-sandbox-principles.md)，然后在 [Vite 实验](../../framework-comparison/12-vite-lab.md)对照实际产物。只想知道为什么开发时能加载、发布后无法挂载，可以直接读最后一篇。
+顺序阅读 [MicroApp 的设计推导](../../microapp/00-principles.md)、[qiankun 3 的设计推导](../../qiankun-v3/01-architecture/01-micro-frontends.md)、[同题逐步推演](../../framework-comparison/12-sandbox-principles.md)，然后在 [Vite 实验](../../framework-comparison/12-vite-lab.md)对照实际产物。只想知道为什么开发时能加载、发布后无法挂载，可以直接读最后一篇。
 
 ### 原理依据
 

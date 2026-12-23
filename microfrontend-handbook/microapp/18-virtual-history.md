@@ -1,6 +1,6 @@
 # 18 让已有插件继续调用浏览器路由，MicroApp 要接住哪些操作
 
-[先手写虚拟历史](../foundations/deep/virtual-history.md) · [上一专题 · 五种路由模式](17-routing.md) · [qiankun 3 的接入点](../qiankun-v3/17-virtual-history.md) · [最终对照](../framework-comparison/16-virtual-history.md)
+[先手写虚拟历史](../foundations/deep/virtual-history.md) · [上一专题 · 五种路由模式](17-routing.md) · [qiankun 3 的接入点](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [最终对照](../framework-comparison/16-virtual-history.md)
 
 插件作者已经写了 `createWebHistory()` 或 `createBrowserHistory()`。阅读器的分享面板从“更多”走到“海报”。这时用户点面板的返回，插件自己的未保存提示弹出。用户拒绝，海报应该还在。与此同时，浏览器前进按钮原来能去的下一本书仍要能去。
 
@@ -353,6 +353,6 @@ MicroApp 先建立自己的脚本执行环境
 
 第一层，受控路由库只通过已接管的浏览器 History 方法读写，能最先验证前进、后退、守卫和同名销毁。第二层，补齐可控 Location、组件链接与 SDK 调用，按入口类型扩大支持。第三层，原生模块、真实文档导航和外部引用逐项列举兼容边界。路由隔离解决的是应用协作问题，不能据此声称同源第三方代码失去了操作宿主的能力。
 
-[接着读 qiankun 3](../qiankun-v3/17-virtual-history.md) · [对照两套框架的可行范围](../framework-comparison/16-virtual-history.md) · [核对真实案例](../framework-comparison/17-virtual-history-lab.md)
+[接着读 qiankun 3](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [对照两套框架的可行范围](../framework-comparison/16-virtual-history.md) · [核对真实案例](../framework-comparison/17-virtual-history-lab.md)
 
 [下一篇 · MicroApp 的原生模块与动态依赖](19-native-esm.md)

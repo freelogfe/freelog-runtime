@@ -1,6 +1,6 @@
 # 19 怎样验证模块、组件和浏览器确实在使用同一份插件历史
 
-[原生模块原理](../foundations/deep/native-esm.md) · [MicroApp](../microapp/19-native-esm.md) · [qiankun 3](../qiankun-v3/18-native-esm.md) · [设计与对照](18-native-esm.md)
+[原生模块原理](../foundations/deep/native-esm.md) · [MicroApp](../microapp/19-native-esm.md) · [qiankun 3](../qiankun-v3/06-qiankun/05-esm.md) · [设计与对照](18-native-esm.md)
 
 这是一份可独立复核的实验记录。先打开随本轮交付的 `native-esm.html`，或者解压 `native-esm.zip` 查看脚本和原始 JSON。五个策略名称与文件里一致，便于按标识查找。
 

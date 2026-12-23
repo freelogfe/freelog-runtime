@@ -1,6 +1,6 @@
 # 15 双框架路由实验室，怎样证明一次后退没有走错
 
-[回到设计对照](14-routing.md) · [从浏览器开始](../foundations/deep/microfrontend-routing.md) · [MicroApp](../microapp/17-routing.md) · [qiankun 3](../qiankun-v3/16-routing.md)
+[回到设计对照](14-routing.md) · [从浏览器开始](../foundations/deep/microfrontend-routing.md) · [MicroApp](../microapp/17-routing.md) · [qiankun 3](../qiankun-v3/07-source/02-single-spa.md)
 
 ## 1. 先跑一条最能区分方案的路线
 
@@ -108,7 +108,7 @@ node check.mjs part-chrome-159.json
 ### 分章实验另计
 
 - [MicroApp 第 17 专题](../microapp/17-routing.md)每个浏览器另有 22 个经典入口和 2 个 iframe ESM 场景，检查 pure 的 back、go、href、hash，跨端口与同址状态行为。
-- [qiankun 第 16 专题](../qiankun-v3/16-routing.md)每个浏览器另有 5 个调度实验，拆开监听注册时机、取消、同址与连续导航。
+- [qiankun 应用调度](../qiankun-v3/07-source/02-single-spa.md)每个浏览器另有 5 个调度实验，拆开监听注册时机、取消、同址与连续导航。
 - [原有 7 组路由回归](../microapp/17.md)继续独立运行。这三类都没有计入本章的 71 项。
 
 ## 6. 把实验移到真实节点时，还缺哪些证明

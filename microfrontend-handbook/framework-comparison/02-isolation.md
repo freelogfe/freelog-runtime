@@ -83,7 +83,7 @@ flowchart TD
 | mount 创建的周期任务 | UMD 普通卸载后仍计时，活动实例直接完整销毁后旧计数停止 | 经典样本两种写法都停，ESM 样本只有 window 成员写法自动停止 |
 | 已交给宿主的 Promise 回调 | 放行后仍执行 | 放行后仍执行 |
 
-前两项的原因并不相同。[监听数组清理](../qiankun-v3/03-sandbox.md)是实现缺陷，[模块提前保存函数](../qiankun-v3/04-esm.md)涉及绑定时机。MicroApp 的 UMD 则有意保留部分状态以便恢复。要观察最终清理，需把“活动实例直接销毁”和“先普通卸载再补销毁”分开，[前一轮 twostep](../microapp/03-instance-and-cleanup.md)已有差异。
+前两项的原因并不相同。[监听数组清理](../qiankun-v3/07-source/11-effects-and-review.md)是实现缺陷，[模块提前保存函数](../qiankun-v3/06-qiankun/08-effects-and-limits.md)涉及绑定时机。MicroApp 的 UMD 则有意保留部分状态以便恢复。要观察最终清理，需把“活动实例直接销毁”和“先普通卸载再补销毁”分开，[前一轮 twostep](../microapp/03-instance-and-cleanup.md)已有差异。
 
 ## 5. 回到本仓库，哪些能力必须显式设计
 

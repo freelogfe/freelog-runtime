@@ -1,6 +1,6 @@
 # 20 MicroApp 原生导航控制，插件点了一次链接，究竟是哪一个窗口在前进
 
-[从浏览器原理开始](../foundations/deep/native-navigation.md) · [上一课的模块执行环境](19-native-esm.md) · [qiankun 3](../qiankun-v3/19-native-navigation.md) · [架构对照](../framework-comparison/20-native-navigation.md) · [主题与插件实验](../framework-comparison/21-native-navigation-lab.md)
+[从浏览器原理开始](../foundations/deep/native-navigation.md) · [上一课的模块执行环境](19-native-esm.md) · [qiankun 3](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [架构对照](../framework-comparison/20-native-navigation.md) · [主题与插件实验](../framework-comparison/21-native-navigation-lab.md)
 
 想象一份插件处于 pure 模式，脚本运行在 iframe。开发者添加了一个普通链接。你在子窗口的 navigation 上订阅 navigate，遇到片段导航就取消，希望留在插件内部。点击后，**子窗口没收到事件，主题地址却出现了 #inner，原来可以前进到的作品也消失了**。
 
@@ -243,6 +243,6 @@ node check.cjs part-chrome-159.json
 - 共 31 个动作分别走 with、frame、esm，另有 2 个真实子文档链接对照，合计 95 组。Chrome 159.0.8154.113 与 Edge 139.0.3405.102 各通过 2,070 条检查，两份 cases 一致。包含三项 rebuild 的预期错误。使用的 `packages/micro-app2/lib/index.esm.js` 的 SHA-256 为 `e2fbbef4c38ac26a4839f9fea0f0a03832dda81e7f6b73282e851282e72f1a36`。
 - 两个产品均基于 Chromium。触发动作后约 165 ms 采样，再前进后约 150 ms 复查。这些是回环测试采样间隔，不能作为生产导航完成信号。本章不等价于完整业务主题测试或移动设备实测。
 
-[继续读 qiankun 3](../qiankun-v3/19-native-navigation.md) · [对照两套实现](../framework-comparison/20-native-navigation.md) · [复核真实主题和插件](../framework-comparison/21-native-navigation-lab.md) · [返回 MicroApp 目录](README.md)
+[继续读 qiankun 3](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [对照两套实现](../framework-comparison/20-native-navigation.md) · [复核真实主题和插件](../framework-comparison/21-native-navigation-lab.md) · [返回 MicroApp 目录](README.md)
 
 [下一篇 · MicroApp 怎样协调浏览器提交与微应用路由](21-precommit.md)

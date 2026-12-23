@@ -23,7 +23,7 @@
 | 原生模块 | 默认 with 没有独立的原生模块图改写路径 | 浏览器在执行文档内解析与求值 | [重写器](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/rewrite.ts#L97)和[引擎](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/engine.ts#L1227)生成实例模块图，再由浏览器执行 |
 | 退出 | 记录与释放跟随模式和钩子 | 还要看原执行窗口是否保留 | unmount 停用与恢复，dispose 终止执行器、撤销视图 |
 
-学习顺序可选 [MicroApp 的 with](../microapp/09-with-bindings.md) → [iframe](../microapp/10-iframe-realm.md) → [Compartment 与 Membrane](../qiankun-v3/07-compartment-membrane.md) → [ESM 绑定](../qiankun-v3/08-module-bindings.md) → [ESM 图](../qiankun-v3/09-module-graph.md)。
+学习顺序可选 [MicroApp 的 with](../microapp/09-with-bindings.md) → [iframe](../microapp/10-iframe-realm.md) → [Compartment 与 Membrane](../qiankun-v3/06-qiankun/04-classic.md) → [ESM 绑定](../qiankun-v3/04-techniques/03-esm-bindings.md) → [ESM 图](../qiankun-v3/04-techniques/04-esm-linker.md)。
 
 ## 2. 经典脚本中，with 括号里差了一个对象
 

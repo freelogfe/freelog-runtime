@@ -189,4 +189,4 @@ function enter(owner, fn) {
 
 如果有原生的上下文变量和快照，诊断代码可沿被支持的异步边界取回调用链标签。自建队列把 20 个回调合并进一次 flush 时，仍要说明捕获的是首个调度者还是逐个订阅者。跨消息端口也要显式定义消息的关联与验证。即使每次都能取回 A，A 仍可能已经过期。
 
-**读完应能判断**　追踪“这段代码起于谁”可以靠执行上下文传播，决定“现在可写哪里”需要宿主检查有效实例，决定“同一页哪次响应应显示”需要业务规则。继续看 [Zone.js 逐层追踪](zone-js.md)、[MicroApp](../../microapp/15-async-context.md)、[qiankun](../../qiankun-v3/14-async-context.md)和[统一对照](../../framework-comparison/10-async-ownership.md)。
+**读完应能判断**　追踪“这段代码起于谁”可以靠执行上下文传播，决定“现在可写哪里”需要宿主检查有效实例，决定“同一页哪次响应应显示”需要业务规则。继续看 [Zone.js 逐层追踪](zone-js.md)、[MicroApp](../../microapp/15-async-context.md)、[qiankun](../../qiankun-v3/04-techniques/09-effects.md)和[统一对照](../../framework-comparison/10-async-ownership.md)。

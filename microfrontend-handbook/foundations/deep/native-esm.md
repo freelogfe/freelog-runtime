@@ -1,6 +1,6 @@
 # 从一个 import 推到一整张模块图，插件为什么会读到主题的地址
 
-[上一课 · 局部历史](virtual-history.md) · [守卫与回滚](router-guards.md) · [MicroApp 实验](../../microapp/19-native-esm.md) · [qiankun 3 实验](../../qiankun-v3/18-native-esm.md) · [两种接入架构](../../framework-comparison/18-native-esm.md)
+[上一课 · 局部历史](virtual-history.md) · [守卫与回滚](router-guards.md) · [MicroApp 实验](../../microapp/19-native-esm.md) · [qiankun 3 实验](../../qiankun-v3/06-qiankun/05-esm.md) · [两种接入架构](../../framework-comparison/18-native-esm.md)
 
 假设我们已经给插件 A 做好一份 history。它的每次 push 都写进 A 的数组，返回时也只通知 A。眼下只剩一个问题。路由库究竟会不会用上这份对象？
 
@@ -176,6 +176,6 @@ tool.later()  →  函数环境 → tool 的模块环境 ───────�
 - 若用户点击真实锚点，没有任何一行 JS 主动写 history，谁负责保护主题的前进项？
 - 卸载以后重新打开同一容器，闭包里保存的旧 history 是继续使用、已撤销，还是重新分配？
 
-先在 [MicroApp 的三条加载路径](../../microapp/19-native-esm.md)中核对第一、二题，再读 [qiankun 3 的模块图与缓存](../../qiankun-v3/18-native-esm.md)。最后看[架构比较](../../framework-comparison/18-native-esm.md)和[实测记录](../../framework-comparison/19-native-esm-lab.md)。
+先在 [MicroApp 的三条加载路径](../../microapp/19-native-esm.md)中核对第一、二题，再读 [qiankun 3 的模块图与缓存](../../qiankun-v3/06-qiankun/05-esm.md)。最后看[架构比较](../../framework-comparison/18-native-esm.md)和[实测记录](../../framework-comparison/19-native-esm-lab.md)。
 
 下一课从[一次未被脚本接管的普通点击](native-navigation.md)继续，看看浏览器接下来做了什么。

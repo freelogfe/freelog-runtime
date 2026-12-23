@@ -71,7 +71,7 @@ const read55 = () => [progress55, window.progress55 ?? null]
 ]
 ```
 
-前两行是 `[应用, 写前, 写后, H]`。A 写前 H 没有此键，裸名没有被接住，第一次赋值落在外面。B 启动时面对的世界已经变了。现在有这个名字，B 的写入能走自己的代理，H 仍为 7。若把 H 预先设为 90，会得到 [q-bare 那一行的结果](12-sandbox-principles.md)。这个顺序差异可以用 [qiankun 经典脚本的作用域推导](../qiankun-v3/00-principles.md) 重算。
+前两行是 `[应用, 写前, 写后, H]`。A 写前 H 没有此键，裸名没有被接住，第一次赋值落在外面。B 启动时面对的世界已经变了。现在有这个名字，B 的写入能走自己的代理，H 仍为 7。若把 H 预先设为 90，会得到 [q-bare 那一行的结果](12-sandbox-principles.md)。这个顺序差异可以用 [qiankun 经典脚本的作用域推导](../qiankun-v3/04-techniques/02-global-sandbox.md) 重算。
 
 后两行是 `[阶段, A.read(), B.read(), H]`。MicroApp 对仍挂载的 A 执行 `unmountApp('reader', {destroy:true})`，qiankun 等待 A 的 `unload()`。两个 unmount 钩子均为空，避免把业务主动清理误记成框架能力。最后再读 A 时只将抛出的异常记为名称。B 保持运行。
 

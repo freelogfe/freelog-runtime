@@ -1,6 +1,6 @@
 # 22 浏览器与路由器怎样一起提交，谁能保证读数一致
 
-[从零推导](../foundations/deep/precommit.md) · [MicroApp 源码与实验](../microapp/21-precommit.md) · [qiankun 3 源码与实验](../qiankun-v3/20-precommit.md) · [案例、数据与复核](23-precommit-lab.md)
+[从零推导](../foundations/deep/precommit.md) · [MicroApp 源码与实验](../microapp/21-precommit.md) · [导航与提交原理](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [案例、数据与复核](23-precommit-lab.md)
 
 上一轮已经可以在 Chrome 159 上保住作品 D，让子窗口地址进入 A，两个原生 Promise 也成功。还剩一处关键错位，组件先进入 A，地址却仍指向列表 L。今天把运行时接入点前移到路由器即将确认导航的时刻，测试能解决多少。
 
@@ -162,7 +162,7 @@ function ownsFailedEntry(tx, app) {
 | 并发治理 | 区分实例、窗口和写入来源，避免重复写浏览器 | 同时核对应用调度与实际浏览器条目 | 操作编号、取消、最终归属检查和独立的完成信号 |
 | 对主题的影响 | with 直接 replace 宿主会覆盖主题位置，即使 D 还在 | 共用文档直接写入也会改变主题 | 受控样例通过子窗口 replace 保住 H 及 D |
 
-MicroApp 对照[同路径短路](../../packages/micro-app2/src/sandbox/router/history.ts#L69-L74)、[真实地址更新](../../packages/micro-app2/src/sandbox/router/location.ts#L346-L389)和[守卫执行顺序](../../packages/micro-app2/src/sandbox/router/api.ts#L188-L233)。qiankun 侧对照 [single-spa 同步比较 URL](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/single-spa/src/navigation/navigation-events.ts#L91-L105)与[取消后的重新调度](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/single-spa/src/navigation/reroute.ts#L129-L158)。两个框架的详细证据分别在 [MicroApp 分章](../microapp/21-precommit.md)和 [qiankun 分章](../qiankun-v3/20-precommit.md)。
+MicroApp 对照[同路径短路](../../packages/micro-app2/src/sandbox/router/history.ts#L69-L74)、[真实地址更新](../../packages/micro-app2/src/sandbox/router/location.ts#L346-L389)和[守卫执行顺序](../../packages/micro-app2/src/sandbox/router/api.ts#L188-L233)。qiankun 侧对照 [single-spa 同步比较 URL](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/single-spa/src/navigation/navigation-events.ts#L91-L105)与[取消后的重新调度](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/single-spa/src/navigation/reroute.ts#L129-L158)。两个框架的详细证据分别在 [MicroApp 分章](../microapp/21-precommit.md)和 [qiankun 分章](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3)。
 
 ## 5. Freelog 的接入决定
 

@@ -42,7 +42,7 @@ flowchart TD
 | 输入身份 | [节点原有标记优先于当前应用名](../../packages/micro-app2/src/source/patch.ts#L323-L359)，两者缺失可原生直通 | [创建阶段不登记应用](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/patchers/dynamicAppend/forStandardSandbox.ts#L289-L307)，看实际插入点 |
 | 普通弹窗 | [head、body 等特殊父节点映射](../../packages/micro-app2/src/source/patch.ts#L232-L260)，普通业务父节点往往留在原地 | [document 视图](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/patchers/dynamicAppend/forStandardSandbox.ts#L309-L335)返回专用容器。普通 div 不走资源转换 |
 | style、link、script | [handleNewNode](../../packages/micro-app2/src/source/patch.ts#L66-L140)可用新对象替代原节点 | [资源接管](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/patchers/dynamicAppend/common.ts#L239-L285)结合目标、标签和直通标记，移动时重新登记 |
-| 完整推演 | [标记和父节点](../microapp/11-dom-ownership.md) · [CSS 与回收](../microapp/12-css-lifecycle.md) | [接收者与弹层](../qiankun-v3/10-dom-ownership.md) · [转换与重放](../qiankun-v3/11-css-lifecycle.md) |
+| 完整推演 | [标记和父节点](../microapp/11-dom-ownership.md) · [CSS 与回收](../microapp/12-css-lifecycle.md) | [接收者与弹层](../qiankun-v3/06-qiankun/06-dom.md) · [转换与重放](../qiankun-v3/06-qiankun/07-css.md) |
 
 `ownerDocument` 也会被包装。实验在引擎启动前，先从宿主保存原生 getter。用它读取已插入的普通节点，三条路径都得到宿主 document。iframe 里的脚本直接读同一个节点的 `ownerDocument`，却看见子 document。原生父节点和公开属性应当分列记录。
 

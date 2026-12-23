@@ -1,6 +1,6 @@
 # React 事件深读 · 一个 Portal 按钮怎样找到原组件的父级
 
-[回到 React 渲染](react.md) · [对照 Vue](vue-events.md) · [MicroApp](../../microapp/13-event-listeners.md) · [qiankun](../../qiankun-v3/12-event-listeners.md) · [实测](../../framework-comparison/09-event-lab.md)
+[回到 React 渲染](react.md) · [对照 Vue](vue-events.md) · [MicroApp](../../microapp/13-event-listeners.md) · [qiankun](../../qiankun-v3/06-qiankun/08-effects-and-limits.md) · [实测](../../framework-comparison/09-event-lab.md)
 
 小说阅读器有一层工具栏和一个弹出的搜索框。点击搜索框会到达工具栏的 React 回调，也会到达宿主 document 的原生监听。若搜索框在工具栏 DOM 之外，两个回调分别从哪里来？关掉搜索框，谁撤掉了哪一条？
 

@@ -1,6 +1,6 @@
 # 21 MicroApp 能把地址、框架路由和组件放在同一次提交里吗
 
-[浏览器提交原理](../foundations/deep/precommit.md) · [上一课的原生导航](20-native-navigation.md) · [qiankun 3](../qiankun-v3/20-precommit.md) · [双框架对照](../framework-comparison/22-precommit.md) · [主题与插件实验](../framework-comparison/23-precommit-lab.md)
+[浏览器提交原理](../foundations/deep/precommit.md) · [上一课的原生导航](20-native-navigation.md) · [qiankun 3](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [双框架对照](../framework-comparison/22-precommit.md) · [主题与插件实验](../framework-comparison/23-precommit-lab.md)
 
 音乐插件从列表打开歌曲。你在 iframe 的 precommitHandler 里先让插件跳详情，再让浏览器按 replace 提交。歌曲打开了，浏览器也没有丢掉小说主题的前进记录，调用者却收到两个 AbortError。把插件跳转挪到提交后的 handler，两个 Promise 都成功了。再从宿主读取 `micro.router.current.get('alpha')`，它还在列表。
 
@@ -209,4 +209,4 @@ node check.cjs part-chrome-159.json
 - trace 的最后一列按采样时刻读取 host、raw、script、current、view。paint-model 表示 DOM 文本写入后的同步读数。没有记录合成器帧。测试器等待操作信号后另等 50 ms，再执行公共前进并等 130 ms。时间只用于取样。
 - Chrome 159.0.8154.113 的 39 组通过 801 条检查，Edge 139.0.3405.102 的 39 组通过 763 条检查。包括故意触发的错误与中断。两者都是 Chromium。所用 `packages/micro-app2/lib/index.esm.js` 的 SHA-256 为 `e2fbbef4c38ac26a4839f9fea0f0a03832dda81e7f6b73282e851282e72f1a36`。
 
-[继续读 qiankun 3](../qiankun-v3/20-precommit.md) · [回到双框架对照](../framework-comparison/22-precommit.md) · [查看真实主题和插件](../framework-comparison/23-precommit-lab.md) · [MicroApp 目录](README.md)
+[继续读 qiankun 3](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [回到双框架对照](../framework-comparison/22-precommit.md) · [查看真实主题和插件](../framework-comparison/23-precommit-lab.md) · [MicroApp 目录](README.md)

@@ -1,6 +1,6 @@
 # 19 MicroApp 中的原生 ESM，路由器到底在谁的窗口里运行
 
-[模块环境和缓存原理](../foundations/deep/native-esm.md) · [上一课 · 虚拟 History 和 Location](18-virtual-history.md) · [qiankun 3](../qiankun-v3/18-native-esm.md) · [方案对比](../framework-comparison/18-native-esm.md) · [真实项目验证](../framework-comparison/19-native-esm-lab.md)
+[模块环境和缓存原理](../foundations/deep/native-esm.md) · [上一课 · 虚拟 History 和 Location](18-virtual-history.md) · [qiankun 3](../qiankun-v3/06-qiankun/05-esm.md) · [方案对比](../framework-comparison/18-native-esm.md) · [真实项目验证](../framework-comparison/19-native-esm-lab.md)
 
 想象分享插件首屏只有一个按钮，点开后才加载海报编辑器。你已经在按钮入口里确认 `history !== rawWindow.history`。编辑器保存后调用一次 `history.back()`，主题却从作品详情退回了首页。怎么定位？
 
@@ -316,6 +316,6 @@ node check.cjs part-chrome-159.json
 - `run.mjs` 提供服务器和浏览器采样，`host.mjs` 实现 loader 标记、对象对照和真历史操作。`first.js` 是实验时提前交出子窗口的记录脚本。`entry.js` 与 `entry.mjs` 调用 `shared.mjs` 和 `lazy.mjs`。正式适配应在运行时内建立环境，业务插件不需要添加实验记录脚本。
 - `loads` 是 loader 接触的地址，`network` 是服务器接到的请求，`apps` 记录身份比较与计数，`trace` 对照宿主、模块、框架三者的状态。`entries` 只保留本组相关顶层 URL，不能用它推断完整的子文档历史。停止采样的等待时间只是实验参数。
 
-[接着读 qiankun 3 的同题分析](../qiankun-v3/18-native-esm.md) · [回到模块环境基础](../foundations/deep/native-esm.md) · [两套框架的详细对比](../framework-comparison/18-native-esm.md)
+[接着读 qiankun 3 的同题分析](../qiankun-v3/06-qiankun/05-esm.md) · [回到模块环境基础](../foundations/deep/native-esm.md) · [两套框架的详细对比](../framework-comparison/18-native-esm.md)
 
 [下一篇 · MicroApp 的原生链接、表单和刷新](20-native-navigation.md)

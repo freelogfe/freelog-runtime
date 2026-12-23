@@ -488,6 +488,6 @@ const nativeModule = tagIsModule && (!useSandbox || iframe)
 - 普通名字为什么落回宿主，见 [09 手写 with 模型](09-with-bindings.md)。
 - 父子窗口的对象、函数和 DOM 怎样跨界，见 [10 手写 iframe 模型](10-iframe-realm.md)。
 - 把两个模型拼回真正的执行器，见 [01 沙盒组装](01-sandbox.md)、[02 加载与缓存](02-source-and-cache.md)、[03 实例与清理](03-instance-and-cleanup.md)。
-- 改成同一个宿主 Realm，又要保留原生模块语法，应当把隔离放在哪里？带着这道题读 [qiankun 3 的推导](../qiankun-v3/00-principles.md)，再看[三条路径的统一对比](../framework-comparison/12-sandbox-principles.md)。
+- 改成同一个宿主 Realm，又要保留原生模块语法，应当把隔离放在哪里？带着这道题读 [qiankun 3 的推导](../qiankun-v3/01-architecture/01-micro-frontends.md)，再看[三条路径的统一对比](../framework-comparison/12-sandbox-principles.md)。
 
 规范核对可从 [ECMAScript 的对象环境记录](https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html#sec-object-environment-records)、[with 的限制](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/with)、[浏览器的 WindowProxy](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-windowproxy-exotic-object)、[HTML 的模块映射](https://html.spec.whatwg.org/multipage/webappapis.html#module-map)及 [Vite 的原生 ESM 与热更新](https://vite.dev/guide/features)开始。

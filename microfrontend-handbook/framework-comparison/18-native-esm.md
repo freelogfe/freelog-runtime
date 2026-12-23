@@ -1,6 +1,6 @@
 # 18 不改插件源码，能把原生模块的导航留在插件里吗
 
-[从三个文件推导](../foundations/deep/native-esm.md) · [MicroApp 源码](../microapp/19-native-esm.md) · [qiankun 3 源码](../qiankun-v3/18-native-esm.md) · [实验记录与复做](19-native-esm-lab.md)
+[从三个文件推导](../foundations/deep/native-esm.md) · [MicroApp 源码](../microapp/19-native-esm.md) · [qiankun 3 源码](../qiankun-v3/07-source/08-esm-publish.md) · [实验记录与复做](19-native-esm-lab.md)
 
 **建议 Freelog 优先试验每个插件一个独立文档，在模块开始求值前装好路由能力，业务模块图仍由浏览器加载。** 对当前五套 Vue 和 React 路由代码，已经能保留原有浏览器路由、守卫和实例内的前进后退。实验还找到了补上原生片段导航的办法。它要求浏览器在导航提交前给出可取消的事件，不能给所有浏览器和任意第三方脚本作无条件承诺。
 

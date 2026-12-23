@@ -1,6 +1,6 @@
 # 21 插件真的打开了详情吗，主题还能前进吗
 
-[导航原理](../foundations/deep/native-navigation.md) · [MicroApp 95 组](../microapp/20-native-navigation.md) · [qiankun 3 的 37 组](../qiankun-v3/19-native-navigation.md) · [架构对照](20-native-navigation.md)
+[导航原理](../foundations/deep/native-navigation.md) · [MicroApp 95 组](../microapp/20-native-navigation.md) · [qiankun 3 的 37 组](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [架构对照](20-native-navigation.md)
 
 打开配套的 `native-navigation.html` 可离线回放主实验，`native-navigation.zip` 提供原型、两套框架探针、原始记录及复核程序。手册正文也列出关键操作和结果。案例 ID 与 `cases.mjs`、JSON 一致。
 

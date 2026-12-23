@@ -260,7 +260,7 @@ window.progress ── 先取形参 window，值为 P ──→ get(P, 'progress
 
 第一段把 with 放在业务函数外面，这就是本地 MicroApp 的布局。var 声明属于内部普通函数，先命中函数局部值。第二段让 with 位于函数里面，var 仍在函数里建立绑定，但初始化赋值查找时先遇到对象环境，T 上已有的键接住了这次赋值。若是块内的 let 声明，局部绑定又在对象环境之前。
 
-这一步只改变嵌套顺序。真实 qiankun 还把 P 放进 with，并在里面声明一批局部常量。[同一行 var 在两个真实引擎中的观测](../qiankun-v3/03-sandbox.md)能把这两层差别拆开。
+这一步只改变嵌套顺序。真实 qiankun 还把 P 放进 with，并在里面声明一批局部常量。[普通脚本在代理中的名字查找](../qiankun-v3/07-source/06-classic-sandbox.md)能把这两层差别拆开。
 
 ## 5. 一个函数、三次调用、三个 this
 

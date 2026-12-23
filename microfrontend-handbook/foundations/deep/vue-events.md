@@ -1,6 +1,6 @@
 # Vue 事件深读 · Teleport 移走按钮，监听留在哪里
 
-[回到 Vue 渲染](vue.md) · [对照 React](react-events.md) · [MicroApp](../../microapp/13-event-listeners.md) · [qiankun](../../qiankun-v3/12-event-listeners.md) · [实测](../../framework-comparison/09-event-lab.md)
+[回到 Vue 渲染](vue.md) · [对照 React](react-events.md) · [MicroApp](../../microapp/13-event-listeners.md) · [qiankun](../../qiankun-v3/06-qiankun/08-effects-and-limits.md) · [实测](../../framework-comparison/09-event-lab.md)
 
 用 Vue 3.5.17 做三次非常相近的操作。把按钮回调从 F1 改成 F2，删掉按钮的 onClick，直接卸载整棵树。三次都能让旧界面不再按原来的方式响应，但只有第二次在本轮按钮上观察到了明确的 `removeEventListener`。
 

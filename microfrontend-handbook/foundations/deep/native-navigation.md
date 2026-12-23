@@ -1,6 +1,6 @@
 # 从一个普通链接开始，谁有权决定插件的下一页
 
-[前一课 · 原生模块和窗口引用](native-esm.md) · [MicroApp 的真实导航](../../microapp/20-native-navigation.md) · [qiankun 3 的真实导航](../../qiankun-v3/19-native-navigation.md) · [架构对照](../../framework-comparison/20-native-navigation.md) · [实验室](../../framework-comparison/21-native-navigation-lab.md)
+[前一课 · 原生模块和窗口引用](native-esm.md) · [MicroApp 的真实导航](../../microapp/20-native-navigation.md) · [原生导航边界](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [架构对照](../../framework-comparison/20-native-navigation.md) · [实验室](../../framework-comparison/21-native-navigation-lab.md)
 
 你已经给插件做了一套局部 History。按钮执行 `router.push('/detail')` 能正常切换视图。产品把按钮改成普通的 `<a href="/detail">详情</a>`，用户点完之后却发现浏览器退了两次才回到作品列表。为什么同样是去详情，之前写的几百行历史隔离代码一行也没执行？
 
@@ -192,6 +192,6 @@ flowchart TB
 - 若产生网络请求，实际方法、目标、次数是否符合原操作？
 - 系统返回是脚本 API、浏览器历史遍历、鼠标事件还是实机手势？是否具有取消资格？
 
-接下来读 [MicroApp 的默认动作实际落点](../../microapp/20-native-navigation.md) 和 [qiankun 的窗口与应用调度](../../qiankun-v3/19-native-navigation.md)。最后看[设计对照](../../framework-comparison/20-native-navigation.md)与[逐项证据](../../framework-comparison/21-native-navigation-lab.md)。
+接下来读 [MicroApp 的默认动作实际落点](../../microapp/20-native-navigation.md) 和 [qiankun 的窗口与应用调度](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3)。最后看[设计对照](../../framework-comparison/20-native-navigation.md)与[逐项证据](../../framework-comparison/21-native-navigation-lab.md)。
 
 [下一课 · 守卫通过、地址提交与 DOM 更新能否同时发生](precommit.md)

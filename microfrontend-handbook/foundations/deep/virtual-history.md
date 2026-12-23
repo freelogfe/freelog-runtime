@@ -1,6 +1,6 @@
 # 让插件继续使用浏览器路由，怎样为它造一份自己的历史
 
-[上一课 · 主题与插件为何需要两条返回路径](microfrontend-routing.md) · [下一课 · 守卫怎样撤回一次历史遍历](router-guards.md) · [MicroApp](../../microapp/18-virtual-history.md) · [qiankun 3](../../qiankun-v3/17-virtual-history.md)
+[上一课 · 主题与插件为何需要两条返回路径](microfrontend-routing.md) · [下一课 · 守卫怎样撤回一次历史遍历](router-guards.md) · [MicroApp](../../microapp/18-virtual-history.md) · [qiankun 3](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3)
 
 如果入口使用原生 import，继续读[从一条导入推导模块环境](native-esm.md)。
 
@@ -223,4 +223,4 @@ sequenceDiagram
 5. **销毁**。已撤销的旧 history、已排队的 go、刚重开的同名应用是否仍互相影响？
 6. **边界**。原生 ESM、原生链接、其他文档与 SDK 是否绕开入口？不能覆盖时由谁决定如何降级？
 
-[下一课 · 三套路由库如何补偿](router-guards.md) · [MicroApp 具体实现](../../microapp/18-virtual-history.md) · [qiankun 3 具体实现](../../qiankun-v3/17-virtual-history.md) · [实验与结论](../../framework-comparison/16-virtual-history.md)
+[下一课 · 三套路由库如何补偿](router-guards.md) · [MicroApp 具体实现](../../microapp/18-virtual-history.md) · [插件历史设计](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [实验与结论](../../framework-comparison/16-virtual-history.md)

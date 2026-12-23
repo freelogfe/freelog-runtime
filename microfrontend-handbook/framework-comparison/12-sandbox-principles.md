@@ -1,6 +1,6 @@
 # 12 同一行代码，为什么在 MicroApp 和 qiankun 里读出三个答案
 
-[手册的沙盒起点](../foundations/deep/sandbox-execution.md) · [单独推导 MicroApp](../microapp/00-principles.md) · [单独推导 qiankun 3](../qiankun-v3/00-principles.md) · [Vite 实验](12-vite-lab.md) · [经典双插件实验](13-sandbox-lab.md)
+[手册的沙盒起点](../foundations/deep/sandbox-execution.md) · [单独推导 MicroApp](../microapp/00-principles.md) · [单独推导 qiankun 3](../qiankun-v3/01-architecture/01-micro-frontends.md) · [Vite 实验](12-vite-lab.md) · [经典双插件实验](13-sandbox-lab.md)
 
 **qiankun 只用 with 吗？** 本课使用的 qiankun 3.1.0 标准沙盒有两种执行办法。经典脚本用函数和 with 改变名字查找，用代理控制窗口属性。ES 模块不能放到 with 里，于是它在加载阶段为每个应用重建可独立执行的模块图，再给每个需要的模块提供一组局部绑定。浏览器仍然负责真正的模块链接和求值。两条路径都可以用到同一个应用的窗口代理。
 
@@ -293,7 +293,7 @@ const lyrics = await __qk_dynamic_import('/lib/lyrics.js', __qk_import_meta.url)
 
 **第六步，解决“先生成谁”的问题。** 无环图可以先生成 clock 的 Blob，再把它的 URL 写进入口。如果 X 导入 Y、Y 又导入 X，两边都想先拿到对方的最终地址。这时可以先给还没有真实 URL 的边一个稳定的合成名字，之后再用 import map 指向对应 Blob。当前版本对普通无环静态 JS 边直接连接 Blob，对需要的环内边和部分带类型静态导入才额外用映射。不能把所有场景都画成同一种 import map 流程。
 
-执行到这里仍由浏览器链接模块、维护 import/export 实时绑定和求值次序。框架主要改变交给浏览器的模块文本、依赖指向和全局名字的来源。手写模型与循环依赖细节分别见 [qiankun 设计课](../qiankun-v3/00-principles.md)和[模块图专题](../qiankun-v3/09-module-graph.md)。
+执行到这里仍由浏览器链接模块、维护 import/export 实时绑定和求值次序。框架主要改变交给浏览器的模块文本、依赖指向和全局名字的来源。手写模型与循环依赖细节分别见 [qiankun 设计课](../qiankun-v3/01-architecture/01-micro-frontends.md)和[模块图专题](../qiankun-v3/04-techniques/04-esm-linker.md)。
 
 这也解释了两种选择各自的代价。子文档天然给出另一套全局对象和模块映射表，代价是要跨窗口处理对象身份、DOM、事件与导航。留在同一窗口更容易共享构造器和页面，但要自己管理每条导入边、地址基准、模块复用和全局名字。采用 Blob 的方案还依赖页面允许加载这类脚本，跨源模块需要正确的 CORS 和 MIME 响应。若部署环境不允许，就要在方案选择时计入这项约束。见 [qiankun 同版本的部署边界](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/docs/concepts/esm-sandbox.md#compatibility-and-diagnostics)。
 
@@ -317,7 +317,7 @@ const lyrics = await __qk_dynamic_import('/lib/lyrics.js', __qk_import_meta.url)
 
 这也解释了为什么不能把 qiankun 经典脚本对裸名字的结论复制到 ESM。经典 with 可以在每次解析名字时询问对象。模块方案需要在链接和执行前安排好局部绑定。它会筛选候选名字、排除导入冲突，还会对部分特性标志登记刷新。它没有一个“任意不存在的自由名字都交给 Proxy”的语言钩子。
 
-最后想一个相反的错误。如果对每个模块无条件插入 `const { window } = view`，而第三方库本来就写了 `const window = fakeWindow`，同一模块会出现重复声明。字符串替换还可能破坏参数、属性或注释。读[全局绑定专题](../qiankun-v3/08-module-bindings.md)时，先把同名冲突当成必须解决的语言问题，再看实现如何排除名字。
+最后想一个相反的错误。如果对每个模块无条件插入 `const { window } = view`，而第三方库本来就写了 `const window = fakeWindow`，同一模块会出现重复声明。字符串替换还可能破坏参数、属性或注释。读[全局绑定专题](../qiankun-v3/06-qiankun/05-esm.md)时，先把同名冲突当成必须解决的语言问题，再看实现如何排除名字。
 
 ## 6. Vite 在这里到底做了什么
 
@@ -414,7 +414,7 @@ qiankun 组里 B 的函数照样能读出 42。丢失的是插入 A 子树的 DO
 | 哪些名字被接住，写入是否登记 | [预置键](../../packages/micro-app2/src/sandbox/with/index.ts#L529-L537) · [读写](../../packages/micro-app2/src/sandbox/with/window.ts#L90-L130) | [写入目标](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/membrane/index.ts#L157-L204) · [has](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/membrane/index.ts#L261-L267) |
 | 模块如何得到独立环境和身份 | [模块条件](../../packages/micro-app2/src/source/scripts.ts#L43-L46) · [脚本元素](../../packages/micro-app2/src/source/scripts.ts#L621-L650) | [分析依赖](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/rewrite.ts#L97-L204) · [模块头部](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/rewrite.ts#L319-L355) · [链接并执行](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/shared/src/esm-sandbox/engine.ts#L1164-L1217) |
 | 为什么同样的查询去了不同树 | [宿主补丁](../../packages/micro-app2/src/source/patch.ts#L702-L733) · [iframe 查询](../../packages/micro-app2/src/sandbox/iframe/document.ts#L117-L153) · [元素视图](../../packages/micro-app2/src/sandbox/iframe/element.ts#L165-L188) | [标准文档处理](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/patchers/dynamicAppend/forStandardSandbox.ts#L225-L245) |
-| 关闭后旧代码再读会发生什么 | [销毁登记的键](../../packages/micro-app2/src/sandbox/with/index.ts#L207-L223) · [实例与重挂](../microapp/03-instance-and-cleanup.md) | [释放 Compartment](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/compartment/index.ts#L268-L295) · [实例与资源代次](../qiankun-v3/15-resource-ownership.md) |
+| 关闭后旧代码再读会发生什么 | [销毁登记的键](../../packages/micro-app2/src/sandbox/with/index.ts#L207-L223) · [实例与重挂](../microapp/03-instance-and-cleanup.md) | [释放 Compartment](https://github.com/umijs/qiankun/blob/0a4121cda4af4608729dadc83c2c4a879cd4513e/packages/sandbox/src/core/compartment/index.ts#L268-L295) · [实例与资源代次](../qiankun-v3/07-source/11-effects-and-review.md) |
 
 本课以本地 MicroApp 分支与 qiankun v3.1.0、提交 `0a4121c` 为准。旧版资料中的 [qiankun 2.10.16 沙盒选择](https://github.com/umijs/qiankun/blob/v2.10.16/src/sandbox/index.ts#L42-L48)与 [脚本执行入口](https://github.com/umijs/qiankun/blob/v2.10.16/src/loader.ts#L246-L247)不能直接说明这版模块引擎的行为。
 

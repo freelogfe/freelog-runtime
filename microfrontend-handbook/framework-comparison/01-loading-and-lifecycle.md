@@ -29,7 +29,7 @@
 | 放弃加载结果 | 活动实例 `destroy: true`。已普通卸载后补销毁另有分支 | 句柄 unload 终止整代。按名 unloadMicroApp 影响同名手动各代 |
 | 再次打开后 CSS 还是旧的 | 查 sourceCenter 的外链代码和解析信息 | 查复用代、共享响应池、原生 link 请求及最终资源 URL |
 
-对应源码分别是 [MicroApp 的连接判断](../microapp/02-source-and-cache.md)和 [qiankun 的两层排队](../qiankun-v3/01-orchestration.md)。不要把 UMD、KeepAlive 与缓存加载结果划等号。可以同时出现“入口只执行一次，DOM 已经换了，某些计时器继续走”。
+对应源码分别是 [MicroApp 的连接判断](../microapp/02-source-and-cache.md)和 [qiankun 的等待与占用](../qiankun-v3/06-qiankun/02-scheduling.md)。不要把 UMD、KeepAlive 与缓存加载结果划等号。可以同时出现“入口只执行一次，DOM 已经换了，某些计时器继续走”。
 
 ### 手算一组版本号
 

@@ -1,6 +1,6 @@
 # 从一次点按推导原子提交，浏览器到底替我们锁住了什么
 
-[上一课 · Navigation API](native-navigation.md) · [MicroApp](../../microapp/21-precommit.md) · [qiankun 3](../../qiankun-v3/20-precommit.md) · [方案对比](../../framework-comparison/22-precommit.md) · [实测记录](../../framework-comparison/23-precommit-lab.md)
+[上一课 · Navigation API](native-navigation.md) · [MicroApp](../../microapp/21-precommit.md) · [qiankun 3](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [方案对比](../../framework-comparison/22-precommit.md) · [实测记录](../../framework-comparison/23-precommit-lab.md)
 
 读者停在列表 L，点击作品 A。某段代码在渲染详情时读了一次 location.search，结果拿到列表参数。你把更新组件挪到提交之后，另一段监听 currententrychange 的代码又读到了旧列表。
 
@@ -161,4 +161,4 @@ JavaScript 在一个普通函数执行途中不会无缘无故切走。但一个
 3. 页面地址回到了 L，某个 watcher 已经执行两次。应当把它称为取消、补偿，还是从未发生？
 4. 插件与主题共用同一文档时，即使成功改成 replace，覆盖的是哪一个窗口的当前条目？
 
-带着这四个问题进入 [MicroApp 的三条路径](../../microapp/21-precommit.md)与 [qiankun 3 的调度](../../qiankun-v3/20-precommit.md)。最后对照[宿主接入设计](../../framework-comparison/22-precommit.md)。
+带着这四个问题进入 [MicroApp 的三条路径](../../microapp/21-precommit.md)与 [qiankun 3 的调度](../../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3)。最后对照[宿主接入设计](../../framework-comparison/22-precommit.md)。

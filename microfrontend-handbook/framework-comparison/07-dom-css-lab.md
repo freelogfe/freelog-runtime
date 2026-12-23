@@ -150,4 +150,4 @@ insert 组的 child 为 appendChild，append 为 append，frag 是 Fragment 直�
 
 q-release 仅作为定位实验。在单应用页临时记录挂载期该事件的注册参数，挂载完成即恢复原入口。框架退出后用记录到的同一回调和选项移除，再发事件。避免把这个实验用的全局包装复制到共享宿主。q-notify 与 q-rootonly 每个浏览器各有一次预期异常，均已纳入断言。其余场景无未预期的控制台错误。shadow 与 toast 的演示异常在业务实验内捕获并记录。
 
-[下一篇 · 事件与副作用](08-events-effects.md) · [返回业务解释与排查顺序](06-dom-css.md) · [读 MicroApp](../microapp/11-dom-ownership.md) · [读 qiankun](../qiankun-v3/10-dom-ownership.md)
+[下一篇 · 事件与副作用](08-events-effects.md) · [返回业务解释与排查顺序](06-dom-css.md) · [读 MicroApp](../microapp/11-dom-ownership.md) · [读 qiankun](../qiankun-v3/06-qiankun/06-dom.md)

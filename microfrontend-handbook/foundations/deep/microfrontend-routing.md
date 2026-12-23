@@ -1,6 +1,6 @@
 # 从零推导微前端路由，一次后退应该退到哪里
 
-[基础第 06 课](../06.md) · [MicroApp](../../microapp/17-routing.md) · [qiankun 3](../../qiankun-v3/16-routing.md) · [最后对比](../../framework-comparison/14-routing.md)
+[基础第 06 课](../06.md) · [MicroApp](../../microapp/17-routing.md) · [qiankun 3](../../qiankun-v3/07-source/02-single-spa.md) · [最后对比](../../framework-comparison/14-routing.md)
 
 读者在书架打开一本小说，又在分享插件里点了“更多 → 海报”。现在按一次浏览器后退。产品希望回书架。要在插件里退回“更多”，应该按插件自己的返回键。播放器仍然可以继续播放。
 
@@ -256,6 +256,6 @@ share.go(-1)  // 插件回 /copy，主题仍在作品 7
 
 **留给源码课的题。** 如果一个框架声称“支持路由隔离”，它是否同时给每个插件提供了局部地址、独立游标、独立状态和只通知自己的机制？用“写入一次、退后一次、刷新一次、换序挂载一次”来找证据。
 
-[下一篇 · MicroApp 的五种路由模式](../../microapp/17-routing.md) · [接着读 qiankun 3 的调度](../../qiankun-v3/16-routing.md) · [双框架对照](../../framework-comparison/14-routing.md) · [复核浏览器实验](../../framework-comparison/15-routing-lab.md)
+[下一篇 · MicroApp 的五种路由模式](../../microapp/17-routing.md) · [接着读 qiankun 3 的调度](../../qiankun-v3/07-source/02-single-spa.md) · [双框架对照](../../framework-comparison/14-routing.md) · [复核浏览器实验](../../framework-comparison/15-routing-lab.md)
 
 如果插件已经发布，无法换用内存路由，接着读[从零实现插件的 History 和 Location](virtual-history.md)。

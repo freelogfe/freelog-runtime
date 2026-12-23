@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | JavaScript | [原生 Promise、任务队列、跨 Realm](../foundations/deep/async-execution.md) | [Zone.js 源码与两种顺序变化](../foundations/deep/zone-js.md) |
 | 本地 MicroApp | [15 临时应用名、方法绑定和事件队列](../microapp/15-async-context.md) | [16 销毁、前端库与子插件](../microapp/16-resource-ownership.md) |
-| qiankun 3.1.0 | [14 求值环境、模块和异步恢复](../qiankun-v3/14-async-context.md) | [15 同代复挂、终止和资源所有权](../qiankun-v3/15-resource-ownership.md) |
+| qiankun 3.1.0 | [D9 求值环境与异步恢复](../qiankun-v3/04-techniques/09-effects.md) | [G11 重挂、终止和资源回收](../qiankun-v3/07-source/11-effects-and-review.md) |
 | 只想复核结论 | [输入、控制变量与实测矩阵](11-async-lab.md) | 本篇第 5 至 8 节，检查运行时应该承担多少责任 |
 
 ## 1. 一次调用要记哪几种身份
@@ -79,7 +79,7 @@ publish(panel)
 2. **能力和资源**。旧代码能否读当前窗口、能否登记新监听和能否调用已保存函数是三个独立问题。MicroApp with 完整销毁后晚注册的 A1 在第二次派发仍被调用。iframe 同样报告登记调用返回，实际未在宿主派发时观察到 A1。
 3. **释放范围**。qiankun 同代的 A1 可以通过旧句柄 unload 整代，A2 也进入 NOT_LOADED。此前已经完整终止再新建的 A2 则仍为 MOUNTED。旧句柄是否还能关闭新页面必须由当前持有人判断。
 
-另一个容易漏掉的现象是 qiankun 同代的 A1、A2 各晚注册一个同类型不同函数。整代终止后仍观测到 A2 的回调。[源码追踪](../qiankun-v3/15-resource-ownership.md)指向释放时遍历数组又删除当前项。对照组拒绝 A1 的登记，第二次派发仅剩 B1。这消除了本次触发条件，**不能证明两个合法回调同时登记时释放算法已修复**。
+另一个容易漏掉的现象是 qiankun 同代的 A1、A2 各晚注册一个同类型不同函数。整代终止后仍观测到 A2 的回调。[源码追踪](../qiankun-v3/07-source/11-effects-and-review.md)指向释放时遍历数组又删除当前项。对照组拒绝 A1 的登记，第二次派发仅剩 B1。这消除了本次触发条件，**不能证明两个合法回调同时登记时释放算法已修复**。
 
 ## 5. 真实业务一，签约成功要唤醒谁
 
@@ -119,7 +119,7 @@ A2 ──新挂载，未参加这次订阅 ────────────�
 
 ## 7. 运行时如何把能通用解决的部分做扎实
 
-以下为设计建议。两套框架各自的可运行最小例子见 [MicroApp 的 panelScope](../microapp/16-resource-ownership.md) 和 [qiankun 的 openRound](../qiankun-v3/15-resource-ownership.md)。共同的设计目标是让**资源从出生时就有准确的释放点**。
+以下为设计建议。两套框架各自的可运行最小例子见 [MicroApp 的 panelScope](../microapp/16-resource-ownership.md) 和 [qiankun 的资源清理](../qiankun-v3/07-source/11-effects-and-review.md)。共同的设计目标是让**资源从出生时就有准确的释放点**。
 
 ### 7.1 绑定发生在挂载时，校验发生在作用点
 

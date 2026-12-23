@@ -1,0 +1,18 @@
+<!doctype html>
+<link rel="stylesheet" href="/reader.css">
+<style>.reader-value { font-weight: 650 }</style>
+<template>
+  <main>
+    <div class="reader-value" data-action="page"></div>
+    <div class="actions">
+      <button data-action="next">翻页</button>
+      <button data-action="back">后退</button>
+      <button data-action="forward">前进</button>
+      <button data-action="note">打开批注</button>
+      <button data-action="late">等第 99 页</button>
+    </div>
+    <p class="annotation" data-action="text"></p>
+    <div class="widgets"></div>
+  </main>
+</template>
+<script entry type="module" src="/app.mjs"></script>

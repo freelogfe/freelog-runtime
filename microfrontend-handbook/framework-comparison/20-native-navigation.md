@@ -1,6 +1,6 @@
 # 20 Navigation API 能把浏览器的下一步留给插件吗
 
-[浏览器原理](../foundations/deep/native-navigation.md) · [MicroApp](../microapp/20-native-navigation.md) · [qiankun 3](../qiankun-v3/19-native-navigation.md) · [逐项实验与复跑](21-native-navigation-lab.md)
+[浏览器原理](../foundations/deep/native-navigation.md) · [MicroApp](../microapp/20-native-navigation.md) · [qiankun 3](../qiankun-v3/06-qiankun/08-effects-and-limits.md#f8-3) · [逐项实验与复跑](21-native-navigation-lab.md)
 
 在小说首页，读者已经打开过作品 77，又退回了首页。此时音乐插件里的一个链接要打开自己的详情 59。读者有两种期望。
 

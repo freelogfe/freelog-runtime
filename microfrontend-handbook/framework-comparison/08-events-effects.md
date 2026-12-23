@@ -14,7 +14,7 @@
 | React 为什么能跨 Portal 触发父回调 | [React 18.3.1 的根、Portal 与原生 Effect](../foundations/deep/react-events.md) |
 | Vue 只换函数，为什么第二次就能执行新逻辑 | [Vue 3.5.17 的 invoker、Teleport 和生命周期](../foundations/deep/vue-events.md) |
 | MicroApp 把监听加到哪个窗口，何时重建 | [13 事件登记](../microapp/13-event-listeners.md) · [14 观察器与异步归属](../microapp/14-async-effects.md) |
-| qiankun 装了哪些补丁，哪些回调能越过终止 | [12 事件登记](../qiankun-v3/12-event-listeners.md) · [13 资源与异步执行](../qiankun-v3/13-async-effects.md) |
+| qiankun 装了哪些补丁，哪些回调能越过终止 | [F8 事件登记](../qiankun-v3/06-qiankun/08-effects-and-limits.md) · [D9 资源与异步执行](../qiankun-v3/04-techniques/09-effects.md) |
 
 ## 1. 先把组件库和沙盒放到同一张图里
 
