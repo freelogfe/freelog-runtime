@@ -140,6 +140,6 @@ export function labServer() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.PORT || 4179)
+  const port = Number(process.env.PORT || 17419)
   labServer().listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port))
 }
