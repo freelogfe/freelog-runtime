@@ -1,0 +1,14 @@
+.cover { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:28px 32px; border-radius:16px; color:white; background:linear-gradient(110deg,#142735,#0c4347 70%,#085958); overflow:hidden }
+.cover svg { width:38%; fill:#72e4bd; opacity:.9 }
+.eyebrow { color:#8ae8c8; font-size:11px; font-weight:600; letter-spacing:1.5px }
+.cover h2 { font-size:26px; margin:10px 0 5px; font-weight:600; overflow-wrap:anywhere }
+.cover small { font-size:13px; font-weight:400; color:#b5d9d6 }
+.identity, .manifest div { color:#bad2d5; font:12px/1.8 ui-monospace,Consolas,monospace; overflow-wrap:anywhere }
+.manifest { margin-top:14px; font-size:13px }
+.manifest summary { color:#8ae8c8; cursor:pointer }
+.heading { display:flex; align-items:center; justify-content:space-between; margin:22px 0 12px }
+.heading h3 { font-size:17px; margin:0 }
+.heading span { font-size:12px; background:#e1e8ec; border-radius:10px; padding:2px 7px }
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)) }
+.slot { min-height:170px; background:white; border:1px solid #dfe6eb; border-radius:14px; min-width:0 }
+@media(max-width:740px) { .cover svg { display:none } .cover {padding:20px} .cover h2 {font-size:21px} }

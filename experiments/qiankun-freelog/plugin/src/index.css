@@ -1,0 +1,9 @@
+article { padding:20px; color:#253548 }
+.line { display:flex; align-items:center; justify-content:space-between; gap:6px }
+.kind { font-size:11px; letter-spacing:1px; color:#667990; font-weight:600 }
+.cache { border-radius:5px; background:#e3f6ef; color:#007364; font-size:12px; padding:2px 8px }
+h4 { font-size:16px; margin:14px 0 4px; overflow-wrap:anywhere }
+.version { font:12px/1.7 ui-monospace,Consolas,monospace; color:#6a788a }
+.bottom { border-top:1px solid #edf0f4; margin-top:17px; padding-top:12px; font-size:13px; color:#627185 }
+.files { border:none; padding:2px; color:#007668; font-weight:600 }
+.list { background:#f2f6f7; margin-top:12px; padding:10px; border-radius:7px; font:12px/1.9 ui-monospace,Consolas,monospace; overflow-wrap:anywhere }

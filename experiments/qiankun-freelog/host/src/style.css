@@ -1,0 +1,36 @@
+* { box-sizing: border-box }
+body { margin:0; background: #f4f6f8; color: #1c2836; font: 14px/1.6 system-ui, "Microsoft YaHei", sans-serif }
+.wrap { width: min(1140px, 93%); margin: auto }
+header { background: white; border-bottom: 1px solid #e0e6ea }
+.nav, .intro, .toolbar, .actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.nav { height:68px; color:#24354a }
+.nav strong { display:flex; align-items:center; font-size:17px; gap:12px; letter-spacing:-.5px }
+.nav strong span { color:#b2bdc9; font-weight:400 }
+.nav i { width:23px; height:23px; background: #007e72; border-radius: 3px 12px 3px 3px; clip-path:polygon(0 0,100% 0,100% 32%,35% 32%,35% 46%,75% 46%,75% 76%,35% 76%,35% 100%,0 100%) }
+.engines, #session, #source { color:#627185 }
+.intro { margin:32px 0 23px }
+h1 { font-size:27px; letter-spacing:-.8px; margin:0 }
+#source { margin:4px 0 0 }
+button { font:inherit; cursor:pointer; background:white; border:1px solid #dce1e6; border-radius:7px; padding:6px 13px; color:#36455a; font-size:13px }
+button:hover { border-color:#00776f; color:#006d64 }
+button:disabled { opacity:.65; cursor:wait }
+.switch { display:flex; padding:4px; background:#e5eaf0; border-radius:10px }
+.switch button { border:none; background:transparent; padding:7px 18px }
+.switch [aria-pressed=true] { background:white; box-shadow:0 1px 5px #1e345218; color:#00675e; font-weight:650 }
+.toolbar, .trace { border:1px solid #e0e6ea; background:white; border-radius:13px; padding:15px 20px; margin-bottom:18px }
+.actions { gap:7px }
+#status { font-weight:650; color:#765109 }
+#status::before { content:''; display:inline-block; height:8px; width:8px; border-radius:50%; background:currentColor; margin-right:8px }
+#status[data-state=ready] { color:#007667 }
+#status[data-state=blocked], #revoke { color:#b4403a }
+#session { margin-left:18px; font-size:13px }
+#control { color:#6d522d; background:#fff7e7; padding:10px 16px; border-radius:8px; overflow-wrap:anywhere }
+.trace { margin:22px 0 36px }
+.metrics:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; margin:20px 2px; color:#52647b; font-size:13px }
+.metrics b { margin-left:4px; color:#007667; font-size:16px; font-variant-numeric:tabular-nums }
+.metrics small { margin-left:auto }
+.trace summary { font-weight:600; cursor:pointer }
+#log { padding:0; margin-bottom:0; max-height:200px; overflow:auto; font:12px/2.1 ui-monospace,Consolas,monospace; color:#617186 }
+#log li { display:grid; grid-template-columns: 78px 85px 1fr; overflow-wrap:anywhere }
+#log b { color:#007667; font-weight:500 }
+@media(max-width:620px) { .engines {display:none} .intro {margin-top:16px} .actions button {padding:6px 9px} .toolbar {padding:14px} #session {display:block;margin:2px 0} }
