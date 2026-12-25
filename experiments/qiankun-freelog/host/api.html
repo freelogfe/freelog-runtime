@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>qiankun 3.1 API 实验 · Freelog</title>
+  </head>
+  <body>
+    <header><div class="wrap nav">
+      <strong><i></i>Freelog <span>/</span> Runtime Lab</strong>
+      <a class="api-entry" href="/">查看 B 的主题路由与插件嵌套 →</a>
+    </div></header>
+    <main class="wrap lesson">
+      <div class="intro">
+        <div><h1>qiankun 3.1 API 实验</h1><p id="compat" role="status"></p></div>
+        <a id="reset" class="api-entry">重新开始 ↻</a>
+      </div>
+      <nav id="lessons" aria-label="切换实验"></nav>
+      <section class="lesson-grid">
+        <div class="steps">
+          <h2 id="topic"></h2><p id="why"></p>
+          <div class="actions">
+            <button id="next">执行下一步</button>
+            <button id="all">运行到底</button>
+          </div>
+          <div id="result" role="status"></div>
+          <ol id="plan"></ol>
+        </div>
+        <div class="observations">
+          <h2>运行现场</h2>
+          <div id="stage"><div id="first"></div><div id="second"></div></div>
+          <div class="journal">
+            <h2>调用记录 <small>按发生顺序</small></h2>
+            <ol id="events" aria-label="调用记录"></ol>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/api/index.ts"></script>
+  </body>
+</html>

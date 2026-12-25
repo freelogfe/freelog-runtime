@@ -1,3 +1,31 @@
+.slot:has([data-child] [data-child] [data-child] article) { grid-column:1 / -1 }
+.slot .child-container:has([data-child] article) > * { min-width:0 }
+.lyrics .child-container { overflow-wrap:anywhere }
+@media(max-width:620px) {
+  .slot [data-child] article { padding:9px 3px 9px 6px }
+  .slot .child-container:not(:empty) { margin-right:0 }
+}
+.lyrics { padding:14px; font-size:13px; color:#253548 }
+.lyrics strong { display:block; margin-bottom:10px }
+.lyric-path { display:flex; align-items:center; gap:4px; margin:8px 0; flex-wrap:wrap }
+.lyric-path code { margin-right:auto; color:#006355; overflow-wrap:anywhere }
+.lyric-path button { padding:2px 7px }
+.lyrics nav { display:flex; gap:14px }
+.lyrics a { color:#485c6b; text-decoration:none }
+.lyrics a[aria-current] { color:#007668; font-weight:bold; border-bottom:2px solid }
+.lyric-text { margin:8px 0; font-size:13px }
+.lyrics label { display:block; font-size:12px; color:#54687a; margin:8px 0 }
+.lyrics [data-guard] { color:#a35309; margin-bottom:8px }
+.lyrics > button { color:#006355; background:#e3f6ef; border-color:#c6e9df }
+.lyrics [data-child]:not(:empty) { border-left:2px solid #81cdbb; margin-top:8px }
+.theme-nav { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:20px 0 12px }
+.theme-nav strong { font-size:16px; margin-right:10px }
+.theme-nav a { padding:5px 12px; border-radius:7px; color:#46566a; text-decoration:none }
+.theme-nav a[aria-current], .theme-nav a:hover { background:#d9efe9; color:#005b51; font-weight:600 }
+.theme-nav span { margin-left:auto; font-size:13px; color:#586c7b }
+.theme-nav code { display:inline-block; color:#006355; padding:3px 9px; background:white; border:1px solid #dbe5e6; border-radius:6px; overflow-wrap:anywhere }
+.tracklist { display:block; margin-bottom:8px; color:#daf6f0; font-size:14px }
+@media(max-width:620px) { .theme-nav strong { width:100% } .theme-nav span { margin:0 0 0 6px } .theme-nav a { padding:4px 6px } }
 .cover { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:28px 32px; border-radius:16px; color:white; background:linear-gradient(110deg,#142735,#0c4347 70%,#085958); overflow:hidden }
 .cover svg { width:38%; fill:#72e4bd; opacity:.9 }
 .eyebrow { color:#8ae8c8; font-size:11px; font-weight:600; letter-spacing:1.5px }

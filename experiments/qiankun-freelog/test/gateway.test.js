@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { labServer } from '../server/main.js'
-import { packageBase } from '../shared/catalog.js'
-import { fixture } from '../server/fixture.js'
+import { labServer } from '../server/main.ts'
+import { packageBase } from '../shared/catalog.ts'
+import { fixture } from '../server/fixture.ts'
 
 // Keep the HTTP gateway and its cache real. Only the fixed dev origins are simulated.
 async function start(t) {
@@ -37,7 +37,10 @@ async function start(t) {
     const ok = value => Response.json({ errCode: 0, data: value })
     if (pathname.endsWith('/nodes/detail')) return ok({ nodeId: data.nodeId, themeInfo: detail })
     if (pathname.endsWith('/detail')) return ok(detail)
-    if (pathname.endsWith('/dep')) return ok(nodes.slice(1))
+    if (pathname.endsWith('/dep')) {
+      const requested = searchParams.get('articleNids').split(',')
+      return ok(nodes.filter(node => requested.includes(node.nid)))
+    }
     assert.ok(pathname.endsWith('/auth'))
     const id = searchParams.get('exhibitIds')
     const isAuth = id === exhibitId ? state.allowed : searchParams.get('authType') === '3'
@@ -46,9 +49,20 @@ async function start(t) {
   const res = await localFetch(origin + '/api/open?mode=live', { method: 'POST', headers: { origin } })
   assert.equal(res.status, 200)
   const catalog = await res.json()
-  const base = origin + packageBase(catalog, catalog.nodes[1])
-  return { state, get: path => localFetch(base + path) }
+  const cookie = res.headers.get('set-cookie').split(';')[0]
+  function get(path, nid = 'track') {
+    const base = origin + packageBase(catalog, catalog.nodes.find(node => node.nid === nid))
+    return localFetch(base + path, { headers: { cookie } })
+  }
+  return { state, get }
 }
+
+test('模拟真实节点时，树中存在但未通过 dep 核对的孙级插件没有资源入口', async t => {
+  const { state, get } = await start(t)
+  assert.equal((await get('report.json', 'lyrics')).status, 404)
+  assert.equal((await get('index.html', 'translations')).status, 404)
+  assert.deepEqual(state.files, [])
+})
 
 test('摘要命中也要回查权限，拒绝后不得复用旧结果或继续访问文件域', async t => {
   const { state, get } = await start(t)

@@ -1,15 +1,25 @@
+import type { Asset, Catalog, CatalogNode, GrantDecision } from '../shared/contracts.ts'
 import { load } from 'cheerio'
-import { packagePath, validateCatalog } from '../shared/catalog.js'
+import { packagePath, validateCatalog } from '../shared/catalog.ts'
+
+type Identity = Pick<Catalog, 'nodeId' | 'exhibitId'>
+type Dependency = Omit<CatalogNode, 'type'> & { resourceType: string[] }
+interface Detail extends Identity {
+  version: string
+  versionInfo: { dependencyTree: Dependency[]; exhibitProperty: { mime: string; fileSize: number } }
+}
+interface Grant { exhibitId: string; isAuth: boolean; authCode: number }
+interface NodeInfo { nodeId: number; themeInfo: { exhibitId: string; version: string } }
 
 const api = 'https://api.devfreelog.com/v2/runtimes/'
 const files = 'https://file.devfreelog.com'
 const control = '687e09be763b440030dacf25' // Observed on the public music node. Never request its files.
 
-export function check(condition, message, status = 409) {
+export function check(condition: unknown, message: string, status = 409): asserts condition {
   if (!condition) throw Object.assign(new Error(message), { status })
 }
 
-async function request(url, signal) {
+async function request(url: string, signal: AbortSignal) {
   const response = await fetch(url, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
     redirect: 'error', credentials: 'omit', cache: 'no-store',
@@ -18,48 +28,48 @@ async function request(url, signal) {
   return response
 }
 
-async function query(path, signal) {
-  const result = await (await request(api + path, signal)).json()
+async function query<T>(path: string, signal: AbortSignal): Promise<T> {
+  const result: { errCode: number; data?: T } = await (await request(api + path, signal)).json()
   check(result.errCode === 0 && result.data != null, 'dev 业务错误 ' + result.errCode, 502)
   return result.data
 }
 
-export function decision(rows, exhibitId) {
+export function decision(rows: Grant[], exhibitId: string): GrantDecision {
   const matches = rows.filter(row => row.exhibitId === exhibitId)
   check(matches.length === 1 && typeof matches[0].isAuth === 'boolean', '授权记录缺失或冲突', 403)
   return { allowed: matches[0].isAuth, code: matches[0].authCode }
 }
 
-async function auth(nodeId, exhibitId, type, signal) {
-  const rows = await query(nodeId + '/exhibit/auth?authType=' + type + '&exhibitIds=' + exhibitId, signal)
+async function auth(nodeId: number, exhibitId: string, type: number, signal: AbortSignal) {
+  const rows = await query<Grant[]>(nodeId + '/exhibit/auth?authType=' + type + '&exhibitIds=' + exhibitId, signal)
   return decision(rows, exhibitId)
 }
 
-export async function requireGrant(catalog, signal) {
+export async function requireGrant(catalog: Identity, signal: AbortSignal) {
   const result = await auth(catalog.nodeId, catalog.exhibitId, 4, signal)
   check(result.allowed, '全链路授权拒绝 ' + result.code, 403)
   return result.code
 }
 
-function project(row) {
+function project(row: Dependency): CatalogNode {
   const { nid, parentNid, articleId, articleName, version, versionId, resourceType } = row
   return { nid, parentNid, articleId, articleName, version, versionId, type: resourceType[0] }
 }
 
-export function matchDeps(nodes, rows) {
+export function matchDeps(nodes: CatalogNode[], rows: Dependency[]) {
   check(nodes.length === rows.length && nodes.every(node => rows.some(row =>
     row.nid === node.nid && row.articleId === node.articleId &&
     row.version === node.version && row.resourceType?.[0] === node.type
   )), 'dep 与展品依赖树不一致')
 }
 
-function detail(catalog, signal) {
-  return query(catalog.nodeId + '/exhibit/' + catalog.exhibitId + '/detail?isLoadVersionProperty=1', signal)
+export function detail(catalog: Identity, signal: AbortSignal) {
+  return query<Detail>(catalog.nodeId + '/exhibit/' + catalog.exhibitId + '/detail?isLoadVersionProperty=1', signal)
 }
 
-export async function openDev(signal) {
-  const { nodeId, themeInfo } = await query('base/nodes/detail?nodeDomain=music&isLoadThemeAuthAndDependency=1', signal)
-  const catalog = { nodeId, exhibitId: themeInfo.exhibitId }
+export async function openDev(signal: AbortSignal): Promise<Catalog> {
+  const { nodeId, themeInfo } = await query<NodeInfo>('base/nodes/detail?nodeDomain=music&isLoadThemeAuthAndDependency=1', signal)
+  const catalog: Catalog = { nodeId, exhibitId: themeInfo.exhibitId, nodes: [], code: 0 }
   check(Number.isSafeInteger(nodeId) && /^[0-9a-f]{24}$/.test(catalog.exhibitId), '音乐节点信息不完整')
   catalog.code = await requireGrant(catalog, signal)
   const result = await detail(catalog, signal)
@@ -71,14 +81,14 @@ export async function openDev(signal) {
   const children = catalog.nodes.filter(node => node.parentNid === root.nid && node.type === '插件')
   check(children.length > 0, '当前主题没有直接插件依赖')
   const ids = encodeURIComponent(children.map(node => node.nid).join(','))
-  const rows = await query(nodeId + '/exhibit/' + catalog.exhibitId + '/dep?articleNids=' + ids, signal)
+  const rows = await query<Dependency[]>(nodeId + '/exhibit/' + catalog.exhibitId + '/dep?articleNids=' + ids, signal)
   matchDeps(children, rows)
   const [partial, full] = await Promise.all([3, 4].map(type => auth(nodeId, control, type, signal)))
   return { ...catalog, comparison: { exhibitId: control, partial, full } }
 }
 
 // The live file endpoint has no pinned version. Check both sides of each read batch.
-export async function revalidate(catalog, signal) {
+export async function revalidate(catalog: Catalog, signal: AbortSignal) {
   await requireGrant(catalog, signal)
   const result = await detail(catalog, signal)
   check(result.exhibitId === catalog.exhibitId && result.nodeId === catalog.nodeId, '展品身份不匹配')
@@ -91,8 +101,8 @@ export async function revalidate(catalog, signal) {
 }
 
 // Parse inertly. Never serve remote HTML or scripts as executable code.
-export function assetNames(html) {
-  const names = new Set()
+export function assetNames(html: string) {
+  const names = new Set<string>()
   const $ = load(html)
   for (const tag of $('script[src],link[rel~="stylesheet"][href]')) {
     const script = tag.name === 'script'
@@ -107,7 +117,7 @@ export function assetNames(html) {
   return [...names]
 }
 
-export async function inspectDev(catalog, node, signal) {
+export async function inspectDev(catalog: Catalog, node: CatalogNode, signal: AbortSignal): Promise<Asset[]> {
   const base = files + packagePath(catalog.exhibitId, node)
   const entry = await request(base, signal)
   check(entry.headers.get('content-type')?.startsWith('text/html'), '入口未返回 HTML', 502)
@@ -124,7 +134,7 @@ export async function inspectDev(catalog, node, signal) {
 
 // Optional byte-for-byte transport check. Only the first public stylesheet from
 // our previously parsed manifest is eligible. The client never applies the CSS.
-export async function stylesheet(catalog, node, manifest, signal) {
+export async function stylesheet(catalog: Catalog, node: CatalogNode, manifest: Asset[], signal: AbortSignal) {
   const asset = manifest.find(asset => asset.name.endsWith('.css'))
   check(asset, '入口没有站内样式文件', 404)
   const res = await request(files + packagePath(catalog.exhibitId, node) + asset.name, signal)

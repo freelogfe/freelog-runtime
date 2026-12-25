@@ -12,17 +12,24 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces",
-    "start": "node server/main.js",
-    "dev": "npm run build && npm start",
+    "typecheck": "npm run typecheck --workspaces && tsc -p server && tsc -p shared/tsconfig.worker.json",
+    "lint": "npm run lint --workspaces --if-present",
+    "start": "node server/main.ts",
+    "dev": "npm run dev --workspace host",
+    "preview": "npm run preview --workspace host",
+    "lab": "npm run build && npm start",
     "test": "node --test test/*.test.js",
+    "test:vite": "npm run build && node test/vite.js",
+    "test:api": "npm run build && node test/api.js",
     "e2e": "npm run build && node test/browser.js",
-    "live": "npm run build && node test/browser.js --live"
+    "live": "npm run build && node test/browser.js --live && node test/dev-native.js"
   },
   "devDependencies": {
-    "@qiankunjs/bundler-plugin": "1.0.1",
     "@qiankunjs/shared": "1.1.0",
+    "@types/node": "^26.6.12",
     "cheerio": "1.2.0",
     "playwright": "1.66.1",
-    "vite": "8.4.5"
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
   }
 }

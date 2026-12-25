@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sea" x2="1" y2=".4"><stop stop-color="#0c283c"/><stop offset="1" stop-color="#086660"/></linearGradient>
+    <path id="ridge" d="M-5 50 C90 -26 102 106 190 51 S320 10 386 49 S442 62 494 27"/>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h480v120H0z"/>
+  <g stroke="#79eacf" stroke-opacity=".23" fill="none">
+    <use href="#ridge" y="-32"/><use href="#ridge" y="-24"/><use href="#ridge" y="-16"/>
+    <use href="#ridge" y="-8"/><use href="#ridge"/><use href="#ridge" y="8"/>
+    <use href="#ridge" y="16"/><use href="#ridge" y="24"/><use href="#ridge" y="32"/>
+    <use href="#ridge" y="40"/><use href="#ridge" y="48"/><use href="#ridge" y="56"/>
+  </g>
+</svg>

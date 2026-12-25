@@ -8,6 +8,9 @@ header { background: white; border-bottom: 1px solid #e0e6ea }
 .nav strong span { color:#b2bdc9; font-weight:400 }
 .nav i { width:23px; height:23px; background: #007e72; border-radius: 3px 12px 3px 3px; clip-path:polygon(0 0,100% 0,100% 32%,35% 32%,35% 46%,75% 46%,75% 76%,35% 76%,35% 100%,0 100%) }
 .engines, #session, #source { color:#627185 }
+.api-entry { color:#006c63; font-size:14px; font-weight:600; text-decoration:none }
+.api-entry:hover { text-decoration:underline }
+@media(max-width:510px) { .nav strong span {display:none} .api-entry {font-size:12px} }
 .intro { margin:32px 0 23px }
 h1 { font-size:27px; letter-spacing:-.8px; margin:0 }
 #source { margin:4px 0 0 }

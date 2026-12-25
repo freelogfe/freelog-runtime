@@ -6,4 +6,15 @@ h4 { font-size:16px; margin:14px 0 4px; overflow-wrap:anywhere }
 .version { font:12px/1.7 ui-monospace,Consolas,monospace; color:#6a788a }
 .bottom { border-top:1px solid #edf0f4; margin-top:17px; padding-top:12px; font-size:13px; color:#627185 }
 .files { border:none; padding:2px; color:#007668; font-weight:600 }
+.plugin-pages { margin-top:10px; font-size:12px; color:#586c7b }
+.plugin-pages code { color:#006355; margin-left:3px }
+.plugin-pages button { padding:2px 7px; margin-left:3px; font-size:12px }
+.plugin-pages button:disabled { opacity:.45; cursor:default }
+.plugin-links { display:flex; gap:10px; flex-wrap:wrap; margin:5px 0 }
+.plugin-links button { padding:3px 0; margin:0; border:none; border-radius:0; background:none }
+.plugin-links [aria-current] { color:#00675e; font-weight:600; box-shadow:0 2px #00897a }
+.child-slot > button { margin-top:12px; background:#e3f6ef; color:#006355; border-color:#c6e9df; font-weight:600 }
+.child-container:not(:empty) { margin:12px -8px 0 0; border-left:2px solid #81cdbb; background:#f6faf9 }
+.child-container article { padding:12px }
+.child-container .line { flex-wrap:wrap }
 .list { background:#f2f6f7; margin-top:12px; padding:10px; border-radius:7px; font:12px/1.9 ui-monospace,Consolas,monospace; overflow-wrap:anywhere }

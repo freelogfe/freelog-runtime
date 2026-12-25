@@ -1,0 +1,20 @@
+/* The gateway substitutes this one reserved family name per package. */
+@font-face {
+  font-family: fl-native-pulse;
+  font-display: swap;
+  src: url('./assets/pulse.ttf') format('truetype');
+}
+.native-box { border:1px solid #dfe6eb; background:white; border-radius:12px; padding:12px; margin-top:12px; min-width:0 }
+.native-banner { display:flex; gap:14px; align-items:center; padding:12px; border-radius:8px; background:#103b48 url('./assets/contours.svg') center/cover; color:white }
+.native-banner img { width:60px; height:60px; border-radius:5px; flex:none }
+.native-label { font-size:14px; font-weight:600; display:flex; gap:8px; align-items:center }
+.native-icon { font:20px fl-native-pulse; color:#95f7d9 }
+.native-bars { display:flex; height:26px; align-items:center; gap:3px; margin:4px 0 0 }
+.native-bars i { width:3px; background:#95f7d9; border-radius:2px }
+.native-state { color:#506376; margin:10px 0; font-size:12px; overflow-wrap:anywhere }
+.native-players { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.native-players > * { flex:1 1 190px; width:100%; max-width:380px; min-width:0 }
+.native-players video { border-radius:8px; background:#102535; aspect-ratio:16/9 }
+.native-open { margin-top:10px; width:100%; color:#096a63; padding:6px 10px; background:#f1f8f6; border:none }
+.native-box[hidden], .native-players[hidden] { display:none }
+@media(max-width:380px) { .native-bars {gap:1px} .native-banner {gap:8px} .native-banner img {width:46px;height:46px} }

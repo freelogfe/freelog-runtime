@@ -39,6 +39,10 @@
 
 ### 框架源码与实验
 
+**Freelog 选型**　[三种微前端方案的平台接入对比](framework-comparison/24-freelog-selection.md) · [8 组浏览器请求与本地补丁](framework-comparison/25-freelog-request-lab.md) · [资源网关与原生请求授权](framework-comparison/26-freelog-native-gateway.md)
+
+**路由实测**　[qiankun 3 怎样给 Vue Router 和 React Router 各自一份 History](framework-comparison/27-qiankun-router-isolation.md)
+
 | 阅读入口 | 适合解决的问题 |
 | --- | --- |
 | [MicroApp · 从零推导两套沙盒](microapp/README.md) | [从两个插件抢进度开始](microapp/00-principles.md)，手写 [with](microapp/09-with-bindings.md) 和 [iframe](microapp/10-iframe-realm.md) 模型，再看[源码如何组装](microapp/01-sandbox.md)、[加载](microapp/02-source-and-cache.md)和[回收](microapp/03-instance-and-cleanup.md) |

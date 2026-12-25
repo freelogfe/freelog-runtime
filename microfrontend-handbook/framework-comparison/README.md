@@ -1,6 +1,8 @@
-# MicroApp 与 qiankun 3.1.0 实现对照
+# MicroApp、Remote DOM 与 qiankun 3.1.0 对照
 
 [手册首页](../README.md) · [只读 MicroApp](../microapp/README.md) · [只读 qiankun](../qiankun-v3/README.md)
+
+**为 Freelog 选型**　先读 [24　三条路线与平台职责](24-freelog-selection.md)，再看 [25　8 组文件请求对照](25-freelog-request-lab.md) 和 [26　资源网关如何处理浏览器原生请求](26-freelog-native-gateway.md)。前 23 篇聚焦两套应用加载框架，Remote DOM 的组件协议与镜像实验见[独立专题](../research/microfrontend/01-remote-dom/README.md)。
 
 先用[四个浏览器实验](../foundations/deep/sandbox-execution.md)分清名字、属性、模块和窗口。再从同一场进度冲突推导 [MicroApp](../microapp/00-principles.md) 和 [qiankun 3](../qiankun-v3/01-architecture/01-micro-frontends.md)。最后[预测三种沙盒的读数](12-sandbox-principles.md)，[换成 Vite 实际产物复核](12-vite-lab.md)。
 
@@ -38,6 +40,10 @@
 | 21 | [156 组主实验与 22 组提交前重定向实验](21-native-navigation-lab.md) | 请求方法、画面、返回守卫、浏览器记录和原始 Promise 能否同时正确？ |
 | 22 | [路由器与浏览器的提交边界](22-precommit.md) | 怎样避免组件先更新，哪些观察者仍可读到中间值，补偿应如何判断归属？ |
 | 23 | [守卫、并发与帧实验](23-precommit-lab.md) | 如何复现五套路由、三份真实构建与两套微前端框架的 304 组结果？ |
+| 24 | [Freelog 选型与平台职责](24-freelog-selection.md) | 普通门户与主题插件平台有何差异？除了资源请求，哪些逻辑要留在宿主？ |
+| 25 | [8 组文件请求与路径实验](25-freelog-request-lab.md) | 对照 MicroApp 的实际补丁，哪些文件进入加载器，哪些可用 qiankun 的公开接口处理？ |
+| 26 | [Freelog 资源网关与浏览器原生请求](26-freelog-native-gateway.md) | 背景图、字体、图片、Worker 与音视频如何寻址、验权和停止交付？ |
+| 27 | [qiankun 3 的 History 与 Location 虚拟化](27-qiankun-router-isolation.md) | Vue Router 和 React Router 都使用浏览器模式，怎样让主题使用真实地址、插件独立返回？ |
 
 ## 一张表选择断点
 

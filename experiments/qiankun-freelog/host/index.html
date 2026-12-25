@@ -2,17 +2,18 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="data:,">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Freelog · 展品加载实验室</title>
   </head>
   <body>
     <header><div class="wrap nav">
       <strong><i></i>Freelog <span>/</span> Runtime Lab</strong>
-      <span class="engines">Vite 8.4.5　·　qiankun 3.1.0</span>
+      <a class="api-entry" href="/api.html">qiankun 3.1 API 实验 →</a>
     </div></header>
     <main class="wrap">
       <div class="intro">
-        <div><h1>展品加载实验室</h1>
+        <div><h1>A · 展品加载实验室</h1>
           <p id="source"></p>
         </div>
         <div class="switch" aria-label="数据来源">
@@ -23,7 +24,8 @@
         <div><span id="status" role="status" aria-live="polite"></span><span id="session"></span></div>
         <div class="actions">
           <button id="account">切换账号</button><button id="version">切换版本</button>
-          <button id="refresh">重新验证</button><button id="revoke">撤销授权</button>
+          <button id="refresh">重新验证</button><button id="media" hidden>停用本地音视频</button>
+          <button id="revoke">撤销授权</button>
         </div>
       </section>
       <p id="control" hidden></p>
@@ -31,16 +33,18 @@
       <div class="metrics" id="metrics" hidden>
         <strong>本轮请求</strong>
         <span>挂载前授权检查 <b id="checks">0</b></span>
+        <span>qiankun fetch <b id="fetches">0</b></span>
         <span>HTML <b id="html">0</b></span>
         <span>JS <b id="js">0</b></span>
         <span>CSS <b id="css">0</b></span>
-        <small>仅统计 qiankun 下载与宿主预检</small>
+        <span>原生资源 <b id="native">0</b></span>
+        <small>原生请求按网关实际交付计数</small>
       </div>
       <details class="trace" open>
         <summary>请求与回收记录</summary>
         <ol id="log"></ol>
       </details>
     </main>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

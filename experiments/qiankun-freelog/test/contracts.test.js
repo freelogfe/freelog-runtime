@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makeFetchCacheable } from '@qiankunjs/shared'
-import { packageBase, validateCatalog, directPlugin } from '../shared/catalog.js'
-import { assetNames, decision, matchDeps, requireGrant, revalidate } from '../server/dev.js'
-import { fixture } from '../server/fixture.js'
+import { packageBase, validateCatalog, directPlugin } from '../shared/catalog.ts'
+import { assetNames, decision, matchDeps, requireGrant, revalidate } from '../server/dev.ts'
+import { fixture } from '../server/fixture.ts'
 
 test('依赖按父 NID 和 NID 解析，同一作品的两个位置不串包', () => {
   const data = { ...fixture('A', '1'), id: 'session' }
@@ -16,6 +16,16 @@ test('依赖按父 NID 和 NID 解析，同一作品的两个位置不串包', (
   assert.equal(packageBase(data, x), '/r/session/share-v1/exhibits/local-music/articles/track/packages/')
   assert.throws(() => directPlugin(data.nodes, x.nid, y.nid), /直接插件/)
   assert.throws(() => directPlugin(data.nodes, x.nid, 'missing'), /直接插件/)
+})
+
+test('按直属关系逐层下钻，主题和插件都不能跳过中间节点', () => {
+  const data = fixture('A', '1')
+  const root = validateCatalog(data)
+  const track = directPlugin(data.nodes, root.nid, 'track')
+  const lyrics = directPlugin(data.nodes, track.nid, 'lyrics')
+  assert.equal(directPlugin(data.nodes, lyrics.nid, 'translations').type, '插件')
+  assert.throws(() => directPlugin(data.nodes, root.nid, 'lyrics'), /直接插件/)
+  assert.throws(() => directPlugin(data.nodes, track.nid, 'translations'), /直接插件/)
 })
 
 test('残缺依赖、重复 NID、环、异常路径和不同版本的 dep 均拒绝', () => {

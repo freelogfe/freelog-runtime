@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { channel } from 'node:diagnostics_channel'
 import { chromium } from 'playwright'
-import { labServer } from '../server/main.js'
-import { packageBase, validateCatalog } from '../shared/catalog.js'
+import { labServer } from '../server/main.ts'
+import { packageBase, validateCatalog } from '../shared/catalog.ts'
+import { exerciseNative, fontCollision } from './native-browser.js'
+import { exerciseNested } from './nested.js'
 
 const live = process.argv.includes('--live')
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH
@@ -34,7 +36,7 @@ page.on('response', res => {
 const cards = page.locator('article[data-report=plugin]')
 const click = id => page.locator('#' + id).click()
 const count = (from, endsWith) => requests.slice(from).filter(url => url.endsWith(endsWith)).length
-const httpStatus = async path => (await fetch(origin + path)).status
+const httpStatus = async path => (await page.request.get(origin + path)).status()
 
 async function open(button) {
   const response = page.waitForResponse(res => res.url().includes('/api/open?'))
@@ -98,6 +100,7 @@ async function exercise({ catalog, plugins }) {
 }
 
 try {
+  if (!live) await exerciseNested(page, origin)
   const first = await open()
   const oldBase = packageBase(first.catalog, first.plugins[0])
   assert.equal(await httpStatus(oldBase.replace('/track/', '/unknown/') + 'index.html'), 404)
@@ -110,6 +113,7 @@ try {
     console.log('dev 对照', comparison)
     assert.ok(comparison.partial.allowed && !comparison.full.allowed, 'dev 对照展品授权结果已变，请重新选样本')
     const entries = await exercise(current)
+    await exerciseNative(page, server, origin, current)
     assert.ok(upstream.every(req => req.method === 'GET'))
     const downloads = upstream.filter(req => req.path.includes('/packages/'))
     assert.equal(downloads.length, entries + current.plugins.length + 1)
@@ -120,11 +124,13 @@ try {
     assert.equal(await httpStatus(packageBase(current.catalog, current.plugins[0]) + 'report.json'), 410)
   } else {
     await exercise(first)
+    const oldAssets = await exerciseNative(page, server, origin, first)
     const next = await open('account')
     assert.equal(next.catalog.account, 'B')
     assert.notEqual(next.catalog.id, first.catalog.id)
     assert.equal(await httpStatus(oldBase + 'index.html'), 410)
     assert.equal(await httpStatus(oldBase + 'report.json'), 410)
+    for (const path of oldAssets) assert.equal(await httpStatus(path), 410)
     assert.equal(await cards.locator('.cache', { hasText: '复用摘要' }).count(), 0)
     const updated = await open('version')
     assert.notEqual(next.plugins[0].versionId, updated.plugins[0].versionId)
@@ -133,10 +139,10 @@ try {
     console.log('账号与版本切换，旧入口、摘要与样式均为 410')
 
     // Server-side invalidation while qiankun still has the module in memory.
-    const close = await fetch(origin + '/r/' + updated.catalog.id + '/close', {
-      method: 'DELETE', headers: { origin },
+    const close = await page.request.delete(origin + '/r/' + updated.catalog.id + '/close', {
+      headers: { origin },
     })
-    assert.ok(close.ok)
+    assert.ok(close.ok())
     const beforeDeny = requests.length
     await click('duplicate')
     await page.locator('#status[data-state=blocked]').waitFor()
@@ -164,8 +170,11 @@ try {
     await finished.promise
     assert.equal(await page.locator('[data-chunk]').count(), 0)
     assert.equal(await page.locator('[data-state=ready]').count(), 1)
+    await fontCollision(page, open)
+    const closed = Promise.all(page.workers().map(worker => once(worker, 'close')))
     await click('revoke')
     await page.locator('#status[data-state=blocked]').waitFor()
+    await closed
     console.log('迟到响应未进入新账号，新会话主动撤销通过')
     assert.equal(upstream.length, 0)
   }
