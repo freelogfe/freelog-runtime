@@ -5,6 +5,17 @@
 .navigation-lab button, .navigation-lab input { font-size:12px; padding:4px 7px }
 .navigation-lab input { width:72px; flex:1 1 68px; min-width:0; border:1px solid #cad5e0; border-radius:5px }
 .navigation-lab output { display:block; overflow-wrap:anywhere; font:12px/1.6 ui-monospace,Consolas,monospace; margin-top:10px }
+.dom-lab { background:#eaf6f2 }
+.dom-lab summary { color:#08615a }
+.dom-lab output { white-space:pre-line; font:inherit; font-variant-numeric:tabular-nums }
+.dom-lab p { margin:6px 0 0; color:#52647b }
+.fl-layers { position:fixed; z-index:100; bottom:12px; right:12px; max-width:calc(100vw - 24px); display:flex; flex-wrap:wrap; justify-content:flex-end; pointer-events:none }
+.fl-layers > * { pointer-events:auto }
+[data-probe-hidden] > .fl-card { display:none }
+.fl-card { background:#fff; color:#223853; border:1px solid #bbdcd8; border-radius:12px; padding:12px 16px; box-shadow:0 6px 24px #12313e24; margin:4px; font-size:13px }
+.fl-card strong,.fl-card small { display:block }
+.fl-card small { color:#52647b; margin-bottom:8px }
+.fl-card a { color:#007269; margin-left:12px }
 * { box-sizing: border-box }
 body { margin:0; background: #f4f6f8; color: #1c2836; font: 14px/1.6 system-ui, "Microsoft YaHei", sans-serif }
 .wrap { width: min(1140px, 93%); margin: auto }

@@ -3,6 +3,7 @@ import { loadMicroApp, type SandboxConfiguration } from 'qiankun'
 import { availablePlugins, validateCatalog, directPlugin, localBuild, packageBase } from '../../shared/catalog.ts'
 import { isolateNavigation } from './navigation/isolation.ts'
 import { showNavigationLab } from './navigation/demo.ts'
+import { showDomLab } from './dom/demo.ts'
 
 type Dispose = () => Promise<void>
 
@@ -181,7 +182,13 @@ export function createRun(
       log('导航', name + ' · ' + reason)
     }
     let view: WindowProxy | undefined
-    const navigation = isolateNavigation({ initial, remount, report, inspect: value => { view = value } })
+    let removeDomLab: Dispose | undefined
+    let createDomLab: (() => Dispose) | undefined
+    const navigation = isolateNavigation({ initial, remount, report, native: node === root, inspect(value, compartment) {
+      if (node === root) return
+      view = value
+      createDomLab = () => showDomLab(container, compartment, build === 'theme', name)
+    } })
     const entry = import.meta.env.DEV
       ? new URL('/apps/' + build + '/', location.origin)
       : packageEntry
@@ -218,7 +225,7 @@ export function createRun(
           styleIsolation: true,
           ...development,
           // 根主题独占浏览器业务路径。任意深度的新插件都获得全新的导航会话。
-          plugins: [...(development.plugins ?? []), ...(node === root ? [] : [navigation])],
+          plugins: [...(development.plugins ?? []), navigation],
         },
         // 进入 fetch 之前，框架可能已经命中缓存。授权预检放在 loadMicroApp 之前；
         // 这里负责核对包根，保留 init 中的信号和请求选项，浏览器原生资源由网关验权。
@@ -240,6 +247,7 @@ export function createRun(
       await branch.close()
       try {
         lab?.remove()
+        await removeDomLab?.().catch(error => log('实验回收失败', name + ' · ' + String(error)))
         await handle.unload()
         log('销毁', name)
       } catch (error) {
@@ -253,7 +261,10 @@ export function createRun(
       signal.throwIfAborted()
       if (branch.closed) throw Error('挂载已取消')
       log('挂载', name + ' · ' + node.versionId)
-      if (view && catalog.mode === 'fixture') lab = showNavigationLab(container, view, build === 'theme', name)
+      if (view && catalog.mode === 'fixture') {
+        lab = showNavigationLab(container, view, build === 'theme', name)
+        removeDomLab = createDomLab?.()
+      }
       return dispose
     } catch (error) {
       await dispose()

@@ -5,6 +5,7 @@ import { createServer, preview } from 'vite'
 import { load } from 'cheerio'
 import { exerciseNested } from './nested.js'
 import { exerciseControl } from './navigation-controls.js'
+import { exerciseDOM, exerciseDomControl } from './dom-ownership.js'
 import { exerciseBrowserNavigation, exerciseDefaultControl, exerciseDirectSubmission } from './browser-defaults.js'
 
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH
@@ -29,9 +30,11 @@ async function check(app, built) {
     if (app === 'host' && !built) {
       await exerciseControl(browser, server.resolvedUrls.local[0])
       await exerciseDefaultControl(browser, server.resolvedUrls.local[0])
+      await exerciseDomControl(browser, server.resolvedUrls.local[0])
     }
     if (app === 'host') {
       await exerciseBrowserNavigation(page, server.resolvedUrls.local[0])
+      await exerciseDOM(browser, server.resolvedUrls.local[0])
       if (built) for (const fallback of [false, true]) await exerciseDirectSubmission(browser, server.resolvedUrls.local[0], fallback)
     }
     if (app === 'host') await exerciseNested(page, server.resolvedUrls.local[0])

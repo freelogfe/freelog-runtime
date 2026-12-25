@@ -65,6 +65,14 @@ npm create vite@9.4.2 plugin -- --template react-ts --no-interactive --no-immedi
 
 [第 28 章 · 浏览器原生导航隔离](../../microfrontend-handbook/framework-comparison/28-qiankun-native-navigation.md)记录对照组、原生表单差异、局部刷新和系统手势边界。
 
+### 哪个插件会收到浮层的点击
+
+1. 打开[本地专辑页](http://127.0.0.1:17420/albums/42)，在单曲分享中加载同步歌词，再点「＋ 再挂载首个插件」。
+2. 展开两张分享卡片和歌词里的「DOM 与事件」。按照实例编号分别点击右下角的浮层。React 的按钮和组件父级各加一，Vue 只有按钮加一。按 K 可以检查键盘接收方。
+3. 点击「版本信息」和「制作信息」，检查插件分别进入 `/version`、`/credits`，地址栏仍在专辑页。卸载歌词时只移除它自己的浮层。
+
+宿主按需在原隔间运行独立的 React Portal 和 Vue Teleport 测试组件。普通 body 继续指向应用容器，命名出口可放在主题容器外。实验只在本地样本中显示，临时修改 Node 原型的方式适用于验证可信插件的兼容性。详见[第 29 章 · DOM 所有权与事件隔离](../../microfrontend-handbook/framework-comparison/29-qiankun-dom-ownership.md)和[自动化对照与销毁断言](test/dom-ownership.js)。
+
 ### 用构建产物验证授权
 
 在实验目录运行 `npm run lab`，打开 [本地实验页](http://127.0.0.1:17419/)。该命令先构建三个项目，再启动回环地址上的网关。修改构建产物后重启实验服务，避免复用旧清单。可以用 `PORT` 更换端口。

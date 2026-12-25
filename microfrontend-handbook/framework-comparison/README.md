@@ -45,6 +45,7 @@
 | 26 | [Freelog 资源网关与浏览器原生请求](26-freelog-native-gateway.md) | 背景图、字体、图片、Worker 与音视频如何寻址、验权和停止交付？ |
 | 27 | [qiankun 3 的 History 与 Location 虚拟化](27-qiankun-router-isolation.md) | Vue Router 和 React Router 都使用浏览器模式，怎样让主题使用真实地址、插件独立返回？ |
 | 28 | [qiankun 3 的浏览器原生导航隔离](28-qiankun-native-navigation.md) | 链接、表单和刷新为什么绕过 History？怎样只重建一个插件，并保留主题的真实前进记录？ |
+| 29 | [qiankun 3 的 DOM 所有权与事件隔离](29-qiankun-dom-ownership.md) | 浮层离开插件以后，谁的窗口、谁的监听、谁来回收？为什么 React 和 Vue 的父级读数不同？ |
 
 ## 一张表选择断点
 

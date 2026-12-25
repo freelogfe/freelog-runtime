@@ -43,6 +43,8 @@
 
 **路由实测**　[qiankun 3 怎样给 Vue Router 和 React Router 各自一份 History](framework-comparison/27-qiankun-router-isolation.md) · [浏览器原生链接、表单、刷新与返回](framework-comparison/28-qiankun-native-navigation.md)
 
+**DOM 与事件实测**　[从按钮找回宿主窗口，到 React Portal、Vue Teleport 和插件销毁](framework-comparison/29-qiankun-dom-ownership.md)
+
 | 阅读入口 | 适合解决的问题 |
 | --- | --- |
 | [MicroApp · 从零推导两套沙盒](microapp/README.md) | [从两个插件抢进度开始](microapp/00-principles.md)，手写 [with](microapp/09-with-bindings.md) 和 [iframe](microapp/10-iframe-realm.md) 模型，再看[源码如何组装](microapp/01-sandbox.md)、[加载](microapp/02-source-and-cache.md)和[回收](microapp/03-instance-and-cleanup.md) |

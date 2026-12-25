@@ -7,6 +7,7 @@ import { packageBase, validateCatalog } from '../shared/catalog.ts'
 import { exerciseNative, fontCollision } from './native-browser.js'
 import { exerciseNested } from './nested.js'
 import { exerciseBrowserNavigation } from './browser-defaults.js'
+import { exerciseDOM } from './dom-ownership.js'
 
 const live = process.argv.includes('--live')
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH
@@ -103,6 +104,7 @@ async function exercise({ catalog, plugins }) {
 try {
   if (!live) {
     await exerciseBrowserNavigation(page, origin)
+    await exerciseDOM(browser, origin)
     await exerciseNested(page, origin)
   }
   const first = await open()

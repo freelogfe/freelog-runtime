@@ -10,7 +10,8 @@ export async function exerciseControl(browser, origin) {
       contentType: 'text/javascript',
       body: `
         import { createSessionHistory } from '/src/navigation/session.ts'
-        export function isolateNavigation() {
+        export function isolateNavigation(options) {
+          if (options.native) return { name: 'native-theme' }
           return {
             name: 'test-globals-only',
             bootstrap({ compartment }) {

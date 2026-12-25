@@ -1,12 +1,13 @@
 import type { IsolationPlugin, IsolationPluginContext } from 'qiankun'
 import { createSessionHistory, type SessionOptions } from './session.ts'
 import { bindDefaults } from './defaults.ts'
+import { createOwnership, type Listen } from '../dom/ownership.ts'
 
 export interface NavigationOptions extends SessionOptions {
-  inspect?: (view: WindowProxy) => void
+  native?: boolean
+  inspect?: (view: WindowProxy, compartment: IsolationPluginContext['compartment']) => void
 }
 
-type Listen = (type: string, callback: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => void
 const isLocal = (type: string) => type === 'popstate' || type === 'hashchange'
 
 // 注册项可在 unloadApplication 后复用。配置对象、应用名和入口 URL 都不是实例身份。
@@ -35,7 +36,7 @@ export function isolateNavigation(options: NavigationOptions = {}): IsolationPlu
 function createBindings(options: NavigationOptions) {
   let events = new EventTarget()
   const handlers = new Map<string, EventListener>()
-  const session = createSessionHistory(window.location.origin, ({ state }) => {
+  const session = options.native ? undefined : createSessionHistory(window.location.origin, ({ state }) => {
     events.dispatchEvent(new PopStateEvent('popstate', { state }))
   }, ({ oldURL, newURL }) => {
     events.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL }))
@@ -57,77 +58,103 @@ function createBindings(options: NavigationOptions) {
 
   // 内置 windowListener 会在 mount 时重新赋值。用稳定的入口接收新委托，
   // 让模块求值时已捕获的裸 addEventListener 也能沿用 qiankun 的非导航事件回收。
-  function listener(key: 'addEventListener' | 'removeEventListener', initial: Listen): PropertyDescriptor {
-    let delegate = initial
+  const dom = createOwnership()
+  const delegate = { addEventListener: window.addEventListener.bind(window) as Listen,
+    removeEventListener: window.removeEventListener.bind(window) as Listen }
+  function listener(key: keyof typeof delegate, scoped: Listen): PropertyDescriptor {
     const route: Listen = (type, callback, options) => {
-      if (isLocal(type)) events[key](type, callback, options)
-      else delegate(type, callback, options)
+      if (session && isLocal(type)) events[key](type, callback, options)
+      else scoped(type, callback, options)
     }
-    return { configurable: true, get: () => route, set: fn => { delegate = fn } }
+    return { configurable: true, get: () => route, set: fn => { delegate[key] = fn } }
   }
 
   let documentView: Document | undefined
   const documentFields = new Map<PropertyKey, unknown>()
-  const lifetime = new AbortController()
+  const documentHandlers = new Map<string, EventListener>()
+  const isEventField = (key: PropertyKey): key is `on${string}` =>
+    typeof key === 'string' && key.startsWith('on') && key in document
   function installDocument({ compartment }: IsolationPluginContext) {
     const win = compartment.globalThis
     // 叠加在内置 document 视图之上，保留它的 head、body、createElement 和动态资源改写。
     if (!documentView) {
       const original = win.document
-      // React 通过根节点的 ownerDocument 安装 selectionchange，root.unmount() 不会移除。
-      // 让文档级订阅随隔间最终销毁，不修改宿主 Document 原型。
-      const add: Listen = (type, listener, options) => {
-        if (type !== 'selectionchange') return original.addEventListener(type, listener, options)
-        const opts = typeof options === 'boolean' ? { capture: options } : options
-        const signal = opts?.signal ? AbortSignal.any([opts.signal, lifetime.signal]) : lifetime.signal
-        original.addEventListener(type, listener, { ...opts, signal })
-      }
+      let listeners: ReturnType<typeof dom.globals>
       documentView = new Proxy(original, {
         get(target, key) {
-          if (key === 'addEventListener') return add
+          if (key === 'addEventListener' || key === 'removeEventListener') return listeners[key]
+          if (isEventField(key)) return documentHandlers.get(key) ?? null
           if (documentFields.has(key)) return documentFields.get(key)
           if (key === 'defaultView') return win
-          if (key === 'location') return session.location
-          if (key === 'URL' || key === 'documentURI') return session.location.href
-          return Reflect.get(target, key, target)
+          if (session && key === 'location') return session.location
+          if (session && (key === 'URL' || key === 'documentURI')) return session.location.href
+          return dom.get(target, key)
         },
         has: (target, key) => documentFields.has(key) || key in target,
         deleteProperty: (target, key) => documentFields.delete(key) || Reflect.deleteProperty(target, key),
         set(target, key, value) {
+          // document.onkeydown 等单槽处理器不能写穿到真实文档。更新函数时保留注册次序。
+          if (isEventField(key)) {
+            const type = key.slice(2)
+            const previous = documentHandlers.has(key)
+            if (typeof value === 'function') {
+              documentHandlers.set(key, value)
+              if (!previous) listeners.addEventListener(type, handleDocumentEvent)
+            } else {
+              documentHandlers.delete(key)
+              if (previous) listeners.removeEventListener(type, handleDocumentEvent)
+            }
+            return true
+          }
           // 同一份 React 包为每个根声明文档监听标记，留在本实例，避免卸载后残留到真实文档。
           if (documentFields.has(key) || !(key in target)) {
             documentFields.set(key, value)
             return true
           }
-          if (key !== 'location') return Reflect.set(target, key, value, target)
+          if (!session || key !== 'location') return Reflect.set(target, key, value, target)
           session.location.assign(value)
           return true
         },
       })
+      function handleDocumentEvent(event: Event) {
+        const callback = documentHandlers.get('on' + event.type)
+        const result: unknown = callback?.call(documentView, event)
+        if (result === false) event.preventDefault()
+      }
+      listeners = dom.globals(documentView, original)
+      dom.document(documentView)
     }
     compartment.defineUnshadowableGlobals({
       document: { value: documentView, configurable: true, enumerable: true },
     })
   }
   function release() {
-    session.pause()
+    session?.pause()
     events = new EventTarget()
     handlers.clear()
-    return async () => session.resume()
+    documentHandlers.clear()
+    return async () => session?.resume()
   }
 
   return {
     bootstrap(context: IsolationPluginContext) {
+      const container = context.getContainer()
+      if (container) dom.register(container)
       const win = context.compartment.globalThis
       const dispatch = win.dispatchEvent
+      delegate.addEventListener = win.addEventListener
+      delegate.removeEventListener = win.removeEventListener
+      const scoped = dom.globals(win, delegate)
       context.compartment.defineUnshadowableGlobals({
+        addEventListener: listener('addEventListener', scoped.addEventListener),
+        removeEventListener: listener('removeEventListener', scoped.removeEventListener),
+      })
+      if (session) context.compartment.defineUnshadowableGlobals({
         navigation: { get: () => window.navigation ? session.navigation : undefined, configurable: true },
         history: { get: () => session.history, configurable: true, enumerable: true },
         location: {
           get: () => session.location, set: session.location.assign, configurable: true, enumerable: true,
         },
-        addEventListener: listener('addEventListener', win.addEventListener),
-        removeEventListener: listener('removeEventListener', win.removeEventListener),
         dispatchEvent: { configurable: true, value: (event: Event) =>
           isLocal(event.type) ? events.dispatchEvent(event) : dispatch(event) },
         onpopstate: handler('popstate'),
@@ -139,28 +166,25 @@ function createBindings(options: NavigationOptions) {
     mount(context: IsolationPluginContext) {
       // 热挂载时内置插件会重新定义 document。
       installDocument(context)
-      session.resume()
+      session?.resume()
       const container = context.getContainer()
       if (!container) throw Error('插件没有导航容器')
-      // HTML Entry 顶层带 id 的应用根与脚本使用同一文档视图，后代节点保持原生行为。
-      const roots = [...container.querySelectorAll(':scope > [id]')].filter(element =>
-        !Object.hasOwn(element, 'ownerDocument') && Object.isExtensible(element))
-      for (const root of roots) Object.defineProperty(root, 'ownerDocument', { configurable: true, value: documentView })
-      options.inspect?.(context.compartment.globalThis)
-      const unbind = bindDefaults(container, session, reason => options.report?.(reason))
+      const layer = dom.attach(container, context.appName)
+      options.inspect?.(context.compartment.globalThis, context.compartment)
+      const unbind = session && bindDefaults(container, session, reason => options.report?.(reason))
+      const unbindLayer = session && bindDefaults(layer, session, reason => options.report?.(reason))
       return () => {
-        unbind()
-        for (const root of roots) {
-          if (root.ownerDocument === documentView) Reflect.deleteProperty(root, 'ownerDocument')
-        }
+        unbind?.()
+        unbindLayer?.()
+        dom.detach()
         return release()
       }
     },
     dispose() {
       release()
-      lifetime.abort()
+      dom.dispose()
       documentFields.clear()
-      session.dispose()
+      session?.dispose()
       documentView = undefined
     },
   }
