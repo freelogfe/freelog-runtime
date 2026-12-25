@@ -91,6 +91,57 @@ test('Location 片段同步变化，hashchange 延后，pushState 改片段不�
   assert.deepEqual(events, ['pop', 'hash'])
 })
 
+test('Navigation 与 History 共用游标，两种 state 分开保存，replace 保留 key', async () => {
+  const { history, navigation, location } = session()
+  history.replaceState({ idx: 0 }, '', '/')
+  const first = navigation.currentEntry
+  const state = { from: 'library' }
+  const result = navigation.navigate('/version', { state })
+  state.from = 'changed'
+  assert.equal((await result.committed).url, origin + '/version')
+  const second = await result.finished
+  assert.deepEqual(second.getState(), { from: 'library' })
+  assert.equal(history.state.idx, 1)
+  const replaced = await navigation.navigate('/parent', { history: 'replace' }).finished
+  assert.equal(replaced.key, second.key)
+  assert.notEqual(replaced.id, second.id)
+  assert.equal(second.index, -1)
+  assert.equal(history.length, 2)
+  await navigation.traverseTo(first.key).finished
+  assert.equal(location.pathname, '/')
+  assert.equal(navigation.canGoForward, true)
+  await navigation.forward().finished
+  assert.equal(location.pathname, '/parent')
+  assert.equal(navigation.entries().length, 2)
+})
+
+test('可取消的局部导航、拒绝跨源与独立文档、销毁时中断异步遍历', async () => {
+  const { navigation, history, dispose } = session()
+  navigation.addEventListener('navigate', e => e.preventDefault(), { once: true })
+  await assert.rejects(navigation.navigate('/version').finished, { name: 'AbortError' })
+  await assert.rejects(navigation.navigate('//outside.invalid/').finished, { name: 'SecurityError' })
+  for (const path of ['/api.html', '/login', '/r/123/file', '/api/open', '/assets/app.js']) {
+    await assert.rejects(navigation.navigate(path).finished, { name: 'NotSupportedError' })
+  }
+  assert.equal(history.length, 1)
+  history.pushState(null, '', '/parent')
+  const pending = navigation.back()
+  dispose()
+  await assert.rejects(pending.finished, { name: 'AbortError' })
+})
+
+test('三种刷新调用都交给宿主重建当前插件', async () => {
+  const requests = []
+  const { location, history, navigation } = createSessionHistory(origin, () => {}, undefined, {
+    initial: '/lines/2?lang=zh#verse',
+    remount: async href => { requests.push(href) },
+  })
+  location.reload()
+  history.go(0)
+  await navigation.reload().finished
+  assert.deepEqual(requests, Array(3).fill(origin + '/lines/2?lang=zh#verse'))
+})
+
 test('暂停取消排队的遍历，继续保留本实例位置，最终卸载不可重启', async () => {
   const a = session()
   a.history.pushState(null, '', '/saved')

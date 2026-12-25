@@ -6,6 +6,7 @@ import { labServer } from '../server/main.ts'
 import { packageBase, validateCatalog } from '../shared/catalog.ts'
 import { exerciseNative, fontCollision } from './native-browser.js'
 import { exerciseNested } from './nested.js'
+import { exerciseBrowserNavigation } from './browser-defaults.js'
 
 const live = process.argv.includes('--live')
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH
@@ -100,7 +101,10 @@ async function exercise({ catalog, plugins }) {
 }
 
 try {
-  if (!live) await exerciseNested(page, origin)
+  if (!live) {
+    await exerciseBrowserNavigation(page, origin)
+    await exerciseNested(page, origin)
+  }
   const first = await open()
   const oldBase = packageBase(first.catalog, first.plugins[0])
   assert.equal(await httpStatus(oldBase.replace('/track/', '/unknown/') + 'index.html'), 404)

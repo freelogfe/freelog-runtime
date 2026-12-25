@@ -50,9 +50,20 @@ npm create vite@9.4.2 plugin -- --template react-ts --no-interactive --no-immedi
 
 **谁加载谁**　[B](theme/src/App.vue)、[React 插件](plugin/src/ChildSlot.tsx) 和 [Vue 插件](theme/src/LyricPlugin.vue) 各自提供 DOM 容器，向 A 传入直属插件的 NID 和容器。[A](host/src/run.ts) 核对父子关系，预检授权，挂载后返回该子树的卸载函数。深度只用于标识演示层级。
 
-**嵌套边界**　[本地依赖树](server/fixture.ts)实测 A 至 I 共九层。加载逻辑递归复用，不能跳过父节点或形成环。深度还受内存、可用布局空间和挂载耗时限制。Dev 真链路目前只开放已通过 `dep` 核对的主题直接插件。原生表单、未被路由器接管的链接和绕过沙盒取得的真实窗口不在此次隔离范围。详见[第 27 章 · 路由虚拟化与失败对照](../../microfrontend-handbook/framework-comparison/27-qiankun-router-isolation.md)。
+**嵌套边界**　[本地依赖树](server/fixture.ts)实测 A 至 I 共九层。加载逻辑递归复用，不能跳过父节点或形成环。深度还受内存、可用布局空间和挂载耗时限制。Dev 真链路目前只开放已通过 `dep` 核对的主题直接插件。绕过沙盒取得的真实窗口仍可影响宿主。详见[第 27 章 · 路由虚拟化与失败对照](../../microfrontend-handbook/framework-comparison/27-qiankun-router-isolation.md)。
 
 运行 `npm run test:vite` 和 `npm run e2e` 可在源码、预览和独立网关重放[这组浏览器断言](test/nested.js)。[API 第 03 课](http://127.0.0.1:17420/api.html?lesson=routes)单独演示 A 按 `#theme` / `#plugin` 切换应用，B 的内部页面入口在上表。
+
+### 在哪里验证原生导航
+
+打开 [17420 专辑详情](http://127.0.0.1:17420/albums/42)，在单曲分享卡片底部展开「原生导航实验」。加载同步歌词 D 之后，也可以在 Vue 插件内展开同样的面板。面板由实验宿主提供，主题和插件项目无需接入额外接口。
+
+1. 点击「普通链接」或提交 GET。观察当前卡片的路径与历史条数，再点 `navigate()`、`back()`、`forward()`。地址栏保留主题路径。
+2. 点击「独立 HTML」「跨站链接」或 POST。面板给出拒绝原因。实验不会发送这笔 POST 或自动替用户打开新窗口。
+3. 先加载 E，再「仅刷新此插件」刷新 D。D 实例编号变化，保留当前路径，E 被回收，C 保留。浏览器刷新仍然重建整个文档。
+4. 在主题导航里切到「我的收藏」，将焦点放入插件输入框，再用浏览器返回。主题应回到专辑，插件保持原位。
+
+[第 28 章 · 浏览器原生导航隔离](../../microfrontend-handbook/framework-comparison/28-qiankun-native-navigation.md)记录对照组、原生表单差异、局部刷新和系统手势边界。
 
 ### 用构建产物验证授权
 

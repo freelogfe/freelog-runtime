@@ -2,6 +2,8 @@
 
 [上篇 · 资源网关](26-freelog-native-gateway.md) · [运行三个工程](../../experiments/qiankun-freelog/README.md) · [打开专辑详情](http://127.0.0.1:17420/albums/42)
 
+本章记录路由器实验的第一阶段。普通链接、表单、插件局部刷新与 Navigation API 的后续实现见[第 28 章](28-qiankun-native-navigation.md)。当前展品页已给插件提供局部刷新能力。
+
 用户打开 `/albums/42`。还没有点插件，宿主的 `history.state` 已经多了一个 `idx: 0`。点一次「单曲分享 → 版本信息」，地址变成 `/version`，旁边两张卡片也跟着换页。最早的错误究竟发生在哪一步？
 
 这一章从这个实际复现的故障出发。实验使用 npm 发布的 qiankun 3.1.0、@qiankunjs/sandbox 1.1.0、Vue Router 5.7.7 和 React Router 7.18.8，版本锁定在[实验工作区](../../experiments/qiankun-freelog/package-lock.json)。实验只改独立项目，未修改 qiankun、线上主题或 Freelog 现有运行时。

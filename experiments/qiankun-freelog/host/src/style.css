@@ -1,3 +1,10 @@
+.navigation-lab { margin:0 14px 14px; padding:10px 12px; font-size:12px; border-radius:9px; background:#f0f5f9; color:#374b60 }
+.navigation-lab summary { cursor:pointer; font-weight:600; color:#285b78 }
+.navigation-lab .nav-tools, .navigation-lab form { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:9px }
+.navigation-lab a { color:#006658; margin-right:3px; text-underline-offset:3px }
+.navigation-lab button, .navigation-lab input { font-size:12px; padding:4px 7px }
+.navigation-lab input { width:72px; flex:1 1 68px; min-width:0; border:1px solid #cad5e0; border-radius:5px }
+.navigation-lab output { display:block; overflow-wrap:anywhere; font:12px/1.6 ui-monospace,Consolas,monospace; margin-top:10px }
 * { box-sizing: border-box }
 body { margin:0; background: #f4f6f8; color: #1c2836; font: 14px/1.6 system-ui, "Microsoft YaHei", sans-serif }
 .wrap { width: min(1140px, 93%); margin: auto }

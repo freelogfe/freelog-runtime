@@ -2,6 +2,7 @@ import type { AppSDK, CatalogNode, RunCatalog, PackageReport } from '../../share
 import { loadMicroApp, type SandboxConfiguration } from 'qiankun'
 import { availablePlugins, validateCatalog, directPlugin, localBuild, packageBase } from '../../shared/catalog.ts'
 import { isolateNavigation } from './navigation/isolation.ts'
+import { showNavigationLab } from './navigation/demo.ts'
 
 type Dispose = () => Promise<void>
 
@@ -20,12 +21,13 @@ class Branch {
     for (const dispose of [...this.children.values()].reverse()) await dispose()
   }
 
-  checkSlot(slot: HTMLElement) {
+  checkSlot(slot: HTMLElement, current?: Dispose) {
     if (this.closed) throw Error('父应用已关闭')
     if (!slot.isConnected || (this.container && (slot === this.container || !this.container.contains(slot)))) {
       throw Error('挂载容器不属于当前应用')
     }
     for (const used of this.children.keys()) {
+      if (used === slot && current && this.children.get(slot) === current) continue
       if (used.contains(slot) || slot.contains(used)) throw Error('挂载位置与已有子应用重叠')
     }
   }
@@ -128,17 +130,58 @@ export function createRun(
 
   async function mount(node: CatalogNode, container: HTMLElement, parent: Branch, depth: number): Promise<Dispose> {
     parent.checkSlot(container)
+    // 插槽的生命周期长于某次加载。局部刷新后，父应用原来拿到的释放函数仍须卸载新实例。
+    let stop: Dispose | undefined
+    let closing: Promise<void> | undefined
+    let pending: Promise<void>
+    async function replace(initial: string) {
+      await stop?.()
+      stop = undefined
+      if (closing || parent.closed) throw Error('插件已关闭')
+      stop = await load(node, container, parent, depth, dispose, initial, remount)
+    }
+    function remount(url: string) {
+      if (closing || parent.closed || signal.aborted) return Promise.reject(Error('父应用已关闭'))
+      pending = pending.then(() => replace(url))
+      return pending
+    }
+    async function closeSlot() {
+      await pending.catch(() => {})
+      await stop?.()
+      parent.children.delete(container)
+    }
+    const dispose = () => closing ??= closeSlot()
+    parent.children.set(container, dispose)
+    pending = replace('/')
+    try {
+      await pending
+      return dispose
+    } catch (error) {
+      await dispose()
+      throw error
+    }
+  }
+
+  async function load(node: CatalogNode, container: HTMLElement, parent: Branch, depth: number,
+    disposeSlot: Dispose, initial: string, remount: (url: string) => Promise<void>): Promise<Dispose> {
     // This check runs outside qiankun even on a hit in the module/instance pool.
     count('checks')
     await get(json(prefix + '/check', { signal }))
     signal.throwIfAborted()
     // 等待授权期间，父级可能已关闭，或者另一次挂载已占用同一插槽。
-    parent.checkSlot(container)
+    parent.checkSlot(container, disposeSlot)
     const branch = new Branch(container)
     const name = 'fl-' + node.nid + '-' + (++serial)
     const packageEntry = new URL(packageBase(catalog, node) + 'index.html', location.origin)
     const build = localBuild(catalog, node)
     const development = import.meta.env.DEV && build === 'theme' ? developmentTimers() : {}
+    let lab: ReturnType<typeof showNavigationLab> | undefined
+    const report = (reason: string) => {
+      lab?.notice(reason)
+      log('导航', name + ' · ' + reason)
+    }
+    let view: WindowProxy | undefined
+    const navigation = isolateNavigation({ initial, remount, report, inspect: value => { view = value } })
     const entry = import.meta.env.DEV
       ? new URL('/apps/' + build + '/', location.origin)
       : packageEntry
@@ -175,7 +218,7 @@ export function createRun(
           styleIsolation: true,
           ...development,
           // 根主题独占浏览器业务路径。任意深度的新插件都获得全新的导航会话。
-          plugins: [...(development.plugins ?? []), ...(node === root ? [] : [isolateNavigation()])],
+          plugins: [...(development.plugins ?? []), ...(node === root ? [] : [navigation])],
         },
         // 进入 fetch 之前，框架可能已经命中缓存。授权预检放在 loadMicroApp 之前；
         // 这里负责核对包根，保留 init 中的信号和请求选项，浏览器原生资源由网关验权。
@@ -192,26 +235,25 @@ export function createRun(
         },
       },
     )
-    // 在等待 mountPromise 前就登记。插件主动移除和整轮撤权可并发，二者共用一次销毁。
+    // 先回收所有后代，再销毁这个实例。刷新也必须遵循同样的顺序。
     async function unload() {
       await branch.close()
       try {
+        lab?.remove()
         await handle.unload()
         log('销毁', name)
       } catch (error) {
         log('销毁失败', name + ' · ' + (error instanceof Error ? error.message : String(error)))
-      } finally {
-        parent.children.delete(container)
       }
     }
     let closing: Promise<void> | undefined
     const dispose = () => closing ??= unload()
-    parent.children.set(container, dispose)
     try {
       await handle.mountPromise
       signal.throwIfAborted()
       if (branch.closed) throw Error('挂载已取消')
       log('挂载', name + ' · ' + node.versionId)
+      if (view && catalog.mode === 'fixture') lab = showNavigationLab(container, view, build === 'theme', name)
       return dispose
     } catch (error) {
       await dispose()

@@ -41,7 +41,7 @@
 
 **Freelog 选型**　[三种微前端方案的平台接入对比](framework-comparison/24-freelog-selection.md) · [8 组浏览器请求与本地补丁](framework-comparison/25-freelog-request-lab.md) · [资源网关与原生请求授权](framework-comparison/26-freelog-native-gateway.md)
 
-**路由实测**　[qiankun 3 怎样给 Vue Router 和 React Router 各自一份 History](framework-comparison/27-qiankun-router-isolation.md)
+**路由实测**　[qiankun 3 怎样给 Vue Router 和 React Router 各自一份 History](framework-comparison/27-qiankun-router-isolation.md) · [浏览器原生链接、表单、刷新与返回](framework-comparison/28-qiankun-native-navigation.md)
 
 | 阅读入口 | 适合解决的问题 |
 | --- | --- |

@@ -10,6 +10,8 @@
 
 **路由隔离实验**　[从 React Router 污染主题地址推导出实例级 History 和 Location](../framework-comparison/27-qiankun-router-isolation.md)，包括 Vue Router 导航守卫的回滚过程和九层嵌套测试。
 
+**原生导航实验**　[为什么浏览器点击链接能绕过沙盒，如何接管表单和插件刷新](../framework-comparison/28-qiankun-native-navigation.md)。
+
 ## 第一次读这本书
 
 起点是能看懂 HTML、CSS 和普通 JavaScript，能在浏览器开发者工具里查看元素、网络和控制台。不要求提前掌握 Proxy、模块图、Vue 或 React 内部实现。首次阅读按 A 到 G 的顺序，每章末尾有一道可以核对结果的任务。遇到陌生概念，点小节下的“先修”回到第一次完整推导的地方。

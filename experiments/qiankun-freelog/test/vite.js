@@ -5,6 +5,7 @@ import { createServer, preview } from 'vite'
 import { load } from 'cheerio'
 import { exerciseNested } from './nested.js'
 import { exerciseControl } from './navigation-controls.js'
+import { exerciseBrowserNavigation, exerciseDefaultControl, exerciseDirectSubmission } from './browser-defaults.js'
 
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH
 const browser = await chromium.launch({ executablePath }).catch(error => {
@@ -25,7 +26,14 @@ async function check(app, built) {
     if (message.type() === 'error') errors.push(message.text().slice(0, 160))
   })
   try {
-    if (app === 'host' && !built) await exerciseControl(browser, server.resolvedUrls.local[0])
+    if (app === 'host' && !built) {
+      await exerciseControl(browser, server.resolvedUrls.local[0])
+      await exerciseDefaultControl(browser, server.resolvedUrls.local[0])
+    }
+    if (app === 'host') {
+      await exerciseBrowserNavigation(page, server.resolvedUrls.local[0])
+      if (built) for (const fallback of [false, true]) await exerciseDirectSubmission(browser, server.resolvedUrls.local[0], fallback)
+    }
     if (app === 'host') await exerciseNested(page, server.resolvedUrls.local[0])
     const response = await page.goto(server.resolvedUrls.local[0])
     assert.equal(response.status(), 200)
